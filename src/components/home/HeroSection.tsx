@@ -390,24 +390,6 @@ export default function HeroSection() {
               }`}
             />
           )}
-
-          {/* Subtle bottom gradient <= 28% strictly for bottom-left glass pill legibility */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-t from-black/[0.28] to-transparent pointer-events-none"
-          />
-
-          {/* Bottom-Left Floating Liquid Glass Play Pill */}
-          <button
-            type="button"
-            onClick={(e) => openVideoModal(e.currentTarget)}
-            className="absolute bottom-3 left-3 sm:bottom-6 sm:left-6 liquid-glass inline-flex items-center gap-2 sm:gap-2.5 min-h-[44px] pl-2 pr-4 sm:pl-2.5 sm:pr-5 py-1.5 rounded-full text-[13px] sm:text-[14px] font-semibold text-[var(--text)] shadow-[var(--shadow-sm)] hover:scale-[1.02] active:scale-[0.98] transition-transform duration-200"
-          >
-            <span className="w-7 h-7 rounded-full bg-[var(--brand-600)] text-white flex items-center justify-center shrink-0">
-              <Play className="w-3.5 h-3.5 fill-current ml-0.5" strokeWidth={1.5} aria-hidden="true" />
-            </span>
-            <span>Putar video profil</span>
-          </button>
         </div>
       </div>
 
