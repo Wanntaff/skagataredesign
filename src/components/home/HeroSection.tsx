@@ -301,12 +301,12 @@ export default function HeroSection() {
     <section
       id="beranda"
       aria-labelledby="hero-heading"
-      className="bg-[var(--bg)] text-[var(--text)] pt-28 sm:pt-36 lg:pt-40 pb-20 sm:pb-28 w-full max-w-full"
+      className="bg-[var(--bg)] text-[var(--text)] pt-[88px] sm:pt-36 lg:pt-40 pb-12 sm:pb-28 w-full max-w-full"
     >
       {/* 1. Centered Editorial Product Stack */}
       <div className="max-w-[1200px] mx-auto px-5 sm:px-6 text-center">
-        <div className="inline-flex flex-col items-center gap-2.5 mb-5">
-          <span className="text-[14px] sm:text-[15px] font-semibold text-[var(--brand-ink)] tracking-[-0.01em]">
+        <div className="inline-flex flex-col items-center gap-2 mb-3 sm:mb-5">
+          <span className="text-[13px] sm:text-[15px] font-semibold text-[var(--brand-ink)] tracking-[-0.01em]">
             Pusat Keunggulan
           </span>
           <span
@@ -317,20 +317,20 @@ export default function HeroSection() {
 
         <h1
           id="hero-heading"
-          className="font-semibold text-[clamp(44px,7vw,88px)] leading-[1.04] tracking-[-0.03em] text-[var(--text)] max-w-[18ch] mx-auto"
+          className="font-semibold text-[clamp(36px,9.2vw,44px)] sm:text-[clamp(44px,7vw,88px)] leading-[1.05] sm:leading-[1.04] tracking-[-0.03em] text-[var(--text)] max-w-[18ch] mx-auto"
         >
           SMK Negeri 3 Yogyakarta
         </h1>
 
-        <p className="mt-5 text-[17px] sm:text-[21px] leading-[1.47] text-[var(--text-secondary)] max-w-[60ch] mx-auto font-normal">
+        <p className="mt-3 sm:mt-5 text-[15px] sm:text-[21px] leading-[1.45] sm:leading-[1.47] text-[var(--text-secondary)] max-w-[34ch] sm:max-w-[60ch] mx-auto font-normal">
           Sekolah berbasis ketarunaan, kewirausahaan, teknologi &amp; budaya.
         </p>
 
         {/* Exactly Two Hero Actions */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+        <div className="mt-5 sm:mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6">
           <Link
             href="/kabar?category=SPMB"
-            className="inline-flex items-center justify-center min-h-[44px] px-7 py-2.5 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-[var(--brand-on-fill)] text-[15px] font-semibold transition-colors duration-200 active:scale-[0.98]"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 sm:px-7 py-2.5 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-[var(--brand-on-fill)] text-[14px] sm:text-[15px] font-semibold transition-colors duration-200 active:scale-[0.98]"
           >
             Info SPMB 2026
           </Link>
@@ -339,7 +339,7 @@ export default function HeroSection() {
             ref={heroTriggerRef}
             type="button"
             onClick={() => openVideoModal(heroTriggerRef.current)}
-            className="group inline-flex items-center gap-2 min-h-[44px] px-2 text-[15px] font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink-hover)] transition-colors duration-200"
+            className="group inline-flex items-center gap-2 min-h-[44px] px-2 text-[14px] sm:text-[15px] font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink-hover)] transition-colors duration-200"
           >
             <Play className="w-4 h-4 fill-current shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span className="group-hover:underline underline-offset-4">
@@ -350,7 +350,7 @@ export default function HeroSection() {
       </div>
 
       {/* 2. Large Framed Media Card (Ambient Loop + Click-to-Load Modal Trigger) */}
-      <div className="mt-12 sm:mt-16 w-[calc(100%-24px)] sm:w-[min(1200px,calc(100%-48px))] mx-auto">
+      <div className="mt-7 sm:mt-16 w-[calc(100%-24px)] sm:w-[min(1200px,calc(100%-48px))] mx-auto">
         <div
           ref={mediaWrapperRef}
           className="hero-media-scroll relative w-full aspect-video rounded-[20px] sm:rounded-[32px] overflow-hidden bg-[var(--bg-alt)] shadow-[var(--shadow-card)] hairline-border"
@@ -368,7 +368,7 @@ export default function HeroSection() {
             className="w-full h-full object-cover"
           />
 
-          {/* Ambient Muted Clip (Deferred + Paused Off-screen + Disabled under reduced motion) */}
+          {/* Ambient Muted Clip (Deferred + Paused Off-screen + Disabled under reduced motion; reveals after intro disclaimer frame) */}
           {shouldMountVideo && !prefersReducedMotion && (
             <video
               ref={videoRef}
@@ -380,7 +380,11 @@ export default function HeroSection() {
               playsInline
               preload="metadata"
               aria-hidden="true"
-              onLoadedData={() => setVideoReady(true)}
+              onTimeUpdate={(e) => {
+                if (!videoReady && e.currentTarget.currentTime >= 2.2) {
+                  setVideoReady(true);
+                }
+              }}
               className={`absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ${
                 videoReady ? "opacity-100" : "opacity-0"
               }`}
@@ -390,14 +394,14 @@ export default function HeroSection() {
           {/* Subtle bottom gradient <= 28% strictly for bottom-left glass pill legibility */}
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-28 sm:h-32 bg-gradient-to-t from-black/[0.28] to-transparent pointer-events-none"
+            className="absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-t from-black/[0.28] to-transparent pointer-events-none"
           />
 
           {/* Bottom-Left Floating Liquid Glass Play Pill */}
           <button
             type="button"
             onClick={(e) => openVideoModal(e.currentTarget)}
-            className="absolute bottom-3.5 left-3.5 sm:bottom-6 sm:left-6 liquid-glass inline-flex items-center gap-2.5 min-h-[44px] pl-2.5 pr-5 py-1.5 rounded-full text-[13px] sm:text-[14px] font-semibold text-[var(--text)] shadow-[var(--shadow-sm)] hover:scale-[1.02] active:scale-[0.98] transition-transform duration-200"
+            className="absolute bottom-3 left-3 sm:bottom-6 sm:left-6 liquid-glass inline-flex items-center gap-2 sm:gap-2.5 min-h-[44px] pl-2 pr-4 sm:pl-2.5 sm:pr-5 py-1.5 rounded-full text-[13px] sm:text-[14px] font-semibold text-[var(--text)] shadow-[var(--shadow-sm)] hover:scale-[1.02] active:scale-[0.98] transition-transform duration-200"
           >
             <span className="w-7 h-7 rounded-full bg-[var(--brand-600)] text-white flex items-center justify-center shrink-0">
               <Play className="w-3.5 h-3.5 fill-current ml-0.5" strokeWidth={1.5} aria-hidden="true" />
@@ -410,24 +414,28 @@ export default function HeroSection() {
       {/* 3. Editorial Stats Row (4 Columns, Hairlines, Tabular Numerals) */}
       <div
         ref={statsRowRef}
-        className="w-[calc(100%-32px)] sm:w-[min(1200px,calc(100%-48px))] mx-auto mt-12 sm:mt-16 pt-8 sm:pt-10 border-t-[0.5px] border-[var(--hairline)]"
+        className="w-[calc(100%-32px)] sm:w-[min(1200px,calc(100%-48px))] mx-auto mt-7 sm:mt-16 pt-6 sm:pt-10 border-t-[0.5px] border-[var(--hairline)]"
       >
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 sm:gap-y-8">
           {baseStats.map((stat, idx) => (
             <div
               key={stat.label}
               className={`px-3 sm:px-6 ${
-                idx === 0 ? "pl-0 sm:pl-0" : ""
+                idx === 0 || idx === 2 ? "pl-0 sm:pl-0 lg:pl-6" : ""
+              } ${
+                idx === 0 ? "lg:pl-0" : ""
+              } ${
+                idx < 2 ? "pb-4 border-b-[0.5px] border-[var(--hairline)] lg:pb-0 lg:border-b-0" : ""
               } ${
                 idx % 2 === 1 ? "border-l-[0.5px] border-[var(--hairline)]" : ""
               } ${
                 idx > 0 ? "lg:border-l-[0.5px] lg:border-[var(--hairline)]" : ""
               }`}
             >
-              <div className="font-semibold text-[clamp(36px,4.5vw,56px)] leading-[1.06] tracking-[-0.025em] text-[var(--text)] tabular-nums whitespace-nowrap">
+              <div className="font-semibold text-[30px] sm:text-[clamp(36px,4.5vw,56px)] leading-[1.06] tracking-[-0.025em] text-[var(--text)] tabular-nums whitespace-nowrap">
                 {formatStat(displayCounts[idx] ?? stat.target, stat)}
               </div>
-              <p className="mt-1.5 text-[14px] sm:text-[15px] text-[var(--text-secondary)] whitespace-nowrap">
+              <p className="mt-1 sm:mt-1.5 text-[13px] sm:text-[15px] text-[var(--text-secondary)] whitespace-nowrap">
                 {stat.label}
               </p>
             </div>
@@ -435,9 +443,15 @@ export default function HeroSection() {
         </div>
 
         {/* Quiet Single-Line Partner Attribution */}
-        <div className="mt-8 pt-4 border-t-[0.5px] border-[var(--hairline)] flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--text-secondary)]">
+        <div className="mt-5 sm:mt-8 pt-3.5 sm:pt-4 px-2 sm:px-0 border-t-[0.5px] border-[var(--hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 text-[12px] sm:text-[13px] text-[var(--text-secondary)] text-center sm:text-left">
           <span>Jejaring Kemitraan DUDIKA</span>
-          <span>MODENA Technical School · Penyaluran Teknisi Jepang · LSP P1 BNSP</span>
+          <span className="max-w-[28ch] mx-auto sm:mx-0 sm:max-w-none leading-[1.45]">
+            <span className="whitespace-nowrap">MODENA Technical School</span>{" "}
+            &middot;{" "}
+            <span className="whitespace-nowrap">Penyaluran Teknisi Jepang</span>{" "}
+            &middot;{" "}
+            <span className="whitespace-nowrap">LSP P1 BNSP</span>
+          </span>
         </div>
       </div>
 

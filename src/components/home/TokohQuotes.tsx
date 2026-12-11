@@ -57,16 +57,16 @@ export default function TokohQuotes() {
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-6 w-full">
         {/* Header with Authentic Aksara Jawa above Heading */}
-        <div className="max-w-[64ch] mx-auto text-center mb-12 sm:mb-16 reveal-up">
+        <div className="max-w-[64ch] mx-auto text-center mb-6 sm:mb-16 reveal-up">
           <span
             lang="jv"
-            className="font-aksara text-[20px] sm:text-[22px] text-[#5FE3A1] block mb-2.5 tracking-normal"
+            className="font-aksara text-[18px] sm:text-[22px] text-[#5FE3A1] block mb-1.5 sm:mb-2.5 tracking-normal"
           >
             ꦥꦼꦱꦤ꧀ꦠꦺꦴꦏꦺꦴꦃ
           </span>
           <h2
             id="tokoh-heading"
-            className="font-semibold text-[clamp(32px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[#F6FAFD]"
+            className="font-semibold text-[clamp(28px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[#F6FAFD]"
           >
             Pesan &amp; Apresiasi Tokoh
           </h2>
@@ -76,11 +76,11 @@ export default function TokohQuotes() {
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="max-w-[1040px] mx-auto grid lg:grid-cols-12 gap-8 lg:gap-14 items-center"
+          className="max-w-[1040px] mx-auto grid lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-14 items-center"
         >
-          {/* Left: 4:5 Portrait Frame (Art direction slot: studio portrait photography 4:5, natural light) */}
+          {/* Left: 4:5 Portrait Frame (compact centered frame on mobile so quote sits right below above fold) */}
           <div className="lg:col-span-5 reveal-scale delay-1">
-            <div className="w-full max-w-[340px] sm:max-w-[380px] mx-auto aspect-[4/5] rounded-[28px] overflow-hidden bg-[#095C44] border-[0.5px] border-white/20 shadow-[var(--shadow-card)]">
+            <div className="w-[156px] sm:w-[260px] lg:w-full max-w-[380px] mx-auto aspect-[4/5] rounded-[22px] sm:rounded-[28px] overflow-hidden bg-[#095C44] border-[0.5px] border-white/20 shadow-[var(--shadow-card)]">
               <img
                 key={active.id}
                 src={getPortraitSrc(active.id, active.image)}
@@ -99,16 +99,16 @@ export default function TokohQuotes() {
           </div>
 
           {/* Right: Source Serif 4 Upright Quote & Attribution */}
-          <div className="lg:col-span-7 reveal-right delay-2">
-            <blockquote className="font-serif font-normal not-italic text-[clamp(22px,2.25vw,32px)] leading-[1.25] tracking-[-0.015em] text-[#F6FAFD]">
+          <div className="lg:col-span-7 reveal-right delay-2 text-center lg:text-left">
+            <blockquote className="font-serif font-normal not-italic text-[clamp(19px,4.8vw,22px)] sm:text-[clamp(22px,2.25vw,32px)] leading-[1.32] sm:leading-[1.25] tracking-[-0.015em] text-[#F6FAFD]">
               &ldquo;{active.quote}&rdquo;
             </blockquote>
 
-            <div className="mt-8 pt-6 border-t-[0.5px] border-white/20">
-              <div className="font-semibold text-[18px] text-[#F6FAFD]">
+            <div className="mt-5 sm:mt-8 pt-4 sm:pt-6 border-t-[0.5px] border-white/20">
+              <div className="font-semibold text-[16px] sm:text-[18px] text-[#F6FAFD]">
                 {active.name}
               </div>
-              <p className="mt-1 text-[15px] text-[#C5DFD5]">
+              <p className="mt-1 text-[13px] sm:text-[15px] text-[#C5DFD5]">
                 {active.title}, {active.organization}
               </p>
             </div>
@@ -119,7 +119,7 @@ export default function TokohQuotes() {
         <div
           role="group"
           aria-label="Pilih tokoh"
-          className="mt-12 flex items-center justify-center gap-1 reveal-up delay-3"
+          className="mt-6 sm:mt-12 flex items-center justify-center gap-1 reveal-up delay-3"
         >
           {quotesList.map((tokoh, idx) => {
             const isSelected = idx === safeIndex;

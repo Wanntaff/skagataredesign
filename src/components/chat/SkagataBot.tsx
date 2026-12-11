@@ -303,7 +303,7 @@ export default function SkagataBot() {
                 onClick={handleResetChat}
                 aria-label="Mulai percakapan baru"
                 title="Mulai ulang obrolan"
-                className="w-10 h-10 rounded-full hover:bg-[var(--hairline)] text-[var(--text-secondary)] hover:text-[var(--text)] flex items-center justify-center transition-colors"
+                className="w-11 h-11 rounded-full hover:bg-[var(--hairline)] text-[var(--text-secondary)] hover:text-[var(--text)] flex items-center justify-center transition-colors"
               >
                 <RotateCcw className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -311,7 +311,7 @@ export default function SkagataBot() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Tutup asisten obrolan"
-                className="w-10 h-10 rounded-full hover:bg-[var(--hairline)] text-[var(--text-secondary)] hover:text-[var(--text)] flex items-center justify-center transition-colors"
+                className="w-11 h-11 rounded-full hover:bg-[var(--hairline)] text-[var(--text-secondary)] hover:text-[var(--text)] flex items-center justify-center transition-colors"
               >
                 <X className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -362,14 +362,14 @@ export default function SkagataBot() {
           </div>
 
           {/* Quick Chips */}
-          <div className="px-4 py-2.5 border-t-[0.5px] border-[var(--hairline)] flex items-center gap-2 overflow-x-auto hide-scrollbar">
+          <div className="px-4 py-2 border-t-[0.5px] border-[var(--hairline)] flex items-center gap-2 overflow-x-auto hide-scrollbar">
             {quickPrompts.slice(0, 4).map((chip, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleSend(chip)}
                 disabled={isTyping}
-                className="min-h-[36px] px-3 py-1 rounded-full bg-[var(--surface)] hairline-border text-[12px] font-medium text-[var(--text)] hover:text-[var(--brand-ink)] whitespace-nowrap shrink-0 transition-colors"
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1 rounded-full bg-[var(--surface)] hairline-border text-[12px] font-medium text-[var(--text)] hover:text-[var(--brand-ink)] whitespace-nowrap shrink-0 transition-colors"
               >
                 {chip}
               </button>

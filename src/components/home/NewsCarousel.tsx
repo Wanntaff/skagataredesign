@@ -176,21 +176,21 @@ export default function NewsCarousel() {
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-6 w-full">
         {/* Header & Segmented Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal-up">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-10 reveal-up">
           <div className="max-w-[60ch]">
             <span
               lang="jv"
-              className="font-aksara text-[20px] text-[var(--brand-ink)] block mb-2"
+              className="font-aksara text-[18px] sm:text-[20px] text-[var(--brand-ink)] block mb-1.5 sm:mb-2"
             >
               {activeMeta.javanese}
             </span>
             <h2
               id="news-heading"
-              className="font-semibold text-[clamp(32px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[var(--text)]"
+              className="font-semibold text-[clamp(28px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[var(--text)]"
             >
               {activeMeta.title}
             </h2>
-            <p className="mt-3 text-[17px] leading-[1.47] text-[var(--text-secondary)]">
+            <p className="mt-2 sm:mt-3 text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.47] text-[var(--text-secondary)]">
               {activeMeta.subtitle}
             </p>
           </div>
@@ -199,7 +199,7 @@ export default function NewsCarousel() {
             <div
               role="tablist"
               aria-label="Kategori kabar sekolah"
-              className="p-1.5 rounded-[16px] bg-[var(--bg-alt)] hairline-border flex items-center gap-1"
+              className="p-1.5 rounded-[16px] bg-[var(--bg-alt)] hairline-border grid grid-cols-3 sm:flex items-center gap-1 w-full sm:w-auto"
             >
               {(["berita", "pengumuman", "artikel"] as const).map((tab) => {
                 const isSelected = activeTab === tab;
@@ -212,7 +212,7 @@ export default function NewsCarousel() {
                     type="button"
                     aria-selected={isSelected}
                     onClick={() => handleTabChange(tab)}
-                    className={`min-h-[44px] px-4 rounded-[12px] text-[14px] transition-all duration-200 ${
+                    className={`min-h-[44px] px-2 sm:px-4 rounded-[12px] text-[13px] sm:text-[14px] text-center transition-all duration-200 ${
                       isSelected
                         ? "bg-[var(--surface)] dark:bg-[var(--surface-secondary)] text-[var(--text)] font-semibold shadow-[var(--shadow-sm)]"
                         : "text-[var(--text-secondary)] font-medium hover:text-[var(--text)]"
@@ -248,12 +248,12 @@ export default function NewsCarousel() {
         {/* Horizontal Swipe Track */}
         <div
           ref={carouselRef}
-          className="flex gap-5 overflow-x-auto hide-scrollbar scroll-smooth snap-x snap-mandatory py-2 px-0.5 sm:[mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-20px),transparent)]"
+          className="flex gap-4 sm:gap-5 overflow-x-auto hide-scrollbar scroll-smooth snap-x snap-mandatory py-2 -mx-5 px-5 sm:mx-0 sm:px-0.5 sm:[mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-20px),transparent)]"
         >
           {activeMeta.items.map((item, idx) => (
             <article
               key={item.id}
-              className={`group w-[290px] sm:w-[340px] shrink-0 snap-start rounded-[24px] bg-[var(--surface)] hairline-border shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-card)] hover:-translate-y-1 flex flex-col justify-between overflow-hidden reveal-up reveal-card delay-${Math.min((idx % 4) + 1, 4)}`}
+              className={`group w-[80vw] max-w-[300px] sm:w-[340px] shrink-0 snap-start rounded-[20px] sm:rounded-[24px] bg-[var(--surface)] hairline-border shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-card)] hover:-translate-y-1 flex flex-col justify-between overflow-hidden reveal-up reveal-card delay-${Math.min((idx % 4) + 1, 4)}`}
             >
               <div>
                 <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--bg-alt)]">
@@ -271,7 +271,7 @@ export default function NewsCarousel() {
                   />
                 </div>
 
-                <div className="p-6">
+                <div className="p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-2 text-[12px] mb-2">
                     <span className="font-semibold text-[var(--brand-ink)]">
                       {item.categoryBadge}
@@ -281,21 +281,21 @@ export default function NewsCarousel() {
                     </span>
                   </div>
 
-                  <h3 className="font-semibold text-[18px] leading-[1.3] tracking-[-0.015em] text-[var(--text)] line-clamp-2 group-hover:text-[var(--brand-ink)] transition-colors">
+                  <h3 className="font-semibold text-[17px] sm:text-[18px] leading-[1.3] tracking-[-0.015em] text-[var(--text)] line-clamp-2 group-hover:text-[var(--brand-ink)] transition-colors">
                     <Link href={item.link}>{item.title}</Link>
                   </h3>
 
-                  <p className="mt-2 text-[14px] leading-[1.47] text-[var(--text-secondary)] line-clamp-3">
+                  <p className="mt-2 text-[14px] leading-[1.45] sm:leading-[1.47] text-[var(--text-secondary)] line-clamp-3">
                     {item.excerpt}
                   </p>
                 </div>
               </div>
 
-              <div className="px-6 pb-6 pt-3 border-t-[0.5px] border-[var(--hairline)]">
+              <div className="px-5 pb-4 sm:px-6 sm:pb-6 pt-2.5 sm:pt-3 border-t-[0.5px] border-[var(--hairline)]">
                 <Link
                   href={item.link}
                   aria-label={`Baca selengkapnya: ${item.title}`}
-                  className="inline-flex items-center min-h-[36px] text-[14px] font-semibold text-[var(--brand-ink)] hover:underline underline-offset-4"
+                  className="inline-flex items-center min-h-[44px] text-[14px] font-semibold text-[var(--brand-ink)] hover:underline underline-offset-4"
                 >
                   Baca selengkapnya
                 </Link>
@@ -304,7 +304,7 @@ export default function NewsCarousel() {
           ))}
         </div>
 
-        <div className="mt-8 flex justify-end reveal-up delay-2">
+        <div className="mt-4 sm:mt-8 flex justify-start sm:justify-end reveal-up delay-2">
           <Link
             href={activeMeta.allLink}
             className="inline-flex items-center min-h-[44px] text-[14px] font-semibold text-[var(--brand-ink)] hover:underline underline-offset-4"

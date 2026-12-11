@@ -131,27 +131,27 @@ export default function PillarStack() {
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-6 w-full">
         {/* Section Heading */}
-        <div className="max-w-[64ch] mb-10 sm:mb-14 reveal-up">
-          <span className="text-[14px] sm:text-[15px] font-semibold text-[var(--brand-ink)] block mb-2">
+        <div className="max-w-[64ch] mb-6 sm:mb-14 reveal-up">
+          <span className="text-[13px] sm:text-[15px] font-semibold text-[var(--brand-ink)] block mb-1.5 sm:mb-2">
             Empat Pilar Pendidikan
           </span>
           <h2
             id="pilar-heading"
-            className="font-semibold text-[clamp(32px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[var(--text)]"
+            className="font-semibold text-[clamp(28px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[var(--text)]"
           >
             Fondasi karakter dan keahlian vokasi.
           </h2>
-          <p className="mt-4 text-[17px] leading-[1.47] text-[var(--text-secondary)]">
+          <p className="mt-2.5 sm:mt-4 text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.47] text-[var(--text-secondary)]">
             Pendidikan di SMK Negeri 3 Yogyakarta bertumpu pada keseimbangan disiplin taruna, jiwa wirausaha, penguasaan teknologi industri, dan budaya Yogyakarta.
           </p>
         </div>
 
-        {/* Mobile: Horizontal Segmented Control */}
-        <div className="lg:hidden mb-5 reveal-up delay-1">
+        {/* Mobile/Tablet: 2x2 Grid Segmented Control so all 4 pillars & icons stay visible without clipping */}
+        <div className="lg:hidden mb-4 reveal-up delay-1">
           <div
             role="tablist"
             aria-label="Pilih pilar pendidikan"
-            className="p-1.5 rounded-[16px] bg-[var(--bg-alt)] hairline-border flex items-center gap-1 overflow-x-auto hide-scrollbar"
+            className="p-1.5 rounded-[18px] bg-[var(--bg-alt)] hairline-border grid grid-cols-2 sm:grid-cols-4 gap-1.5"
           >
             {PILLARS.map((pillar, idx) => {
               const isSelected = idx === activeIndex;
@@ -167,15 +167,19 @@ export default function PillarStack() {
                   aria-selected={isSelected}
                   aria-controls={`pilar-panel-${pillar.id}`}
                   tabIndex={isSelected ? 0 : -1}
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => selectPillar(idx)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx, true)}
-                  className={`min-h-[44px] px-4 py-2 rounded-[12px] text-[14px] whitespace-nowrap shrink-0 transition-all duration-200 ${
+                  className={`group min-h-[48px] px-2.5 py-2 rounded-[13px] text-[13px] flex items-center justify-start sm:justify-center gap-2 text-left transition-all duration-200 ${
                     isSelected
                       ? "bg-[var(--surface)] dark:bg-[var(--surface-secondary)] text-[var(--text)] font-semibold shadow-[var(--shadow-sm)]"
                       : "text-[var(--text-secondary)] font-medium hover:text-[var(--text)]"
-                  }`}
+                  } ${assemblingId === pillar.id ? "pillar-assembling" : ""}`}
                 >
-                  {pillar.name}
+                  <PillarLogoIcon
+                    kind={pillar.id}
+                    className="w-7 h-7 shrink-0"
+                  />
+                  <span className="truncate">{pillar.name}</span>
                 </button>
               );
             })}
@@ -267,25 +271,25 @@ export default function PillarStack() {
               </div>
 
               {/* Detail Content */}
-              <div className="p-6 sm:p-9">
-                <h3 className="font-semibold text-[24px] sm:text-[28px] leading-[1.18] tracking-[-0.02em] text-[var(--text)]">
+              <div className="p-5 sm:p-9">
+                <h3 className="font-semibold text-[21px] sm:text-[28px] leading-[1.18] tracking-[-0.02em] text-[var(--text)]">
                   {current.title}
                 </h3>
 
-                <p className="mt-4 text-[17px] sm:text-[19px] leading-[1.5] text-[var(--text-secondary)] max-w-[64ch]">
+                <p className="mt-2.5 sm:mt-4 text-[15px] sm:text-[19px] leading-[1.48] sm:leading-[1.5] text-[var(--text-secondary)] max-w-[64ch]">
                   {current.desc}
                 </p>
 
                 {/* Fokus Pembelajaran */}
-                <div className="mt-7">
-                  <span className="text-[13px] font-semibold text-[var(--text)] block mb-3">
+                <div className="mt-5 sm:mt-7">
+                  <span className="text-[13px] font-semibold text-[var(--text)] block mb-2.5 sm:mb-3">
                     Fokus pembelajaran
                   </span>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {current.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full hairline-border bg-[var(--bg)] text-[13px] font-medium text-[var(--text)]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full hairline-border bg-[var(--bg)] text-[12px] sm:text-[13px] font-medium text-[var(--text)]"
                       >
                         <Check
                           className="w-3.5 h-3.5 text-[var(--brand-ink)] shrink-0"
@@ -299,7 +303,7 @@ export default function PillarStack() {
                 </div>
 
                 {/* Footer Attribution Line */}
-                <div className="mt-8 pt-5 border-t-[0.5px] border-[var(--hairline)] text-[13px] text-[var(--text-secondary)]">
+                <div className="mt-6 sm:mt-8 pt-4 sm:pt-5 border-t-[0.5px] border-[var(--hairline)] text-[12px] sm:text-[13px] text-[var(--text-secondary)]">
                   {current.footerNote}
                 </div>
               </div>

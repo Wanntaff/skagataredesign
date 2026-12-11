@@ -80,6 +80,12 @@
   --dur-reveal: 680ms;
 }
 
+@media (max-width: 767px) {
+  :root {
+    --section-py: 48px;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

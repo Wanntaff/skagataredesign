@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 
 interface SkagataPetCompanionProps {
@@ -15,9 +16,25 @@ export default function SkagataPetCompanion({
   botName = "Si Gata",
 }: SkagataPetCompanionProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
   const [pupilOffset, setPupilOffset] = useState({ x: 0, y: 0 });
   const [isBlinking, setIsBlinking] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);
+  const [stickyBarActive, setStickyBarActive] = useState(false);
+
+  // Sync bottom offset cleanly when the slim mobile SPMB sticky bar is active below hero
+  useEffect(() => {
+    const syncStickyState = () => {
+      if (pathname !== "/") {
+        setStickyBarActive(true);
+        return;
+      }
+      setStickyBarActive(window.scrollY > 420);
+    };
+    syncStickyState();
+    window.addEventListener("scroll", syncStickyState, { passive: true });
+    return () => window.removeEventListener("scroll", syncStickyState);
+  }, [pathname]);
 
   // Show greeting bubble once per browser session after ~6 seconds
   useEffect(() => {
@@ -85,14 +102,18 @@ export default function SkagataPetCompanion({
 
   return (
     <div
-      className="fixed right-4 sm:right-6 bottom-[calc(80px+env(safe-area-inset-bottom))] md:bottom-6 z-40 flex flex-col items-end gap-2.5 pointer-events-none"
+      className={`fixed right-3.5 sm:right-6 z-40 flex flex-col items-end gap-2.5 pointer-events-none transition-[bottom] duration-300 ease-apple ${
+        stickyBarActive
+          ? "bottom-[calc(68px+env(safe-area-inset-bottom))] md:bottom-6"
+          : "bottom-[calc(14px+env(safe-area-inset-bottom))] md:bottom-6"
+      }`}
     >
-      {/* Once-per-session Dismissible Greeting Bubble */}
+      {/* Once-per-session Dismissible Greeting Bubble (desktop/tablet only so it never blocks narrow phone text) */}
       {showGreeting && (
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-auto relative max-w-[232px] p-3.5 pr-9 rounded-[20px] liquid-glass liquid-glass-scrolled shadow-[var(--shadow-float)] text-[var(--text)] animate-fadeIn"
+          className="hidden md:block pointer-events-auto relative max-w-[232px] p-3.5 pr-9 rounded-[20px] liquid-glass liquid-glass-scrolled shadow-[var(--shadow-float)] text-[var(--text)] animate-fadeIn"
         >
           <button
             type="button"
@@ -139,7 +160,7 @@ export default function SkagataPetCompanion({
           }}
           aria-label={`Buka asisten obrolan ${botName}`}
           title={`Klik untuk bertanya kepada ${botName}`}
-          className="w-14 h-14 rounded-full liquid-glass liquid-glass-scrolled shadow-[var(--shadow-float)] flex items-center justify-center p-1.5 hover:scale-105 active:scale-[0.96] transition-transform duration-200 ease-apple"
+          className="w-12 h-12 md:w-14 md:h-14 rounded-full liquid-glass liquid-glass-scrolled shadow-[var(--shadow-float)] flex items-center justify-center p-1.5 hover:scale-105 active:scale-[0.96] transition-transform duration-200 ease-apple"
         >
           <svg
             viewBox="0 0 100 100"

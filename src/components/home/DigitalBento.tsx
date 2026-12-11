@@ -109,18 +109,18 @@ export default function DigitalBento() {
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-6 w-full">
         {/* Header with Filter Search */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14 reveal-up">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-14 reveal-up">
           <div className="max-w-[60ch]">
-            <span className="text-[14px] sm:text-[15px] font-semibold text-[var(--brand-ink)] block mb-2">
+            <span className="text-[13px] sm:text-[15px] font-semibold text-[var(--brand-ink)] block mb-1.5 sm:mb-2">
               Direktori Layanan Digital
             </span>
             <h2
               id="digital-heading"
-              className="font-semibold text-[clamp(32px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[var(--text)]"
+              className="font-semibold text-[clamp(28px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[var(--text)]"
             >
               Portal Akademik &amp; Administrasi
             </h2>
-            <p className="mt-4 text-[17px] leading-[1.47] text-[var(--text-secondary)]">
+            <p className="mt-2.5 sm:mt-4 text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.47] text-[var(--text-secondary)]">
               Akses cepat portal pembelajaran daring, administrasi sekolah, perpustakaan, dan pangkalan data resmi.
             </p>
           </div>
@@ -162,7 +162,7 @@ export default function DigitalBento() {
         ) : (
           <div
             id="portalGrid"
-            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 w-full"
           >
             {filteredPortals.map((portal, idx) => {
               const Icon = portal.Icon;
@@ -173,29 +173,29 @@ export default function DigitalBento() {
                   href={portal.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group rounded-[24px] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] hairline-border shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-card)] hover:-translate-y-1 p-6 flex flex-col justify-between gap-6 reveal-up reveal-card ${delayClass}`}
+                  className={`group rounded-[20px] sm:rounded-[24px] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] hairline-border shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-card)] hover:-translate-y-1 p-4 sm:p-6 flex flex-col justify-between gap-3 sm:gap-6 reveal-up reveal-card ${delayClass}`}
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start justify-between gap-2 sm:gap-3">
                       <Icon
-                        className="w-6 h-6 text-[var(--brand-ink)] shrink-0"
+                        className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--brand-ink)] shrink-0"
                         strokeWidth={1.5}
                         aria-hidden="true"
                       />
-                      <span className="text-[12px] text-[var(--text-secondary)]">
+                      <span className="text-[11px] sm:text-[12px] text-[var(--text-secondary)] text-right truncate">
                         {portal.badge}
                       </span>
                     </div>
 
-                    <h3 className="mt-5 font-semibold text-[18px] text-[var(--text)] group-hover:text-[var(--brand-ink)] transition-colors">
+                    <h3 className="mt-2.5 sm:mt-5 font-semibold text-[15px] sm:text-[18px] leading-snug text-[var(--text)] group-hover:text-[var(--brand-ink)] transition-colors">
                       {portal.name}
                     </h3>
-                    <p className="mt-2 text-[14px] leading-[1.47] text-[var(--text-secondary)]">
+                    <p className="mt-1 sm:mt-2 text-[12px] sm:text-[14px] leading-[1.4] sm:leading-[1.47] text-[var(--text-secondary)] line-clamp-2 sm:line-clamp-none">
                       {portal.desc}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t-[0.5px] border-[var(--hairline)] flex items-center justify-between text-[13px] font-semibold text-[var(--brand-ink)]">
+                  <div className="pt-2.5 sm:pt-4 border-t-[0.5px] border-[var(--hairline)] flex items-center justify-between text-[12px] sm:text-[13px] font-semibold text-[var(--brand-ink)]">
                     <span>Buka layanan</span>
                     <ExternalLink
                       className="w-3.5 h-3.5 opacity-75 group-hover:translate-x-0.5 transition-transform"

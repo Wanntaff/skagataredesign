@@ -133,17 +133,17 @@ export default function VideoTheater() {
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-6 w-full">
         {/* Centered Header */}
-        <div className="max-w-[64ch] mx-auto text-center mb-10 sm:mb-14 reveal-up">
-          <span className="text-[14px] sm:text-[15px] font-semibold text-[var(--brand-ink)] block mb-2">
+        <div className="max-w-[64ch] mx-auto text-center mb-6 sm:mb-14 reveal-up">
+          <span className="text-[13px] sm:text-[15px] font-semibold text-[var(--brand-ink)] block mb-1.5 sm:mb-2">
             Galeri Video
           </span>
           <h2
             id="video-gallery-heading"
-            className="font-semibold text-[clamp(32px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[var(--text)]"
+            className="font-semibold text-[clamp(28px,4.5vw,56px)] leading-[1.08] tracking-[-0.025em] text-[var(--text)]"
           >
             Cerita dari bengkel dan lapangan.
           </h2>
-          <p className="mt-4 text-[17px] leading-[1.47] text-[var(--text-secondary)]">
+          <p className="mt-2.5 sm:mt-4 text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.47] text-[var(--text-secondary)]">
             Dokumentasi kegiatan praktik kejuruan, pembinaan ketarunaan, dan pesan tokoh untuk SMK Negeri 3 Yogyakarta.
           </p>
         </div>
@@ -183,21 +183,21 @@ export default function VideoTheater() {
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[72px] h-[72px] rounded-full liquid-glass shadow-[var(--shadow-float)] flex items-center justify-center text-[var(--text)] transition-transform duration-200 ease-apple group-hover:scale-105 group-active:scale-95"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-[72px] sm:h-[72px] rounded-full liquid-glass shadow-[var(--shadow-float)] flex items-center justify-center text-[var(--text)] transition-transform duration-200 ease-apple group-hover:scale-105 group-active:scale-95"
                 >
-                  <Play className="w-7 h-7 fill-current ml-0.5" strokeWidth={1.5} />
+                  <Play className="w-5 h-5 sm:w-7 sm:h-7 fill-current ml-0.5" strokeWidth={1.5} />
                 </span>
               </button>
             )}
           </div>
 
           {/* Active Video Title, Subtitle & YouTube Link Below Player */}
-          <div className="mt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4">
             <div className="max-w-[64ch]">
-              <h3 className="font-semibold text-[22px] sm:text-[28px] leading-[1.2] tracking-[-0.02em] text-[var(--text)]">
+              <h3 className="font-semibold text-[19px] sm:text-[28px] leading-[1.2] tracking-[-0.02em] text-[var(--text)]">
                 {activeVid.fullTitle}
               </h3>
-              <p className="mt-1.5 text-[15px] text-[var(--text-secondary)] leading-[1.47]">
+              <p className="mt-1 sm:mt-1.5 text-[14px] sm:text-[15px] text-[var(--text-secondary)] leading-[1.45] sm:leading-[1.47]">
                 {activeVid.subtitle} · {activeVid.description}
               </p>
             </div>
@@ -206,7 +206,7 @@ export default function VideoTheater() {
               href={`https://www.youtube.com/watch?v=${activeVid.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[44px] text-[14px] font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink-hover)] hover:underline underline-offset-4 shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[46px] sm:min-h-[44px] py-2 text-[14px] font-semibold text-[var(--brand-ink)] hover:text-[var(--brand-ink-hover)] hover:underline underline-offset-4 shrink-0"
             >
               <span>Buka di YouTube</span>
               <ExternalLink className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
@@ -215,8 +215,8 @@ export default function VideoTheater() {
         </div>
 
         {/* Horizontal Scroll-Snap Carousel (6 Video Cards) */}
-        <div className="mt-12 sm:mt-16 reveal-up delay-2">
-          <div className="flex items-center justify-between mb-4">
+        <div className="mt-8 sm:mt-16 reveal-up delay-2">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <span className="text-[14px] font-semibold text-[var(--text)]">
               Semua tayangan ({videoList.length})
             </span>
@@ -244,7 +244,7 @@ export default function VideoTheater() {
           <div className="relative">
             <div
               ref={carouselRef}
-              className="flex gap-5 overflow-x-auto hide-scrollbar scroll-smooth snap-x snap-mandatory py-2 px-1 sm:[mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]"
+              className="flex gap-3.5 sm:gap-5 overflow-x-auto hide-scrollbar scroll-smooth snap-x snap-mandatory py-2 -mx-5 px-5 sm:mx-0 sm:px-1 sm:[mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]"
             >
               {videoList.map((vid) => {
                 const isSelected = vid.id === activeVid.id;
@@ -255,7 +255,7 @@ export default function VideoTheater() {
                     aria-pressed={isSelected}
                     aria-label={`Pilih tayangan: ${vid.title}`}
                     onClick={() => handleSelectVideo(vid.id)}
-                    className="group w-[280px] sm:w-[320px] shrink-0 snap-start text-left focus:outline-none"
+                    className="group w-[72vw] max-w-[260px] sm:w-[320px] shrink-0 snap-start text-left focus:outline-none"
                   >
                     <div
                       className={`relative aspect-video w-full rounded-[20px] overflow-hidden bg-[var(--bg-alt)] transition-all duration-200 ease-apple ${

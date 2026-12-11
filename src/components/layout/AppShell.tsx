@@ -19,9 +19,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showBot, setShowBot] = useState(false);
+  const [showStickySPMB, setShowStickySPMB] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+
+  React.useEffect(() => {
+    const syncStickyBar = () => {
+      if (pathname !== "/") {
+        setShowStickySPMB(true);
+        return;
+      }
+      setShowStickySPMB(window.scrollY > 420);
+    };
+    syncStickyBar();
+    window.addEventListener("scroll", syncStickyBar, { passive: true });
+    return () => window.removeEventListener("scroll", syncStickyBar);
+  }, [pathname]);
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
@@ -103,18 +117,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <Footer />
 
-      {/* Mobile slim sticky SPMB 2026 bar */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 liquid-glass-scrolled border-t-[0.5px] border-[var(--glass-border)] px-4 py-2 safe-bottom flex items-center justify-between gap-3">
+      {/* Mobile slim sticky SPMB 2026 bar (slides in below hero to avoid duplicate CTA above the fold) */}
+      <div
+        className={`md:hidden fixed bottom-0 inset-x-0 z-30 liquid-glass-scrolled border-t-[0.5px] border-[var(--glass-border)] px-4 py-1.5 safe-bottom flex items-center justify-between gap-3 transition-all duration-300 ease-apple ${
+          showStickySPMB
+            ? "translate-y-0 opacity-100"
+            : "translate-y-full opacity-0 pointer-events-none"
+        }`}
+      >
         <div className="min-w-0">
-          <span className="text-[13px] font-semibold text-[var(--text)] block truncate">
+          <span className="text-[13px] font-semibold text-[var(--text)] block truncate leading-tight">
             SPMB 2026 Dibuka
           </span>
-          <span className="text-[11px] text-[var(--text-secondary)] block truncate">
-            Informasi jalur &amp; syarat pendaftaran
+          <span className="text-[11px] text-[var(--text-secondary)] block truncate leading-tight mt-0.5">
+            Informasi jalur &amp; pendaftaran
           </span>
         </div>
         <Link
           href="/kabar?category=SPMB"
+          tabIndex={showStickySPMB ? 0 : -1}
           className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white text-[13px] font-semibold shrink-0 transition-colors duration-200 active:scale-[0.98]"
         >
           Info SPMB 2026
