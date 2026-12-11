@@ -1,0 +1,927 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Single Fixed Theme: Legacy SMKN 3 Yogyakarta Jade-Emerald & Crisp Layered Frost Surfaces */
+  --bg: #F1F7F4;
+  --bg-alt: #E4EFEA;
+  --surface: #FFFFFF;
+  --surface-secondary: #EBF4F0;
+  --text: #13221C;
+  --text-secondary: #475A52;
+  --hairline: rgba(0, 84, 54, 0.16);
+  --hairline-strong: rgba(0, 84, 54, 0.24);
+
+  /* Brand Green: sampled from legacy web header (#078A56 / #02AB68 / #008F73), AA-calibrated */
+  --brand-600: #007249;
+  --brand-700: #005A39;
+  --brand-50: #E4F5EE;
+  --brand-400: #02AB68;
+  --brand-ink: #007249;
+  --brand-ink-hover: #005A39;
+  --brand-on-fill: #FFFFFF;
+
+  /* Gold micro-accent only (thin hairline / micro detail from school crest; never a surface fill) */
+  --gold-500: #E7B416;
+  --sage-100: #EBF4F0;
+
+  /* Liquid Glass (restricted to navbar, floating controls, mascot trigger) */
+  --glass-bg: rgba(255, 255, 255, 0.84);
+  --glass-bg-scrolled: rgba(255, 255, 255, 0.94);
+  --glass-bg-solid: rgba(255, 255, 255, 0.98);
+  --glass-border: rgba(0, 84, 54, 0.18);
+
+  /* Navbar Emerald Glass (legacy header heritage while preserving calm floating craft) */
+  --nav-glass-bg: rgba(0, 110, 69, 0.92);
+  --nav-glass-scrolled: rgba(0, 96, 60, 0.96);
+  --nav-glass-solid: #006E45;
+  --nav-glass-border: rgba(255, 255, 255, 0.22);
+  --nav-link-muted: rgba(255, 255, 255, 0.88);
+  /* Switch to var(--gold-500) if solid gold indicator is preferred (gold measures 2.77:1 on unscrolled translucent glass over white) */
+  --nav-indicator: rgba(255, 255, 255, 0.9);
+
+  /* Navbar Geometry & Spacing Tokens */
+  --nav-top: 16px;
+  --nav-h: 56px;
+  --nav-inset: 8px;
+  --nav-max: 1280px;
+  --nav-link-px: 12px;
+  --nav-gap-min-brand: 40px;
+  --nav-gap-min-actions: 32px;
+
+  /* Subtle Emerald-Tinted Layered Elevation (crisp card separation without harsh muddy shadows) */
+  --shadow-sm: 0 1px 2px rgba(4, 52, 36, 0.06), 0 4px 12px rgba(4, 52, 36, 0.06);
+  --shadow-card: 0 1px 3px rgba(4, 52, 36, 0.06), 0 8px 24px rgba(4, 52, 36, 0.08), 0 24px 64px rgba(4, 52, 36, 0.07);
+  --shadow-float: 0 2px 8px rgba(4, 52, 36, 0.08), 0 12px 32px rgba(4, 52, 36, 0.11), 0 28px 64px rgba(4, 52, 36, 0.09);
+
+  /* Typography */
+  --font-system-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-display-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  --font-quote-serif: var(--font-serif), Georgia, serif;
+  --font-javanese: var(--font-aksara), "Noto Sans Javanese", var(--font-system-sans);
+
+  /* Scale & Measure */
+  --container-max: 1200px;
+  --section-py: clamp(96px, 12vw, 160px);
+  --measure-prose: 64ch;
+
+  /* Shape */
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-bento: 28px;
+  --radius-hero: 32px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 200ms;
+  --dur-reveal: 680ms;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    max-width: 100vw;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-system-sans);
+    font-size: 17px;
+    line-height: 1.47;
+    max-width: 100vw;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Interactive cursor affordances (WCAG / R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* High-contrast keyboard focus indicator (R-32) */
+  :focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--brand-600);
+    color: #ffffff;
+  }
+}
+
+/* Safe-area utilities for notches and home indicators */
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+/* Liquid Glass surface with solid fallback when backdrop-filter is unsupported */
+.liquid-glass {
+  background-color: var(--glass-bg-solid);
+  border: 1px solid var(--glass-border);
+}
+
+.liquid-glass-nav {
+  background-color: var(--nav-glass-solid);
+  border: 1px solid var(--nav-glass-border);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .liquid-glass {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+  }
+
+  .liquid-glass-scrolled {
+    background-color: var(--glass-bg-scrolled);
+    -webkit-backdrop-filter: saturate(190%) blur(28px);
+    backdrop-filter: saturate(190%) blur(28px);
+  }
+
+  .liquid-glass-nav {
+    background-color: var(--nav-glass-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .liquid-glass-nav-scrolled {
+    background-color: var(--nav-glass-scrolled);
+    -webkit-backdrop-filter: saturate(190%) blur(24px);
+    backdrop-filter: saturate(190%) blur(24px);
+  }
+}
+
+.hairline-border {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--hairline);
+}
+
+@media (forced-colors: active) {
+  .nav-indicator-line {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+/* Navbar responsive geometry & adaptive modes (computed breakpoint 1224px + ResizeObserver safety net) */
+@media (min-width: 1224px) {
+  :root {
+    --nav-h: 64px;
+    --nav-inset: 12px;
+  }
+}
+
+.nav-bar-pill {
+  height: var(--nav-h);
+  padding: 0 var(--nav-inset);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand-col {
+  justify-self: start;
+}
+
+.nav-actions-col {
+  gap: 4px;
+}
+
+.nav-brand-lockup {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.nav-brand-primary {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.nav-brand-sub {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.nav-desktop-links,
+.nav-desktop-spmb,
+.nav-desktop-panel-wrap {
+  display: none;
+}
+
+.nav-mobile-menu-btn {
+  display: inline-flex;
+}
+
+@media (min-width: 1224px) {
+  .nav-bar-pill[data-nav-mode="auto"] {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    align-items: center;
+  }
+
+  .nav-bar-pill[data-nav-mode="auto"] .nav-desktop-links {
+    display: flex;
+    justify-self: center;
+  }
+
+  .nav-bar-pill[data-nav-mode="auto"] .nav-actions-col {
+    justify-self: end;
+    gap: 12px;
+  }
+
+  .nav-bar-pill[data-nav-mode="auto"] .nav-desktop-spmb {
+    display: inline-flex;
+  }
+
+  .nav-bar-pill[data-nav-mode="auto"] .nav-mobile-menu-btn {
+    display: none;
+  }
+
+  .nav-bar-pill[data-nav-mode="auto"] .nav-brand-primary {
+    font-size: 1.125rem;
+  }
+
+  .nav-bar-pill[data-nav-mode="auto"] .nav-brand-sub {
+    font-size: 0.71875rem;
+  }
+
+  .nav-desktop-panel-wrap {
+    display: block;
+  }
+}
+
+.nav-bar-pill[data-nav-mode="hamburger"] {
+  --nav-h: 56px;
+  --nav-inset: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-bar-pill[data-nav-mode="hamburger"] .nav-desktop-links,
+.nav-bar-pill[data-nav-mode="hamburger"] .nav-desktop-spmb {
+  display: none;
+}
+.nav-bar-pill[data-nav-mode="hamburger"] .nav-mobile-menu-btn {
+  display: inline-flex;
+}
+.nav-bar-pill[data-nav-mode="hamburger"] .nav-actions-col {
+  gap: 4px;
+}
+.nav-bar-pill[data-nav-mode="hamburger"] .nav-brand-primary {
+  font-size: 1rem;
+}
+.nav-bar-pill[data-nav-mode="hamburger"] .nav-brand-sub {
+  font-size: 0.6875rem;
+}
+.nav-bar-pill[data-nav-mode="hamburger"] ~ .nav-desktop-panel-wrap {
+  display: none;
+}
+
+.font-aksara {
+  font-family: var(--font-javanese);
+}
+
+/* Section spacing & layout containers */
+.section-space {
+  padding-block: var(--section-py);
+}
+
+.container-apple {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* Progressive CSS scroll-driven hero media scale (gracefully degrades via React fallback) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes heroMediaScaleIn {
+      0% {
+        transform: scale(0.92);
+      }
+      50% {
+        transform: scale(1);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .hero-media-scroll {
+      animation: heroMediaScaleIn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+      will-change: transform;
+    }
+  }
+}
+
+/* One-time progressive ScrollReveal (SSR visible by default until reveal-ready mounts) */
+html.reveal-ready .reveal-up,
+html.reveal-ready .reveal-down,
+html.reveal-ready .reveal-left,
+html.reveal-ready .reveal-right,
+html.reveal-ready .reveal-zoom,
+html.reveal-ready .reveal-scale,
+html.reveal-ready .reveal-pop {
+  transition-property: opacity, transform;
+  transition-duration: var(--dur-reveal);
+  transition-timing-function: var(--ease-apple);
+}
+
+html.reveal-ready .reveal-card {
+  transition-property: opacity, transform, box-shadow, border-color, background-color;
+  transition-duration: var(--dur-reveal), var(--dur-reveal), var(--dur-hover), var(--dur-hover), var(--dur-hover);
+  transition-timing-function: var(--ease-apple);
+}
+
+html.reveal-ready .reveal-up:not(.revealed) {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  will-change: opacity, transform;
+}
+
+html.reveal-ready .reveal-down:not(.revealed) {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0);
+  will-change: opacity, transform;
+}
+
+html.reveal-ready .reveal-left:not(.revealed) {
+  opacity: 0;
+  transform: translate3d(-20px, 0, 0);
+  will-change: opacity, transform;
+}
+
+html.reveal-ready .reveal-right:not(.revealed) {
+  opacity: 0;
+  transform: translate3d(20px, 0, 0);
+  will-change: opacity, transform;
+}
+
+html.reveal-ready .reveal-zoom:not(.revealed),
+html.reveal-ready .reveal-scale:not(.revealed) {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.97);
+  will-change: opacity, transform;
+}
+
+html.reveal-ready .reveal-pop:not(.revealed) {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.985);
+  will-change: opacity, transform;
+}
+
+html.reveal-ready .revealed {
+  opacity: 1;
+}
+
+html.reveal-ready .reveal-settled {
+  will-change: auto;
+  transition-delay: 0ms;
+}
+
+html.reveal-ready .reveal-card.reveal-settled {
+  transition-duration: var(--dur-hover);
+}
+
+.delay-1 { transition-delay: 60ms; }
+.delay-2 { transition-delay: 120ms; }
+.delay-3 { transition-delay: 180ms; }
+.delay-4 { transition-delay: 240ms; }
+.delay-5 { transition-delay: 300ms; }
+.delay-6 { transition-delay: 360ms; }
+.delay-7 { transition-delay: 420ms; }
+.delay-8 { transition-delay: 480ms; }
+
+/* Modal / popover entrance */
+@keyframes surfaceEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-fadeIn,
+.animate-fade-in-up {
+  animation: surfaceEnter 280ms var(--ease-apple) forwards;
+}
+
+/* 4 Pilar detail cross-fade + 12px translate */
+@keyframes pillarContentEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pillar-panel-enter {
+  animation: pillarContentEnter 350ms var(--ease-apple) forwards;
+}
+
+/* Program Keahlian 3D Logo SVG Hover Animations (triggered strictly on parent .group hover/focus) */
+.major-logo-base {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 280ms var(--ease-apple);
+}
+
+.major-fx-layer {
+  opacity: 0;
+  transition: opacity 220ms var(--ease-apple);
+}
+
+.major-fx-pulse,
+.major-fx-ring,
+.major-fx-spin,
+.major-fx-scan,
+.major-fx-flow,
+.major-fx-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.group:hover .major-fx-layer,
+.group:focus-visible .major-fx-layer {
+  opacity: 1;
+}
+
+.group:hover .major-anim-bp,
+.group:focus-visible .major-anim-bp {
+  transform: translate3d(0, -1.5px, 0) rotate(-2deg) scale(1.06);
+}
+
+.group:hover .major-anim-tjkt,
+.group:focus-visible .major-anim-tjkt {
+  transform: translate3d(0, -2.5px, 0) scale(1.06);
+}
+
+.group:hover .major-anim-dpib,
+.group:focus-visible .major-anim-dpib {
+  transform: translate3d(0, -2px, 0) scale(1.06);
+}
+
+.group:hover .major-anim-tkp,
+.group:focus-visible .major-anim-tkp {
+  transform: translate3d(0, -1.5px, 0) scale(1.06);
+}
+
+.group:hover .major-anim-te,
+.group:focus-visible .major-anim-te {
+  transform: rotate(2deg) scale(1.06);
+}
+
+.group:hover .major-anim-tkl,
+.group:focus-visible .major-anim-tkl {
+  transform: translate3d(0, -2px, 0) scale(1.06);
+}
+
+.group:hover .major-anim-tkr,
+.group:focus-visible .major-anim-tkr {
+  transform: translate3d(-2px, 1px, 0) scale(1.07);
+}
+
+.group:hover .major-anim-tp,
+.group:focus-visible .major-anim-tp {
+  transform: scale(1.06);
+}
+
+@keyframes majorSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes majorPulseScale {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.35); opacity: 0.35; }
+}
+
+@keyframes majorRingExpand {
+  0% { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes majorScanY {
+  0%, 100% { transform: translateY(0px); opacity: 0.85; }
+  50% { transform: translateY(34px); opacity: 1; }
+}
+
+@keyframes majorFlowDash {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -40; }
+}
+
+@keyframes majorBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.group:hover .major-fx-spin,
+.group:focus-visible .major-fx-spin {
+  animation: majorSpinSlow 3.6s linear infinite;
+}
+
+.group:hover .major-fx-pulse,
+.group:focus-visible .major-fx-pulse {
+  animation: majorPulseScale 1.2s var(--ease-apple) infinite;
+}
+
+.group:hover .major-fx-ring,
+.group:focus-visible .major-fx-ring {
+  animation: majorRingExpand 1.3s var(--ease-apple) infinite;
+}
+
+.group:hover .major-fx-scan,
+.group:focus-visible .major-fx-scan {
+  animation: majorScanY 1.8s var(--ease-apple) infinite;
+}
+
+.group:hover .major-fx-flow,
+.group:focus-visible .major-fx-flow {
+  animation: majorFlowDash 1s linear infinite;
+}
+
+.group:hover .major-fx-breathe,
+.group:focus-visible .major-fx-breathe {
+  animation: majorBreathe 1.4s var(--ease-apple) infinite;
+}
+
+/* 4 Pilar Multi-Part Object Choreography (real separate physical objects pull apart & snap into lock) */
+.pillar-layer {
+  transform-box: view-box;
+  will-change: transform;
+}
+
+.pillar-ket-shield { transform-origin: 32px 38px; }
+.pillar-ket-hat { transform-origin: 30.5px 13px; }
+.pillar-ket-star { transform-origin: 30.25px 34.5px; }
+.pillar-ket-rope { transform-origin: 32px 49.5px; }
+
+.pillar-kew-shop { transform-origin: 30px 36px; }
+.pillar-kew-coins { transform-origin: 37.5px 49.5px; }
+.pillar-kew-plant { transform-origin: 54px 46.5px; }
+
+.pillar-tek-arm { transform-origin: 28.5px 45.5px; }
+.pillar-tek-base { transform-origin: 30px 52px; }
+.pillar-tek-gear { transform-origin: 48px 35px; }
+.pillar-tek-chip { transform-origin: 51px 18px; }
+
+.pillar-bud-gunungan { transform-origin: 31.5px 16.5px; }
+.pillar-bud-blangkon { transform-origin: 32px 40px; }
+
+/* Ketarunaan: cap lifts off, star pops & spins, rope opens downward -> all lock onto shield */
+@keyframes pillarKetShield {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  32% { transform: scale(0.95) translate3d(0, 1.5px, 0); }
+  74% { transform: scale(1.015) translate3d(0, 0, 0); }
+}
+@keyframes pillarKetHat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  32% { transform: translate3d(0, -7.5px, 0) rotate(-7deg); }
+  74% { transform: translate3d(0, 0.8px, 0) rotate(1deg); }
+}
+@keyframes pillarKetStar {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  32% { transform: translate3d(0, -2px, 0) scale(1.18) rotate(-20deg); }
+  74% { transform: translate3d(0, 0, 0) scale(1.03) rotate(4deg); }
+}
+@keyframes pillarKetRope {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  32% { transform: translate3d(0, 6px, 0) scale(1.06); }
+  74% { transform: translate3d(0, -0.6px, 0) scale(0.99); }
+}
+
+/* Kewirausahaan: shop welcomes, coins arc upward & clink down, sprout pops & sways */
+@keyframes pillarKewShop {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  32% { transform: translate3d(0, -2px, 0) scale(1.03); }
+  74% { transform: translate3d(0, 0.5px, 0) scale(1); }
+}
+@keyframes pillarKewCoins {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(0, -8px, 0) rotate(-7deg) scale(1.14); }
+  72% { transform: translate3d(0, 1px, 0) rotate(2deg) scale(1); }
+}
+@keyframes pillarKewPlant {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(4px, -4px, 0) rotate(8deg) scale(1.1); }
+  74% { transform: translate3d(-0.5px, 0, 0) rotate(-2deg) scale(1); }
+}
+
+/* Teknologi 4.0: base rooted, robot arm pivots at shoulder joint, gear turns inside claw, chip docks in */
+@keyframes pillarTekArm {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-7deg); }
+  75% { transform: rotate(2deg); }
+}
+@keyframes pillarTekGear {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  35% { transform: rotate(42deg) scale(1.08); }
+  75% { transform: rotate(-8deg) scale(1); }
+}
+@keyframes pillarTekChip {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  35% { transform: translate3d(4.5px, -5.5px, 0) rotate(14deg) scale(1.14); }
+  75% { transform: translate3d(-1px, 0.8px, 0) rotate(-3deg) scale(1); }
+}
+
+/* Budaya Luhur: golden Gunungan glides skyward from behind Batik Blangkon -> regal incline settle */
+@keyframes pillarBudGunungan {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  35% { transform: translate3d(0, -8px, 0) scale(1.06); }
+  75% { transform: translate3d(0, 0.6px, 0) scale(1); }
+}
+@keyframes pillarBudBlangkon {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  35% { transform: translate3d(0, 1.5px, 0) rotate(-2.5deg); }
+  75% { transform: translate3d(0, -0.5px, 0) rotate(1deg); }
+}
+
+.group:hover .pillar-ket-shield,
+.group:focus-visible .pillar-ket-shield,
+.pillar-assembling .pillar-ket-shield {
+  animation: pillarKetShield 900ms var(--ease-apple) forwards;
+}
+.group:hover .pillar-ket-hat,
+.group:focus-visible .pillar-ket-hat,
+.pillar-assembling .pillar-ket-hat {
+  animation: pillarKetHat 900ms var(--ease-apple) forwards;
+}
+.group:hover .pillar-ket-star,
+.group:focus-visible .pillar-ket-star,
+.pillar-assembling .pillar-ket-star {
+  animation: pillarKetStar 900ms var(--ease-apple) forwards;
+}
+.group:hover .pillar-ket-rope,
+.group:focus-visible .pillar-ket-rope,
+.pillar-assembling .pillar-ket-rope {
+  animation: pillarKetRope 900ms var(--ease-apple) forwards;
+}
+
+.group:hover .pillar-kew-shop,
+.group:focus-visible .pillar-kew-shop,
+.pillar-assembling .pillar-kew-shop {
+  animation: pillarKewShop 900ms var(--ease-apple) forwards;
+}
+.group:hover .pillar-kew-coins,
+.group:focus-visible .pillar-kew-coins,
+.pillar-assembling .pillar-kew-coins {
+  animation: pillarKewCoins 900ms var(--ease-apple) forwards;
+}
+.group:hover .pillar-kew-plant,
+.group:focus-visible .pillar-kew-plant,
+.pillar-assembling .pillar-kew-plant {
+  animation: pillarKewPlant 900ms var(--ease-apple) forwards;
+}
+
+.group:hover .pillar-tek-arm,
+.group:focus-visible .pillar-tek-arm,
+.pillar-assembling .pillar-tek-arm {
+  animation: pillarTekArm 920ms var(--ease-apple) forwards;
+}
+.group:hover .pillar-tek-gear,
+.group:focus-visible .pillar-tek-gear,
+.pillar-assembling .pillar-tek-gear {
+  animation: pillarTekGear 920ms var(--ease-apple) forwards;
+}
+.group:hover .pillar-tek-chip,
+.group:focus-visible .pillar-tek-chip,
+.pillar-assembling .pillar-tek-chip {
+  animation: pillarTekChip 920ms var(--ease-apple) forwards;
+}
+
+.group:hover .pillar-bud-gunungan,
+.group:focus-visible .pillar-bud-gunungan,
+.pillar-assembling .pillar-bud-gunungan {
+  animation: pillarBudGunungan 920ms var(--ease-apple) forwards;
+}
+.group:hover .pillar-bud-blangkon,
+.group:focus-visible .pillar-bud-blangkon,
+.pillar-assembling .pillar-bud-blangkon {
+  animation: pillarBudBlangkon 920ms var(--ease-apple) forwards;
+}
+
+/* Mengenal Skagata Multi-Part 3D SVG Choreography (trigger strictly on bento card hover/focus) */
+.mengenal-layer {
+  transform-box: view-box;
+  will-change: transform;
+}
+
+.mengenal-sej-hourglass { transform-origin: 36.4px 31.9px; }
+.mengenal-sej-scroll { transform-origin: 24.75px 49.1px; }
+
+.mengenal-vm-body { transform-origin: 31.9px 35px; }
+.mengenal-vm-flag { transform-origin: 32px 10px; }
+.mengenal-vm-needle { transform-origin: 30.5px 38px; }
+
+.mengenal-pre-trophy { transform-origin: 31.9px 52px; }
+.mengenal-pre-star { transform-origin: 26.9px 24.25px; }
+.mengenal-pre-medal { transform-origin: 36.75px 40.5px; }
+
+.mengenal-ks-left { transform-origin: 22.9px 38.4px; }
+.mengenal-ks-right { transform-origin: 45.75px 37.25px; }
+.mengenal-ks-gear { transform-origin: 30.5px 15.6px; }
+
+@keyframes mengenalSejHourglass {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  28%  { transform: translate3d(1px, -2px, 0) rotate(-7deg) scale(1.03); }
+  68%  { transform: translate3d(-0.5px, 0.5px, 0) rotate(3deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+@keyframes mengenalSejScroll {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  30%  { transform: translate3d(-7px, 4px, 0) rotate(-10deg) scale(1.06); }
+  68%  { transform: translate3d(1.5px, -1px, 0) rotate(2deg) scale(0.99); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes mengenalVmBody {
+  0%   { transform: rotate(0deg) scale(1); }
+  30%  { transform: rotate(-4deg) scale(1.03); }
+  70%  { transform: rotate(2deg) scale(1.01); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+@keyframes mengenalVmFlag {
+  0%   { transform: rotate(0deg) scaleX(1); }
+  26%  { transform: rotate(-6deg) scaleX(0.84) skewY(-6deg); }
+  56%  { transform: rotate(5deg) scaleX(1.06) skewY(3deg); }
+  80%  { transform: rotate(-2deg) scaleX(0.96); }
+  100% { transform: rotate(0deg) scaleX(1); }
+}
+@keyframes mengenalVmNeedle {
+  0%   { transform: rotate(0deg) scale(1); }
+  26%  { transform: rotate(-40deg) scale(1.08); }
+  54%  { transform: rotate(26deg) scale(1.04); }
+  76%  { transform: rotate(-10deg) scale(1.02); }
+  90%  { transform: rotate(4deg); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes mengenalPreTrophy {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  28%  { transform: translate3d(0, -3.5px, 0) scale(1.04); }
+  68%  { transform: translate3d(0, 0.5px, 0) scale(0.99); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes mengenalPreStar {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  28%  { transform: translate3d(0, -5px, 0) rotate(-20deg) scale(1.2); }
+  68%  { transform: translate3d(0, 1px, 0) rotate(5deg) scale(0.96); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+@keyframes mengenalPreMedal {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  28%  { transform: translate3d(2.5px, -1.5px, 0) rotate(-18deg); }
+  58%  { transform: translate3d(-1px, 0.5px, 0) rotate(10deg); }
+  80%  { transform: rotate(-4deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
+@keyframes mengenalKsLeft {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  30%  { transform: translate3d(-7px, 2.5px, 0) rotate(-7deg); }
+  68%  { transform: translate3d(1px, -0.5px, 0) rotate(1deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+@keyframes mengenalKsRight {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  30%  { transform: translate3d(7px, -2.5px, 0) rotate(7deg); }
+  68%  { transform: translate3d(-1px, 0.5px, 0) rotate(-1deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+@keyframes mengenalKsGear {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  35%  { transform: translate3d(0, -4.5px, 0) rotate(90deg) scale(1.08); }
+  72%  { transform: translate3d(0, 0.5px, 0) rotate(165deg) scale(0.99); }
+  100% { transform: translate3d(0, 0, 0) rotate(180deg) scale(1); }
+}
+
+.group:hover .mengenal-sej-hourglass,
+.group:focus-visible .mengenal-sej-hourglass {
+  animation: mengenalSejHourglass 920ms var(--ease-apple) forwards;
+}
+.group:hover .mengenal-sej-scroll,
+.group:focus-visible .mengenal-sej-scroll {
+  animation: mengenalSejScroll 920ms var(--ease-apple) forwards;
+}
+
+.group:hover .mengenal-vm-body,
+.group:focus-visible .mengenal-vm-body {
+  animation: mengenalVmBody 940ms var(--ease-apple) forwards;
+}
+.group:hover .mengenal-vm-flag,
+.group:focus-visible .mengenal-vm-flag {
+  animation: mengenalVmFlag 940ms var(--ease-apple) forwards;
+}
+.group:hover .mengenal-vm-needle,
+.group:focus-visible .mengenal-vm-needle {
+  animation: mengenalVmNeedle 940ms var(--ease-apple) forwards;
+}
+
+.group:hover .mengenal-pre-trophy,
+.group:focus-visible .mengenal-pre-trophy {
+  animation: mengenalPreTrophy 920ms var(--ease-apple) forwards;
+}
+.group:hover .mengenal-pre-star,
+.group:focus-visible .mengenal-pre-star {
+  animation: mengenalPreStar 920ms var(--ease-apple) forwards;
+}
+.group:hover .mengenal-pre-medal,
+.group:focus-visible .mengenal-pre-medal {
+  animation: mengenalPreMedal 920ms var(--ease-apple) forwards;
+}
+
+.group:hover .mengenal-ks-left,
+.group:focus-visible .mengenal-ks-left {
+  animation: mengenalKsLeft 920ms var(--ease-apple) forwards;
+}
+.group:hover .mengenal-ks-right,
+.group:focus-visible .mengenal-ks-right {
+  animation: mengenalKsRight 920ms var(--ease-apple) forwards;
+}
+.group:hover .mengenal-ks-gear,
+.group:focus-visible .mengenal-ks-gear {
+  animation: mengenalKsGear 920ms var(--ease-apple) forwards;
+}
+
+/* Clean horizontal carousel scrollbar suppression */
+.hide-scrollbar::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.hide-scrollbar,
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html.reveal-ready .reveal-up,
+  html.reveal-ready .reveal-down,
+  html.reveal-ready .reveal-left,
+  html.reveal-ready .reveal-right,
+  html.reveal-ready .reveal-zoom,
+  html.reveal-ready .reveal-scale,
+  html.reveal-ready .reveal-pop {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

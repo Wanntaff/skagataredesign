@@ -1,0 +1,140 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, Source_Serif_4, Noto_Sans_Javanese } from "next/font/google";
+import { headers } from "next/headers";
+import "./globals.css";
+import AppShell from "@/components/layout/AppShell";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { VisitorTracker } from "@/components/analytics/VisitorTracker";
+import { isIpBlocked } from "@/lib/security";
+import { extractSmartIp } from "@/lib/ip-detector";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+  preload: true,
+});
+
+const sourceSerif4 = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal"],
+  variable: "--font-serif",
+  display: "swap",
+  preload: false,
+});
+
+const notoJavanese = Noto_Sans_Javanese({
+  subsets: ["javanese"],
+  weight: ["400", "600"],
+  variable: "--font-aksara",
+  display: "swap",
+  preload: false,
+});
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+};
+
+export const metadata: Metadata = {
+  title: "SMK Negeri 3 Yogyakarta – Konsisten Mencetak Teknisi Unggul (STM 2 Jetis)",
+  description:
+    "Portal Resmi SMK Negeri 3 Yogyakarta (STM 2 Jetis) - SMK Pusat Keunggulan (SMK-PK) D.I. Yogyakarta. 8 Program Keahlian, Pendidikan Berkarakter Ketarunaan, Budaya Luhur, dan Jejaring Industri Dunia.",
+  keywords: [
+    "SMKN 3 Yogyakarta",
+    "STM 2 Jetis",
+    "Skagata",
+    "SMK Pusat Keunggulan",
+    "SMK Jogja",
+    "Pendidikan Vokasi",
+    "Ketarunaan",
+    "SPMB SMKN 3 Jogja",
+  ],
+  authors: [{ name: "Tim ICT & Humas SMKN 3 Yogyakarta" }],
+  icons: {
+    icon: "/media/school/logo.webp",
+    apple: "/media/school/logo.webp",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  // Server-side IP Blacklist Enforcement
+  try {
+    const headerList = headers();
+    const clientIp = extractSmartIp(headerList);
+    const cookieHeader = headerList.get("cookie") || "";
+    const isAdmin = cookieHeader.includes("skagata_admin_token");
+
+    if (!isAdmin && isIpBlocked(clientIp)) {
+      return (
+        <html lang="id">
+          <head>
+            <title>Akses Ditolak – SKAGATA Security Shield</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+          </head>
+          <body style={{ margin: 0, background: "#000000", color: "#F5F5F7", fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif", display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", padding: "1.5rem", boxSizing: "border-box" }}>
+            <div style={{ maxWidth: "32rem", width: "100%", background: "#1C1C1E", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "1.5rem", padding: "2.5rem", textAlign: "center" }}>
+              <h1 style={{ fontSize: "1.35rem", fontWeight: 600, margin: "0 0 0.5rem", color: "#F5F5F7" }}>Akses Ditolak</h1>
+              <p style={{ fontSize: "0.9rem", color: "#A1A1A6", lineHeight: 1.5, margin: "0 0 1.5rem" }}>
+                Alamat IP Anda diblokir oleh sistem keamanan <strong>SMK Negeri 3 Yogyakarta</strong> karena aktivitas mencurigakan.
+              </p>
+              <div style={{ background: "#2C2C2E", borderRadius: "0.75rem", padding: "1rem", fontSize: "0.85rem", textAlign: "left", marginBottom: "1.25rem", color: "#F5F5F7" }}>
+                <div>Status: 403 Forbidden</div>
+                <div style={{ marginTop: "0.25rem" }}>IP: {clientIp}</div>
+                <div style={{ marginTop: "0.25rem" }}>Waktu: {new Date().toLocaleString("id-ID")}</div>
+              </div>
+              <div style={{ fontSize: "0.8rem", color: "#A1A1A6" }}>
+                Hubungi tim ICT SMKN 3 Yogyakarta di ict@skagata.sch.id jika ini kekeliruan.
+              </div>
+            </div>
+          </body>
+        </html>
+      );
+    }
+  } catch {}
+
+  return (
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={`scroll-smooth w-full max-w-full ${inter.variable} ${sourceSerif4.variable} ${notoJavanese.variable}`}
+    >
+      <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/media/school/video-profil.webp"
+          imageSrcSet="/media/school/video-profil-480.webp 480w, /media/school/video-profil.webp 1080w"
+          imageSizes="(max-width: 768px) 94vw, 1200px"
+          fetchPriority="high"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  document.documentElement.classList.remove('dark');
+                  document.documentElement.style.colorScheme = 'light';
+                  localStorage.removeItem('skagata_theme');
+                } catch(e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className="font-sans antialiased w-full max-w-full bg-[var(--bg)] text-[var(--text)] selection:bg-[var(--brand-600)] selection:text-white">
+        <ThemeProvider>
+          <VisitorTracker />
+          <AppShell>{children}</AppShell>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
