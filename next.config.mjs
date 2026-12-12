@@ -8,6 +8,9 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    outputFileTracingIncludes: {
+      "/*": ["./public/media/hero/**/*"],
+    },
   },
   images: {
     formats: ["image/avif", "image/webp"],

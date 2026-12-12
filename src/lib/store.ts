@@ -86,30 +86,37 @@ const DEFAULT_ANNOUNCEMENT: AnnouncementBanner = {
   theme: "emerald",
 };
 
+export function getDefaultCMSState(): CMSState {
+  return {
+    schoolInfo: SCHOOL_INFO,
+    majors: MAJORS_DATA,
+    services: SERVICES_DATA,
+    posts: POSTS_DATA,
+    teachers: TEACHERS_DATA,
+    jobs: JOBS_DATA,
+    careerSettings: DEFAULT_CAREER_SETTINGS,
+    videos: VIDEOS_DATA,
+    timeline: INITIAL_TIMELINE,
+    archivePhotos: INITIAL_ARCHIVE_PHOTOS,
+    facilities: INITIAL_FACILITIES,
+    profile: INITIAL_PROFILE,
+    socialLinks: INITIAL_SOCIAL_LINKS,
+    activeVideoId: "tJhzVg7Nq4g",
+    announcement: DEFAULT_ANNOUNCEMENT,
+    portalItems: INITIAL_PORTAL_ITEMS,
+    tokohQuotes: INITIAL_TOKOH_QUOTES,
+    chatbotSettings: INITIAL_CHATBOT_SETTINGS,
+    quizQuestions: INITIAL_QUIZ_QUESTIONS,
+    navLinks: DEFAULT_NAV_MENUS,
+    updatedAt: 0,
+    source: "initial_default",
+  };
+}
+
 export function getInitialCMSState(): CMSState {
+  const defaults = getDefaultCMSState();
   if (typeof window === "undefined") {
-    return {
-      schoolInfo: SCHOOL_INFO,
-      majors: MAJORS_DATA,
-      services: SERVICES_DATA,
-      posts: POSTS_DATA,
-      teachers: TEACHERS_DATA,
-      jobs: JOBS_DATA,
-      careerSettings: DEFAULT_CAREER_SETTINGS,
-      videos: VIDEOS_DATA,
-      timeline: INITIAL_TIMELINE,
-      archivePhotos: INITIAL_ARCHIVE_PHOTOS,
-      facilities: INITIAL_FACILITIES,
-      profile: INITIAL_PROFILE,
-      socialLinks: INITIAL_SOCIAL_LINKS,
-      activeVideoId: "tJhzVg7Nq4g",
-      announcement: DEFAULT_ANNOUNCEMENT,
-      portalItems: INITIAL_PORTAL_ITEMS,
-      tokohQuotes: INITIAL_TOKOH_QUOTES,
-      chatbotSettings: INITIAL_CHATBOT_SETTINGS,
-      quizQuestions: INITIAL_QUIZ_QUESTIONS,
-      navLinks: DEFAULT_NAV_MENUS,
-    };
+    return defaults;
   }
 
   try {
@@ -180,30 +187,7 @@ export function getInitialCMSState(): CMSState {
     console.error("Failed to load CMS from localStorage", e);
   }
 
-  return {
-    schoolInfo: SCHOOL_INFO,
-    majors: MAJORS_DATA,
-    services: SERVICES_DATA,
-    posts: POSTS_DATA,
-    teachers: TEACHERS_DATA,
-    jobs: JOBS_DATA,
-    careerSettings: DEFAULT_CAREER_SETTINGS,
-    videos: VIDEOS_DATA,
-    timeline: INITIAL_TIMELINE,
-    archivePhotos: INITIAL_ARCHIVE_PHOTOS,
-    facilities: INITIAL_FACILITIES,
-    profile: INITIAL_PROFILE,
-    socialLinks: INITIAL_SOCIAL_LINKS,
-    activeVideoId: "tJhzVg7Nq4g",
-    announcement: DEFAULT_ANNOUNCEMENT,
-    portalItems: INITIAL_PORTAL_ITEMS,
-    tokohQuotes: INITIAL_TOKOH_QUOTES,
-    chatbotSettings: INITIAL_CHATBOT_SETTINGS,
-    quizQuestions: INITIAL_QUIZ_QUESTIONS,
-    navLinks: DEFAULT_NAV_MENUS,
-    updatedAt: 0,
-    source: "initial_default",
-  };
+  return defaults;
 }
 
 export function saveCMSState(state: CMSState) {
@@ -292,10 +276,11 @@ function fetchSharedCMSState(): Promise<CMSState | null> {
 }
 
 export function useCMS() {
-  const [state, setState] = useState<CMSState>(getInitialCMSState);
+  // Always initialize with SSR-identical defaults so React hydration never mismatches cached localStorage.
+  const [state, setState] = useState<CMSState>(getDefaultCMSState);
 
   useEffect(() => {
-    // 1. Instantly load local cache
+    // 1. Hydrate localStorage cache strictly post-hydration
     setState(getInitialCMSState());
 
     // 2. Fetch latest server database state without competing with initial LCP & critical resources
