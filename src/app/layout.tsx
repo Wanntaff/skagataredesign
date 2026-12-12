@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { VisitorTracker } from "@/components/analytics/VisitorTracker";
 import { isIpBlocked } from "@/lib/security";
 import { extractSmartIp } from "@/lib/ip-detector";
+import { heroMedia } from "@/lib/heroMedia";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -107,6 +108,16 @@ export default function RootLayout({
       className={`scroll-smooth w-full max-w-full ${inter.variable} ${sourceSerif4.variable} ${notoJavanese.variable}`}
     >
       <head>
+        {heroMedia.tiles.a?.src && (
+          <link
+            rel="preload"
+            as="image"
+            href={heroMedia.tiles.a.src}
+            imageSrcSet={heroMedia.tiles.a.srcset}
+            imageSizes="(min-width: 768px) 58vw, 100vw"
+            fetchPriority="high"
+          />
+        )}
         <script
           dangerouslySetInnerHTML={{
             __html: `
