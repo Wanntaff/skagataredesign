@@ -23,6 +23,8 @@ import {
   BookOpen,
 } from "lucide-react";
 import { useCMS } from "@/lib/store";
+import Eyebrow from "@/components/ui/Eyebrow";
+import FactList from "@/components/ui/FactList";
 
 export default function ProfilPage() {
   const { profile } = useCMS();
@@ -93,34 +95,24 @@ ${identity.kompetensiKeahlian.map((k) => `- ${k}`).join("\n")}
         </nav>
 
         {/* Header Hero Banner */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 dark:border-slate-800 shadow-card mb-8 reveal-up overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+        <div className="bg-[var(--surface)] rounded-[28px] p-6 sm:p-8 lg:p-10 border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] mb-8 reveal-up overflow-hidden">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-start gap-4 sm:gap-6">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-skagata-900 border border-emerald-500/30 p-2 flex items-center justify-center flex-shrink-0 shadow-subtle">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[var(--brand-700)] p-2 flex items-center justify-center flex-shrink-0 shadow-[var(--shadow-sm)]">
                 <img
                   src="/media/school/logo.webp"
                   alt="Logo SMKN 3 Yogyakarta"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-skagata-800 dark:text-emerald-300 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                    NPSN {identity.npsn}
-                  </span>
-                  <span className="text-[11px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-300 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700">
-                    Akreditasi {identity.akreditasi}
-                  </span>
-                  <span className="text-[11px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-300 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700">
-                    ISO {identity.sertifikasiIso}
-                  </span>
-                </div>
-                <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white leading-tight">
+              <div className="space-y-1.5">
+                <Eyebrow className="mb-1">
+                  Identitas &amp; data pokok sekolah
+                </Eyebrow>
+                <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--text)] leading-tight tracking-[-0.02em]">
                   {identity.namaSekolah}
                 </h1>
-                <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+                <p className="text-[15px] text-[var(--text-2)] max-w-2xl leading-relaxed">
                   Sekolah Menengah Kejuruan Negeri Pusat Keunggulan (STM 2 Jetis Yogyakarta)
                 </p>
               </div>
@@ -129,22 +121,33 @@ ${identity.kompetensiKeahlian.map((k) => `- ${k}`).join("\n")}
             <div className="flex sm:flex-col items-center sm:items-end gap-3 flex-shrink-0">
               <button
                 onClick={handleCopyProfile}
-                className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-subtle"
+                className="min-h-[44px] px-5 py-2.5 bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white rounded-full text-[14px] font-semibold transition-colors flex items-center gap-2 shadow-[var(--shadow-sm)]"
               >
-                {copied ? <CheckCircle2 className="w-4 h-4 text-emerald-200" /> : <Copy className="w-4 h-4" />}
+                {copied ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? "Data Tersalin!" : "Salin Data Profil"}</span>
               </button>
               <a
                 href="https://referensi.data.kemdikbud.go.id"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 border border-slate-200 dark:border-slate-700"
+                className="min-h-[44px] px-4 py-2 bg-[var(--sage-100)] hover:bg-[var(--brand-50)] text-[var(--text)] hover:text-[var(--brand-700)] rounded-full text-[13px] font-semibold transition-colors flex items-center gap-1.5"
               >
                 <span>Verifikasi Dapodik</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
+
+          <FactList
+            className="mt-8"
+            reveal={false}
+            items={[
+              { value: String(identity.npsn), label: "NPSN" },
+              { value: String(identity.akreditasi), label: "Akreditasi" },
+              { value: String(identity.sertifikasiIso), label: "Sistem mutu" },
+              { value: String(identity.statusSekolah), label: "Status sekolah" },
+            ]}
+          />
         </div>
 
         {/* 4 Stat Summary Cards */}
@@ -217,7 +220,7 @@ ${identity.kompetensiKeahlian.map((k) => `- ${k}`).join("\n")}
                       </td>
                       <td className="py-3.5 px-4 sm:px-6 text-slate-900 dark:text-slate-100 font-medium">
                         {row.isBadge ? (
-                          <span className="inline-block bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800 text-xs">
+                          <span className="font-semibold text-[var(--text)] tabular-nums">
                             {row.value}
                           </span>
                         ) : row.isPhone ? (
@@ -263,21 +266,21 @@ ${identity.kompetensiKeahlian.map((k) => `- ${k}`).join("\n")}
                     </div>
                   </td>
                   <td className="py-4 px-4 sm:px-6">
-                    <div className="grid sm:grid-cols-2 gap-2">
+                    <ul className="grid sm:grid-cols-2 border-t-[0.5px] border-[var(--hairline)]">
                       {identity.kompetensiKeahlian.map((jurusan, i) => (
-                        <div
+                        <li
                           key={jurusan}
-                          className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs"
+                          className="flex items-baseline gap-2.5 py-2.5 sm:odd:pr-4 sm:even:pl-4 border-b-[0.5px] border-[var(--hairline)] text-[14px]"
                         >
-                          <span className="w-5 h-5 rounded-full bg-emerald-600 text-white font-mono font-bold flex items-center justify-center text-[10px] flex-shrink-0">
-                            {i + 1}
+                          <span className="text-[13px] font-semibold text-[var(--brand-700)] tabular-nums shrink-0">
+                            {i + 1}.
                           </span>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200">
+                          <span className="font-medium text-[var(--text)]">
                             {jurusan}
                           </span>
-                        </div>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   </td>
                 </tr>
               </tbody>

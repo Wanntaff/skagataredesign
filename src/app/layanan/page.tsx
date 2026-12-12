@@ -3,13 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  Laptop,
   ChevronRight,
   ExternalLink,
   Search,
 } from "lucide-react";
 import { SERVICES_DATA } from "@/lib/data-initial";
 import { useCMS } from "@/lib/store";
+import Eyebrow from "@/components/ui/Eyebrow";
+import Tag from "@/components/ui/Tag";
 
 export default function LayananPage() {
   const { services, schoolInfo } = useCMS();
@@ -92,10 +93,9 @@ export default function LayananPage() {
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200/90 dark:border-slate-800 shadow-sm mb-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-lg w-fit mb-2 border border-emerald-200/50 dark:border-emerald-800/40">
-                <Laptop className="w-4 h-4" />
-                <span>Layanan Digital Terpadu</span>
-              </div>
+              <Eyebrow className="mb-2">
+                Layanan digital terpadu
+              </Eyebrow>
               <h1 className="font-display font-black text-2xl sm:text-4xl text-slate-900 dark:text-white tracking-tight leading-tight">
                 Direktori Layanan Digital & Portal Sekolah
               </h1>
@@ -147,10 +147,8 @@ export default function LayananPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
-                    {srv.badge}
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-medium">
+                  <Tag>{srv.badge}</Tag>
+                  <span className="text-[13px] text-[var(--text-2)] font-medium">
                     {srv.category}
                   </span>
                 </div>

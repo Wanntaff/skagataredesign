@@ -2,8 +2,10 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { Search, Users, ChevronRight, UserCheck, Filter, ChevronLeft, ShieldCheck } from "lucide-react";
+import { Search, ChevronRight, Filter, ChevronLeft } from "lucide-react";
 import { useCMS } from "@/lib/store";
+import Eyebrow from "@/components/ui/Eyebrow";
+import Tag from "@/components/ui/Tag";
 
 const DEFAULT_PHOTO = "/media/school/staff-331f777f37.webp";
 const ITEMS_PER_PAGE = 24;
@@ -89,11 +91,10 @@ export default function SDMPage() {
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 dark:border-slate-800 shadow-card mb-10 reveal-up">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full w-fit mb-3 border border-emerald-200/50 dark:border-emerald-800/40">
-                <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Pendidik & Tenaga Kependidikan ({teachers.length} Data)</span>
-              </div>
-              <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white leading-tight">
+              <Eyebrow className="mb-2 tabular-nums">
+                {`Pendidik & tenaga kependidikan · ${teachers.length} data`}
+              </Eyebrow>
+              <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--text)] leading-tight tracking-[-0.02em]">
                 Direktori Guru & Tenaga Kependidikan
               </h1>
               <p className="text-slate-600 dark:text-slate-300 text-sm mt-2 max-w-2xl leading-relaxed">
@@ -140,7 +141,7 @@ export default function SDMPage() {
               {selectedDept !== "Semua" ? ` [Unit: ${selectedDept}]` : ""}
             </span>
             {totalPages > 1 && (
-              <span className="font-mono">Halaman {currentPage} dari {totalPages}</span>
+              <span className="tabular-nums">Halaman {currentPage} dari {totalPages}</span>
             )}
           </div>
         </div>
@@ -162,15 +163,15 @@ export default function SDMPage() {
               </div>
 
               <div className="overflow-hidden flex-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded inline-block max-w-full truncate border border-emerald-200/40 dark:border-emerald-800/40">
+                <Tag className="max-w-full truncate">
                   {teacher.department || "Pendidik"}
-                </span>
-                <h3 className="font-display font-bold text-sm text-slate-900 dark:text-white mt-1 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors" title={teacher.name}>
+                </Tag>
+                <h3 className="font-display font-bold text-sm text-slate-900 dark:text-white mt-1.5 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors" title={teacher.name}>
                   {teacher.name}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1" title={teacher.role}>{teacher.role}</p>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono mt-1">
-                  {teacher.nip && teacher.nip !== "-" ? `NIP. ${teacher.nip}` : "SMKN 3 Yogyakarta"}
+                <p className="text-[12px] text-[var(--text-2)] tabular-nums mt-1">
+                  {teacher.nip && teacher.nip !== "-" ? `NIP ${teacher.nip}` : "SMKN 3 Yogyakarta"}
                 </p>
               </div>
             </div>

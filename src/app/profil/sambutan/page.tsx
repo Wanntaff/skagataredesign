@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Quote, ShieldCheck, ChevronRight } from "lucide-react";
 import { useCMS } from "@/lib/store";
+import Eyebrow from "@/components/ui/Eyebrow";
 
 export default function SambutanPage() {
   const { profile } = useCMS();
@@ -68,9 +69,9 @@ export default function SambutanPage() {
             {/* Editorial Speech Body */}
             <div className="flex-1 space-y-6 text-slate-700 dark:text-slate-200 leading-relaxed text-sm sm:text-base font-normal max-w-prose">
               <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                  Pesan Kepala Sekolah
-                </span>
+                <Eyebrow className="mb-2">
+                  Pesan kepala sekolah
+                </Eyebrow>
                 <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white mt-2 leading-tight">
                   Sambutan Kepala Sekolah
                 </h1>

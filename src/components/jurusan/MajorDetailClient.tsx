@@ -5,24 +5,46 @@ import Link from "next/link";
 import {
   ChevronRight,
   Award,
-  Users,
   CheckCircle,
   Briefcase,
   Building,
   Wrench,
-  ArrowRight,
   FileSignature,
-  Camera,
   ShieldCheck,
   GraduationCap,
-  UserCheck,
 } from "lucide-react";
 import { MajorData } from "@/lib/data-initial";
 import { useCMS } from "@/lib/store";
 import MajorGalleryLightbox from "@/components/jurusan/MajorGalleryLightbox";
 import ProgramPhotoCard from "@/components/ui/ProgramPhotoCard";
+import Eyebrow from "@/components/ui/Eyebrow";
+import FactList, { FactItem } from "@/components/ui/FactList";
+import InlineLink from "@/components/ui/InlineLink";
+import Tag from "@/components/ui/Tag";
 
 const DEFAULT_TEACHER_PHOTO = "/media/school/staff-331f777f37.webp";
+
+function splitAccreditationFacts(accreditation: string): {
+  accreditationValue: string;
+  certValue: string;
+  certLabel: string;
+} {
+  const parts = accreditation.split(" - ").map((s) => s.trim());
+  const accreditationValue = parts[0] || "A (Unggul)";
+  const rawCert = parts[1] || "LSP P1 BNSP";
+  if (rawCert.endsWith(" Certified")) {
+    return {
+      accreditationValue,
+      certValue: rawCert.replace(/\s+Certified$/, ""),
+      certLabel: "Certified",
+    };
+  }
+  return {
+    accreditationValue,
+    certValue: rawCert,
+    certLabel: "Sertifikasi keahlian",
+  };
+}
 
 interface MajorDetailClientProps {
   initialMajor: MajorData;
@@ -34,6 +56,17 @@ export default function MajorDetailClient({ initialMajor, slug }: MajorDetailCli
 
   // Dynamically resolve major from active CMS store with fallback to initial static data
   const major = majors.find((m) => m.slug === slug) || initialMajor;
+  const { accreditationValue, certValue, certLabel } = splitAccreditationFacts(
+    major.accreditation || ""
+  );
+  const galleryCount = major.gallery?.length || 0;
+
+  const heroFacts: FactItem[] = [
+    { value: accreditationValue, label: "Akreditasi" },
+    { value: String(major.totalStudents), label: "Taruna aktif" },
+    { value: certValue, label: certLabel },
+    { value: "LSP P1 BNSP & DUDIKA", label: "Uji kompetensi" },
+  ];
 
   // Filter teachers belonging to this major's department
   const majorTeachers = teachers.filter((t) => {
@@ -62,48 +95,31 @@ export default function MajorDetailClient({ initialMajor, slug }: MajorDetailCli
         </nav>
 
         {/* Hero Showcase with Authentic Workshop Photo */}
-        <div className="bg-gradient-to-br from-slate-900 via-skagata-950 to-emerald-950 rounded-3xl p-6 sm:p-8 lg:p-12 text-white shadow-card relative overflow-hidden mb-12 border border-emerald-500/20 reveal-up">
-          {/* Background Ambient Glow */}
-          <div className="absolute -right-20 -top-20 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -left-20 -bottom-20 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 grid lg:grid-cols-12 gap-8 lg:items-center">
-            {/* Left Col: Info & Accreditations */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${major.colorBadge} shadow-subtle`}>
-                  Program {major.code}
-                </span>
-                <span className="bg-white/10 text-emerald-300 px-3 py-1 rounded-full text-xs font-semibold border border-white/15 backdrop-blur-sm">
-                  {major.accreditation}
-                </span>
-                <span className="font-serif text-emerald-300 text-lg sm:text-xl pl-2">
-                  {major.aksara}
-                </span>
+        <section className="bg-[var(--surface-dark)] rounded-[28px] p-6 sm:p-8 lg:p-12 text-[var(--text-dark)] shadow-[var(--shadow-card)] mb-12 border-[0.5px] border-[var(--hairline-dark)] reveal-up">
+          <div className="grid lg:grid-cols-12 gap-8 lg:items-center">
+            {/* Left Col: Eyebrow, Title & Description */}
+            <div className="lg:col-span-7 min-w-0">
+              <div className="flex flex-wrap items-baseline gap-3 mb-3">
+                <Eyebrow surface="dark" as="span" className="mb-0">
+                  {`Program ${major.code}`}
+                </Eyebrow>
+                {major.aksara && (
+                  <span
+                    lang="jv"
+                    className="font-aksara text-[var(--text-2-dark)] text-[17px] sm:text-[18px]"
+                  >
+                    {major.aksara}
+                  </span>
+                )}
               </div>
 
-              <h1 className="font-display font-black text-3xl sm:text-4xl lg:text-5xl leading-tight text-white tracking-tight">
+              <h1 className="font-display font-semibold text-3xl sm:text-4xl lg:text-5xl leading-[1.08] text-[var(--text-dark)] tracking-[-0.025em]">
                 {major.name}
               </h1>
 
-              <p className="text-slate-200 text-sm sm:text-base leading-relaxed font-normal max-w-prose">
-                {major.tagline} — {major.description}
+              <p className="mt-4 text-[var(--text-2-dark)] text-[15px] sm:text-[17px] leading-[1.47] font-normal max-w-[60ch]">
+                {major.tagline} &mdash; {major.description}
               </p>
-
-              <div className="pt-2 flex flex-wrap gap-3 text-xs text-slate-300">
-                <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10 backdrop-blur-sm">
-                  <Users className="w-4 h-4 text-emerald-400" />
-                  <span>{major.totalStudents} Taruna Aktif</span>
-                </span>
-                <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10 backdrop-blur-sm">
-                  <Award className="w-4 h-4 text-emerald-400" />
-                  <span>LSP P1 BNSP & DUDIKA</span>
-                </span>
-                <span className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10 backdrop-blur-sm">
-                  <Camera className="w-4 h-4 text-emerald-400" />
-                  <span>{major.gallery?.length || 0} Galeri Bengkel</span>
-                </span>
-              </div>
             </div>
 
             {/* Right Col: Editorial Program Photo Card */}
@@ -129,7 +145,22 @@ export default function MajorDetailClient({ initialMajor, slug }: MajorDetailCli
               />
             </div>
           </div>
-        </div>
+
+          <FactList
+            items={heroFacts}
+            surface="dark"
+            reveal={false}
+            className="mt-8 lg:mt-10"
+          />
+
+          {galleryCount > 0 && (
+            <div className="mt-4">
+              <InlineLink href="#galeri-bengkel" surface="dark">
+                {`Jelajahi ${galleryCount} galeri bengkel`}
+              </InlineLink>
+            </div>
+          )}
+        </section>
 
         {/* Main Content Grid */}
         <div className="grid lg:grid-cols-12 gap-8">
@@ -143,15 +174,15 @@ export default function MajorDetailClient({ initialMajor, slug }: MajorDetailCli
                   Kompetensi Utama yang Dipelajari
                 </h2>
               </div>
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid sm:grid-cols-2 border-t-[0.5px] border-[var(--hairline)]">
                 {(major.competencies || []).map((comp, idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start gap-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-medium leading-relaxed hover:bg-emerald-50/40 dark:hover:bg-slate-800 transition"
+                    className="py-3 sm:odd:pr-5 sm:even:pl-5 border-b-[0.5px] border-[var(--hairline)] flex items-baseline gap-2.5 text-[14px] text-[var(--text)] leading-relaxed"
                   >
-                    <div className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-[10px] flex-shrink-0 mt-0.5 border border-emerald-200 dark:border-emerald-800">
-                      {idx + 1}
-                    </div>
+                    <span className="text-[13px] font-semibold text-[var(--brand-700)] tabular-nums shrink-0">
+                      {idx + 1}.
+                    </span>
                     <span>{comp}</span>
                   </div>
                 ))}
@@ -160,11 +191,13 @@ export default function MajorDetailClient({ initialMajor, slug }: MajorDetailCli
 
             {/* 2. DEDICATED AUTHENTIC WORKSHOP GALLERY LIGHTBOX */}
             {major.gallery && major.gallery.length > 0 && (
-              <MajorGalleryLightbox
-                gallery={major.gallery}
-                majorName={major.name}
-                majorCode={major.code}
-              />
+              <div id="galeri-bengkel" className="scroll-mt-24">
+                <MajorGalleryLightbox
+                  gallery={major.gallery}
+                  majorName={major.name}
+                  majorCode={major.code}
+                />
+              </div>
             )}
 
             {/* 3. Sarana & Fasilitas Bengkel */}
@@ -234,15 +267,12 @@ export default function MajorDetailClient({ initialMajor, slug }: MajorDetailCli
             {/* 5. DAFTAR TIM GURU & PENDIDIK KEJURUAN */}
             {majorTeachers.length > 0 && (
               <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-card reveal-left delay-4">
-                <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-                    <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                    <h2 className="font-display font-bold text-xl text-slate-900 dark:text-white">
-                      Tim Guru & Pendidik {major.name}
-                    </h2>
-                  </div>
-                  <span className="text-xs bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                    {majorTeachers.length} Guru Pengampu
+                <div className="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-[var(--hairline)]">
+                  <h2 className="font-display font-semibold text-xl text-[var(--text)]">
+                    Tim Guru & Pendidik {major.name}
+                  </h2>
+                  <span className="text-[14px] text-[var(--text-2)] font-medium tabular-nums shrink-0">
+                    {majorTeachers.length} guru pengampu
                   </span>
                 </div>
 
@@ -264,8 +294,8 @@ export default function MajorDetailClient({ initialMajor, slug }: MajorDetailCli
                           {teacher.name}
                         </h4>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{teacher.role}</p>
-                        <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5">
-                          {teacher.nip && teacher.nip !== "-" ? `NIP. ${teacher.nip}` : "SMKN 3 Yogyakarta"}
+                        <p className="text-[12px] text-[var(--text-2)] tabular-nums mt-0.5">
+                          {teacher.nip && teacher.nip !== "-" ? `NIP ${teacher.nip}` : "SMKN 3 Yogyakarta"}
                         </p>
                       </div>
                     </div>
@@ -290,9 +320,9 @@ export default function MajorDetailClient({ initialMajor, slug }: MajorDetailCli
                 />
               </div>
 
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full inline-block border border-emerald-200/40 dark:border-emerald-800/40">
-                Ketua Konsentrasi Keahlian
-              </span>
+              <Eyebrow as="span" className="mb-1.5">
+                Ketua konsentrasi keahlian
+              </Eyebrow>
               <h3 className="font-display font-bold text-base text-slate-900 dark:text-white mt-2" title={major.headOfMajor}>
                 {major.headOfMajor || "Belum Ditentukan"}
               </h3>
@@ -348,28 +378,28 @@ export default function MajorDetailClient({ initialMajor, slug }: MajorDetailCli
                     className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between"
                   >
                     <span>{partner}</span>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase font-bold">Mitra MoU</span>
+                    <Tag>Mitra MoU</Tag>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* SPMB Call to Action */}
-            <div className="bg-gradient-to-br from-emerald-800 to-skagata-900 text-white rounded-3xl p-6 shadow-card text-center space-y-3 border border-emerald-600/30">
-              <span className="text-xs uppercase tracking-widest font-bold text-emerald-300">
-                Tertarik Bergabung?
-              </span>
-              <h4 className="font-display font-black text-lg text-white">
+            <div className="bg-[var(--surface-dark)] text-[var(--text-dark)] rounded-3xl p-6 shadow-[var(--shadow-card)] text-center space-y-3 border-[0.5px] border-[var(--hairline-dark)]">
+              <Eyebrow surface="dark" className="mb-1">
+                Tertarik bergabung?
+              </Eyebrow>
+              <h4 className="font-display font-semibold text-lg text-[var(--text-dark)]">
                 Daftar SPMB 2026 di {major.name}
               </h4>
-              <p className="text-xs text-slate-200 leading-relaxed">
+              <p className="text-[14px] text-[var(--text-2-dark)] leading-relaxed">
                 Pilih konsentrasi {major.code} pada jalur seleksi zonasi, prestasi, atau afirmasi D.I. Yogyakarta.
               </p>
               <Link
                 href="/kabar?category=SPMB"
-                className="w-full py-2.5 bg-white hover:bg-emerald-50 text-skagata-900 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-subtle"
+                className="w-full min-h-[44px] px-4 py-2.5 bg-white hover:bg-[var(--brand-50)] text-[var(--brand-700)] font-semibold rounded-full text-[14px] transition-colors flex items-center justify-center gap-2 shadow-[var(--shadow-sm)]"
               >
-                <FileSignature className="w-4 h-4 text-emerald-700" />
+                <FileSignature className="w-4 h-4 text-[var(--brand-700)]" strokeWidth={1.5} />
                 <span>Info Syarat & Berkas Pendaftaran</span>
               </Link>
             </div>

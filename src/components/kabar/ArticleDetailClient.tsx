@@ -13,6 +13,7 @@ import {
 import { PostData } from "@/lib/data-initial";
 import { useCMS } from "@/lib/store";
 import { formatDate } from "@/lib/utils";
+import Tag from "@/components/ui/Tag";
 
 interface ArticleDetailClientProps {
   initialPost: PostData;
@@ -41,11 +42,9 @@ export default function ArticleDetailClient({ initialPost, slug }: ArticleDetail
 
         {/* Article Container */}
         <article className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-12 border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden">
-          {/* Category Badge & Meta */}
+          {/* Category Tag & Meta */}
           <div className="space-y-4">
-            <span className="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-subtle inline-block">
-              {post.category}
-            </span>
+            <Tag>{post.category}</Tag>
 
             <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white leading-tight">
               {post.title}
@@ -149,13 +148,11 @@ export default function ArticleDetailClient({ initialPost, slug }: ArticleDetail
                     />
                   </div>
                   <div className="overflow-hidden flex-1">
-                    <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400">
-                      {rel.category}
-                    </span>
+                    <Tag className="mb-1">{rel.category}</Tag>
                     <h4 className="font-display font-bold text-sm text-slate-900 dark:text-white line-clamp-2 mt-0.5 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                       {rel.title}
                     </h4>
-                    <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 font-mono">{formatDate(rel.publishedAt)}</p>
+                    <p className="text-[12px] text-[var(--text-2)] tabular-nums mt-1">{formatDate(rel.publishedAt)}</p>
                   </div>
                 </Link>
               ))}

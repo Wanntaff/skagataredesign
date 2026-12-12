@@ -2,8 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { Wrench, ChevronRight, CheckCircle } from "lucide-react";
+import { ChevronRight, CheckCircle } from "lucide-react";
 import { useCMS } from "@/lib/store";
+import Eyebrow from "@/components/ui/Eyebrow";
+import Tag from "@/components/ui/Tag";
 
 export default function FasilitasPage() {
   const { facilities } = useCMS();
@@ -25,11 +27,11 @@ export default function FasilitasPage() {
         </nav>
 
         {/* Header */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 dark:border-slate-800 shadow-card mb-12 text-center max-w-3xl mx-auto reveal-up">
-          <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1 rounded-full border border-emerald-200/50 dark:border-emerald-800/40 inline-block mb-3">
-            Infrastruktur Berstandar Industri
-          </span>
-          <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white leading-tight">
+        <div className="bg-[var(--surface)] rounded-[28px] p-6 sm:p-8 lg:p-10 border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] mb-12 text-center max-w-3xl mx-auto reveal-up">
+          <Eyebrow className="mb-3">
+            Infrastruktur berstandar industri
+          </Eyebrow>
+          <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--text)] leading-tight tracking-[-0.02em]">
             Sarana & Prasarana Bengkel Kejuruan
           </h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-3 max-w-prose mx-auto leading-relaxed font-normal">
@@ -67,14 +69,9 @@ export default function FasilitasPage() {
                   </p>
 
                   {fac.equipment && fac.equipment.length > 0 && (
-                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-1.5">
+                    <div className="mt-4 pt-3 border-t border-[var(--hairline)] flex flex-wrap gap-1.5">
                       {fac.equipment.map((eq, i) => (
-                        <span
-                          key={i}
-                          className="text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded font-mono"
-                        >
-                          ✓ {eq}
-                        </span>
+                        <Tag key={i}>{eq}</Tag>
                       ))}
                     </div>
                   )}

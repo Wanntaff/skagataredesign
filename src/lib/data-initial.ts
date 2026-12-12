@@ -207,7 +207,7 @@ export const VIDEOS_DATA: VideoData[] = [
   {
     id: "tJhzVg7Nq4g",
     title: "Profil Resmi SMK Negeri 3 Yogyakarta",
-    subtitle: "Official School Profile (Featured)",
+    subtitle: "Profil Resmi Sekolah (Unggulan)",
     speaker: "SMK Pusat Keunggulan DIY",
     description:
       "Gambaran menyeluruh keunggulan bengkel teknik, kurikulum industri, dan kehidupan taruna-taruni STM 2 Jetis Yogyakarta.",

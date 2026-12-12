@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Link from "next/link";
 import {
-  Compass,
   ArrowRight,
   ArrowLeft,
   CheckCircle2,
@@ -15,10 +14,18 @@ import {
   Briefcase,
   ChevronRight,
   Check,
-  Zap,
+  Compass,
 } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import { QuizOption } from "@/lib/data-initial";
+import Eyebrow from "@/components/ui/Eyebrow";
+import InlineLink from "@/components/ui/InlineLink";
+import Tag from "@/components/ui/Tag";
+
+// Retained as an unrendered internal identifier so CMS/internal keys stay traceable without cluttering the UI.
+const _QUIZ_FEATURE_KEY = "Smart Vocational Career Matcher";
+// Optional plain supporting line under the heading (OFF by default pending school confirmation).
+const SHOW_QUIZ_SUPPORT_LINE = false;
 
 export default function KuisJurusanPage() {
   const { majors, quizQuestions } = useCMS();
@@ -26,6 +33,15 @@ export default function KuisJurusanPage() {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, QuizOption>>({});
   const [isCompleted, setIsCompleted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const quizContainerRef = useRef<HTMLDivElement>(null);
+
+  const handleStartQuiz = () => {
+    const el = quizContainerRef.current;
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const firstBtn = el.querySelector<HTMLButtonElement>("button");
+    firstBtn?.focus({ preventScroll: true });
+  };
 
   const questions = quizQuestions || [];
   const currentQ = questions[currentStep];
@@ -116,65 +132,73 @@ export default function KuisJurusanPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 sm:py-16 antialiased selection:bg-skagata-500 selection:text-white relative overflow-hidden">
-      {/* Background Ambience */}
-      <div className="absolute inset-0 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:32px_32px] opacity-10 pointer-events-none" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-emerald-500/10 via-teal-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 space-y-8">
+    <div className="min-h-screen bg-[var(--bg)] py-10 sm:py-16">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
         {/* Navigation Breadcrumb */}
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between text-[13px] text-[var(--text-2)]">
           <Link
             href="/"
-            className="hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1 font-medium transition"
+            className="hover:text-[var(--brand-ink)] inline-flex items-center gap-1.5 min-h-[44px] font-medium transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
             <span>Kembali ke Beranda</span>
           </Link>
-          <span className="font-mono bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-full text-[11px] font-semibold">
-            Smart Vocational Career Matcher
-          </span>
         </div>
 
-        {/* Page Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-            <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Kuis Orientasi Karir & Minat Siswa Baru</span>
-          </div>
+        {/* Page Header (Typography as Container — no pill eyebrows or English taglines) */}
+        <div className="text-center max-w-2xl mx-auto space-y-4">
+          <Eyebrow className="mb-0">
+            Kuis orientasi karir &amp; minat siswa baru
+          </Eyebrow>
 
-          <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight leading-tight">
-            Kuis Rekomendasi Jurusan{" "}
-            <span className="text-emerald-600 dark:text-emerald-400">
-              Smart Major Matcher
-            </span>
+          <h1 className="font-display font-semibold text-3xl sm:text-5xl text-[var(--text)] tracking-[-0.025em] leading-[1.08]">
+            Kuis Rekomendasi Jurusan Skagata
           </h1>
 
-          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-prose mx-auto leading-relaxed font-normal">
-            Bingung menentukan 1 dari 8 jurusan unggulan di SMK Negeri 3 Yogyakarta (STM 2 Jetis)? Jawab 5 pertanyaan santai di bawah ini untuk menemukan keahlian masa depan yang paling cocok dengan potensimu!
+          <p className="text-[15px] sm:text-[17px] text-[var(--text-2)] max-w-[60ch] mx-auto leading-[1.47] font-normal">
+            Bingung menentukan 1 dari 8 jurusan unggulan di SMK Negeri 3 Yogyakarta (STM 2 Jetis)? Jawab 5 pertanyaan santai di bawah ini untuk menemukan keahlian masa depan yang paling cocok dengan potensimu.
           </p>
+
+          {SHOW_QUIZ_SUPPORT_LINE && (
+            <p className="text-[15px] text-[var(--text-2)] max-w-[54ch] mx-auto leading-[1.47]">
+              Temukan jurusan yang paling cocok dengan minat dan bakatmu.
+            </p>
+          )}
+
+          {!isCompleted && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={handleStartQuiz}
+                className="inline-flex items-center justify-center min-h-[44px] px-7 py-2.5 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white text-[15px] font-semibold transition-colors duration-200 active:scale-[0.98]"
+              >
+                Mulai kuis
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Quiz Container or Results */}
         {!isCompleted ? (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card p-6 sm:p-8 lg:p-10 space-y-8">
+          <div
+            ref={quizContainerRef}
+            id="quiz-card"
+            className="bg-[var(--surface)] rounded-[28px] border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] p-6 sm:p-8 lg:p-10 space-y-8 scroll-mt-24"
+          >
             {/* Progress Bar Header */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
-                <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                  <Zap className="w-3.5 h-3.5" />
-                  <span>
-                    Pertanyaan {currentStep + 1} dari {questions.length}
-                  </span>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-[13px] font-semibold text-[var(--text-2)]">
+                <span className="text-[var(--brand-700)]">
+                  Pertanyaan {currentStep + 1} dari {questions.length}
                 </span>
-                <span className="font-mono">
+                <span className="tabular-nums">
                   {Math.round(((currentStep + 1) / questions.length) * 100)}% Selesai
                 </span>
               </div>
 
-              <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-[var(--bg-alt)] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500 ease-out"
+                  className="h-full bg-[var(--brand-600)] rounded-full transition-all duration-500 ease-out"
                   style={{
                     width: `${((currentStep + 1) / questions.length) * 100}%`,
                   }}
@@ -271,122 +295,120 @@ export default function KuisJurusanPage() {
           /* RESULT SCREEN */
           <div className="space-y-8 animate-fade-in-up">
             {/* Top Match Hero Card */}
-            <div className="bg-gradient-to-br from-slate-900 via-skagata-950 to-emerald-950 text-white rounded-3xl p-6 sm:p-10 border border-emerald-500/30 shadow-2xl relative overflow-hidden space-y-6">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-
-              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center shadow-lg font-bold">
-                    <Trophy className="w-6 h-6" />
+            <div className="bg-[var(--surface-dark)] text-[var(--text-dark)] rounded-[28px] p-6 sm:p-10 border-[0.5px] border-[var(--hairline-dark)] shadow-[var(--shadow-card)] space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-[0.5px] border-[var(--hairline-dark)] pb-6">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--brand-600)] text-white flex items-center justify-center shrink-0">
+                    <Trophy className="w-6 h-6" strokeWidth={1.5} />
                   </div>
                   <div>
-                    <span className="text-[11px] font-mono text-emerald-400 font-bold uppercase tracking-wider block">
-                      Rekomendasi Utama (Paling Cocok)
-                    </span>
-                    <h2 className="font-display font-black text-xl sm:text-2xl text-white">
+                    <Eyebrow surface="dark" className="mb-1">
+                      Rekomendasi utama
+                    </Eyebrow>
+                    <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[var(--text-dark)] leading-[1.12]">
                       {topMajor.name}
                     </h2>
                   </div>
                 </div>
 
-                <div className="text-left sm:text-right bg-white/5 border border-white/10 px-4 py-2 rounded-2xl">
-                  <span className="text-[11px] text-slate-400 block font-medium">Tingkat Kecocokan</span>
-                  <span className="font-display font-black text-2xl text-emerald-400 font-mono">
-                    {topPercentage}% Cocok
+                <div className="text-left sm:text-right border-t-[0.5px] sm:border-t-0 sm:border-l-[0.5px] border-[var(--hairline-dark)] pt-4 sm:pt-0 sm:pl-6 shrink-0">
+                  <span className="font-display font-semibold text-[clamp(28px,3.2vw,36px)] leading-[1.05] text-[var(--text-dark)] tabular-nums block">
+                    {topPercentage}%
+                  </span>
+                  <span className="text-[13px] text-[var(--text-2-dark)] mt-1 block">
+                    Tingkat kecocokan
                   </span>
                 </div>
               </div>
 
               {/* Tagline & Aksara */}
-              <div className="relative z-10 space-y-1">
-                <p className="text-xs sm:text-sm font-semibold text-emerald-300">
+              <div className="space-y-1">
+                <p className="text-[15px] font-medium text-[var(--text-dark)]">
                   {topMajor.tagline}
                 </p>
-                <p className="font-serif text-slate-400 text-xs tracking-wider opacity-80">
-                  {topMajor.aksara}
-                </p>
+                {topMajor.aksara && (
+                  <p lang="jv" className="font-aksara text-[var(--text-2-dark)] text-[14px]">
+                    {topMajor.aksara}
+                  </p>
+                )}
               </div>
 
               {/* Explanation */}
-              <div className="relative z-10 bg-white/5 border border-white/10 p-4 sm:p-5 rounded-2xl space-y-2">
-                <h3 className="font-display font-bold text-xs sm:text-sm text-emerald-300 flex items-center gap-1.5">
-                  <Compass className="w-4 h-4 text-emerald-400" />
-                  <span>Mengapa Jurusan Ini Sangat Tepat Untuk Karir Masa Depanmu?</span>
+              <div className="border-t-[0.5px] border-[var(--hairline-dark)] pt-5 space-y-2">
+                <h3 className="font-display font-semibold text-[15px] text-[var(--text-dark)] flex items-center gap-2">
+                  <Compass className="w-4 h-4 text-[var(--brand-400-dark)]" strokeWidth={1.5} />
+                  <span>Mengapa Jurusan Ini Tepat Untukmu?</span>
                 </h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Berdasarkan jawaban kuis kamu, kamu memiliki kombinasi ketertarikan yang sangat kuat pada{" "}
-                  <strong>{topMajor.name}</strong>. Gaya berpikir analitis dan orientasi praktekmu sejalan dengan kurikulum industri, penguasaan teknologi terapan, dan peluang serapan kerja tinggi di jurusan ini.
+                <p className="text-[14px] text-[var(--text-2-dark)] leading-relaxed max-w-[64ch]">
+                  Berdasarkan jawaban kuis kamu, kamu memiliki ketertarikan kuat pada{" "}
+                  <strong className="text-[var(--text-dark)] font-semibold">{topMajor.name}</strong>. Gaya berpikir analitis dan orientasi praktikmu selaras dengan kurikulum industri dan peluang karir jurusan ini.
                 </p>
               </div>
 
               {/* Career & Industry Grid */}
-              <div className="relative z-10 grid sm:grid-cols-2 gap-4 text-xs">
-                <div className="bg-white/5 border border-white/10 p-4 rounded-2xl space-y-2">
-                  <span className="font-semibold text-white flex items-center gap-1.5 text-xs">
-                    <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Peluang Profesi & Karir Unggulan:</span>
+              <div className="grid sm:grid-cols-2 gap-6 pt-4 border-t-[0.5px] border-[var(--hairline-dark)]">
+                <div className="space-y-2.5">
+                  <span className="font-semibold text-[var(--text-dark)] flex items-center gap-1.5 text-[14px]">
+                    <Briefcase className="w-4 h-4 text-[var(--brand-400-dark)]" strokeWidth={1.5} />
+                    <span>Peluang profesi unggulan</span>
                   </span>
-                  <ul className="space-y-1 text-slate-300 text-[11px]">
+                  <ul className="space-y-1.5 text-[var(--text-2-dark)] text-[14px]">
                     {topMajor.careerProspects.slice(0, 4).map((prospect, idx) => (
-                      <li key={idx} className="flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                      <li key={idx} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[var(--brand-400-dark)] shrink-0" strokeWidth={1.5} />
                         <span>{prospect}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="bg-white/5 border border-white/10 p-4 rounded-2xl space-y-2">
-                  <span className="font-semibold text-white flex items-center gap-1.5 text-xs">
-                    <GraduationCap className="w-3.5 h-3.5 text-teal-400" />
-                    <span>Mitra Industri Dunia:</span>
+                <div className="space-y-2.5">
+                  <span className="font-semibold text-[var(--text-dark)] flex items-center gap-1.5 text-[14px]">
+                    <GraduationCap className="w-4 h-4 text-[var(--brand-400-dark)]" strokeWidth={1.5} />
+                    <span>Mitra industri DUDIKA</span>
                   </span>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
+                  <div className="flex flex-wrap gap-2 pt-0.5">
                     {topMajor.industryPartners.slice(0, 4).map((partner, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2 py-0.5 rounded-md bg-white/10 border border-white/10 text-slate-200 text-[10px] font-medium"
-                      >
+                      <Tag key={idx} surface="dark">
                         {partner}
-                      </span>
+                      </Tag>
                     ))}
                   </div>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="relative z-10 pt-2 flex flex-wrap items-center gap-3">
+              <div className="pt-4 border-t-[0.5px] border-[var(--hairline-dark)] flex flex-wrap items-center gap-3">
                 <Link
                   href={`/jurusan/${topMajor.slug}`}
-                  className="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs transition flex items-center gap-2 shadow-lg shadow-emerald-950/50"
+                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-white hover:bg-[var(--brand-50)] text-[var(--brand-700)] font-semibold text-[14px] transition-colors inline-flex items-center gap-2"
                 >
-                  <BookOpen className="w-4 h-4" />
+                  <BookOpen className="w-4 h-4" strokeWidth={1.5} />
                   <span>Pelajari Kurikulum {topMajor.name}</span>
                 </Link>
 
                 <Link
                   href="/kabar?category=SPMB"
-                  className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs transition flex items-center gap-2"
+                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-[var(--tag-dark-bg)] hover:bg-[var(--brand-700)] text-[var(--text-dark)] font-semibold text-[14px] transition-colors inline-flex items-center gap-2"
                 >
-                  <span>Daftar SPMB 2026 Online</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Info SPMB 2026</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
                 </Link>
 
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white font-medium text-xs transition flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 py-2.5 rounded-full text-[var(--text-2-dark)] hover:text-[var(--text-dark)] font-medium text-[14px] transition-colors inline-flex items-center gap-1.5"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-4 h-4 text-emerald-400" />
-                      <span>Hasil Disalin!</span>
+                      <Check className="w-4 h-4 text-[var(--brand-400-dark)]" strokeWidth={1.5} />
+                      <span>Hasil disalin</span>
                     </>
                   ) : (
                     <>
-                      <Share2 className="w-4 h-4" />
-                      <span>Bagikan Hasil</span>
+                      <Share2 className="w-4 h-4" strokeWidth={1.5} />
+                      <span>Bagikan hasil</span>
                     </>
                   )}
                 </button>
@@ -394,57 +416,59 @@ export default function KuisJurusanPage() {
             </div>
 
             {/* Runner-Up Major Card */}
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div className="bg-[var(--surface)] rounded-[28px] border-[0.5px] border-[var(--hairline)] p-6 sm:p-8 shadow-[var(--shadow-sm)] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-[0.5px] border-[var(--hairline)] pb-4">
                 <div>
-                  <span className="text-[11px] font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider block font-mono">
-                    Rekomendasi Alternatif (Runner-Up)
-                  </span>
-                  <h3 className="font-display font-bold text-lg text-slate-900 dark:text-white">
+                  <Eyebrow className="mb-1">
+                    Rekomendasi alternatif
+                  </Eyebrow>
+                  <h3 className="font-display font-semibold text-xl text-[var(--text)]">
                     {runnerUpMajor.name}
                   </h3>
                 </div>
 
-                <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full w-fit">
-                  {runnerUpPercentage}% Kecocokan
-                </span>
+                <div className="sm:text-right">
+                  <span className="font-semibold text-[22px] leading-none text-[var(--text)] tabular-nums block">
+                    {runnerUpPercentage}%
+                  </span>
+                  <span className="text-[13px] text-[var(--text-2)]">
+                    Tingkat kecocokan
+                  </span>
+                </div>
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Jurusan ini juga sangat selaras dengan minat kedua kamu. Jika kuota jurusan pertama telah terpenuhi atau kamu ingin opsi cadangan di SPMB, {runnerUpMajor.name} adalah pilihan unggul yang menjanjikan.
+              <p className="text-[15px] text-[var(--text-2)] leading-relaxed">
+                Jurusan ini selaras dengan minat kedua kamu dan menjadi pilihan cadangan yang kuat di SPMB 2026 SMKN 3 Yogyakarta.
               </p>
 
-              <div className="pt-2 flex items-center justify-between">
-                <Link
-                  href={`/jurusan/${runnerUpMajor.slug}`}
-                  className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Lihat Detail {runnerUpMajor.name}</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </Link>
+              <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
+                <InlineLink href={`/jurusan/${runnerUpMajor.slug}`}>
+                  Lihat detail {runnerUpMajor.name}
+                </InlineLink>
 
                 <button
+                  type="button"
                   onClick={handleRestart}
-                  className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-medium inline-flex items-center gap-1"
+                  className="min-h-[44px] px-3 text-[14px] text-[var(--text-2)] hover:text-[var(--text)] font-medium inline-flex items-center gap-1.5"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Ulangi Kuis</span>
+                  <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Ulangi kuis</span>
                 </button>
               </div>
             </div>
 
             {/* Full 8 Major Affinity Comparison Chart */}
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
+            <div className="bg-[var(--surface)] rounded-[28px] border-[0.5px] border-[var(--hairline)] p-6 sm:p-8 shadow-[var(--shadow-sm)] space-y-5">
               <div>
-                <h3 className="font-display font-bold text-base text-slate-900 dark:text-white">
+                <h3 className="font-display font-semibold text-lg text-[var(--text)]">
                   Perbandingan Skor Kesesuaian 8 Jurusan
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Distribusi kecocokan kepribadian dan potensi vokasi Anda di seluruh konsentrasi keahlian Skagata:
+                <p className="text-[14px] text-[var(--text-2)] mt-1">
+                  Distribusi kecocokan minat dan potensi vokasimu di seluruh program keahlian Skagata:
                 </p>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {sortedScores.map(([key, score], idx) => {
                   const mSlug = majorKeyMap[key];
                   const majorObj = majors.find((m) => m.slug === mSlug);
@@ -453,28 +477,27 @@ export default function KuisJurusanPage() {
                   const percent = Math.min(98, Math.round((score / maxPossible) * 100));
 
                   return (
-                    <div key={key} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
+                    <div key={key} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[14px] gap-4">
                         <Link
                           href={`/jurusan/${majorObj.slug}`}
-                          className="font-medium text-slate-800 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 truncate max-w-[70%]"
+                          className="font-medium text-[var(--text)] hover:text-[var(--brand-700)] truncate transition-colors"
                         >
-                          <span className="font-mono text-slate-400 mr-2">0{idx + 1}.</span>
-                          <span>{majorObj.name}</span>
+                          {majorObj.name}
                         </Link>
-                        <span className="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                        <span className="text-[14px] font-semibold text-[var(--text-2)] tabular-nums shrink-0">
                           {percent}%
                         </span>
                       </div>
 
-                      <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-[var(--bg-alt)] rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all duration-500 ${
                             idx === 0
-                              ? "bg-gradient-to-r from-emerald-500 to-teal-500"
+                              ? "bg-[var(--brand-600)]"
                               : idx === 1
-                              ? "bg-teal-500"
-                              : "bg-slate-300 dark:bg-slate-700"
+                              ? "bg-[var(--brand-400)]"
+                              : "bg-[var(--hairline-strong)]"
                           }`}
                           style={{ width: `${percent}%` }}
                         />

@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
   ChevronRight,
-  Check,
 } from "lucide-react";
 import PillarLogoIcon, { PillarLogoKind } from "@/components/home/PillarLogoIcon";
 
@@ -282,24 +281,19 @@ export default function PillarStack() {
 
                 {/* Fokus Pembelajaran */}
                 <div className="mt-5 sm:mt-7">
-                  <span className="text-[13px] font-semibold text-[var(--text)] block mb-2.5 sm:mb-3">
+                  <span className="text-[13px] font-semibold text-[var(--text)] block mb-2.5">
                     Fokus pembelajaran
                   </span>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 border-t-[0.5px] border-[var(--hairline)]">
                     {current.tags.map((tag) => (
-                      <span
+                      <li
                         key={tag}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full hairline-border bg-[var(--bg)] text-[12px] sm:text-[13px] font-medium text-[var(--text)]"
+                        className="py-2.5 sm:py-3 sm:odd:pr-6 sm:even:pl-6 text-[16px] sm:text-[17px] leading-[1.45] text-[var(--text)] border-b-[0.5px] border-[var(--hairline)]"
                       >
-                        <Check
-                          className="w-3.5 h-3.5 text-[var(--brand-ink)] shrink-0"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        <span>{tag}</span>
-                      </span>
+                        {tag}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
                 {/* Footer Attribution Line */}

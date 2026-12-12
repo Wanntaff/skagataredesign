@@ -2,9 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Users, User, ChevronRight, Shield, Award, Briefcase, GraduationCap, Network, CheckCircle2, Info } from "lucide-react";
+import { User, ChevronRight, GraduationCap } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import { SCHOOL_INFO } from "@/lib/data-initial";
+import Eyebrow from "@/components/ui/Eyebrow";
+import Tag from "@/components/ui/Tag";
 
 interface OrgNode {
   id: string;
@@ -57,11 +59,11 @@ export default function StrukturOrganisasiPage() {
         </nav>
 
         {/* Header */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 dark:border-slate-800 shadow-card mb-12 text-center max-w-3xl mx-auto reveal-up">
-          <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200/50 dark:border-emerald-800/40 inline-block mb-3">
-            Tata Kelola Sekolah
-          </span>
-          <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white leading-tight">
+        <div className="bg-[var(--surface)] rounded-[28px] p-6 sm:p-8 lg:p-10 border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] mb-12 text-center max-w-3xl mx-auto reveal-up">
+          <Eyebrow className="mb-3">
+            Tata kelola sekolah
+          </Eyebrow>
+          <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--text)] leading-tight tracking-[-0.02em]">
             Bagan Struktur Organisasi SKAGATA
           </h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-3 max-w-2xl mx-auto leading-relaxed font-normal">
@@ -75,9 +77,9 @@ export default function StrukturOrganisasiPage() {
           {/* Level 1: Kepala Sekolah & Komite Sekolah */}
           <div>
             <div className="text-center mb-6">
-              <span className="text-xs font-bold uppercase tracking-widest text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/80 px-3.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                Pucuk Pimpinan & Komite Sekolah
-              </span>
+              <Eyebrow className="mb-0">
+                Pucuk pimpinan &amp; komite sekolah
+              </Eyebrow>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
@@ -126,13 +128,11 @@ export default function StrukturOrganisasiPage() {
                         <GraduationCap className="w-8 h-8" />
                       </div>
                     )}
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-200/40 dark:border-emerald-800/40">
-                      {node.position}
-                    </span>
+                    <Tag>{node.position}</Tag>
                     <h3 className="font-display font-black text-lg text-slate-900 dark:text-white mt-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                       {node.name}
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">{node.nip}</p>
+                    <p className="text-[12px] text-[var(--text-2)] tabular-nums mt-0.5">{node.nip}</p>
                   </div>
                   {node.task && (
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 line-clamp-2 leading-relaxed">
@@ -150,9 +150,9 @@ export default function StrukturOrganisasiPage() {
           {/* Level 2: Wakil Kepala Sekolah & KTU */}
           <div>
             <div className="text-center mb-6">
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300 bg-slate-200 dark:bg-slate-800 px-3.5 py-1 rounded-full border border-slate-300 dark:border-slate-700">
-                Jajaran Manajemen (Wakil Kepala Sekolah & KTU)
-              </span>
+              <Eyebrow className="mb-0">
+                Jajaran manajemen (Wakil Kepala Sekolah &amp; KTU)
+              </Eyebrow>
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -172,7 +172,7 @@ export default function StrukturOrganisasiPage() {
                     <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xs font-bold mb-3 border border-emerald-200 dark:border-emerald-800">
                       {idx + 1}
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
+                    <span className="text-[13px] font-semibold text-[var(--brand-ink)] block">
                       {vp.position}
                     </span>
                     <h4 className="font-display font-bold text-sm text-slate-900 dark:text-white mt-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
@@ -195,9 +195,9 @@ export default function StrukturOrganisasiPage() {
           {/* Level 3: Ketua Program Keahlian (Kaprogli) */}
           <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card">
             <div className="text-center mb-6">
-              <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-1 rounded-full border border-emerald-200/50 dark:border-emerald-800/40 inline-block mb-2">
-                Ketua Program & Konsentrasi Keahlian
-              </span>
+              <Eyebrow className="mb-2">
+                Ketua program &amp; konsentrasi keahlian
+              </Eyebrow>
               <h3 className="font-display font-bold text-xl text-slate-900 dark:text-white">
                 8 Konsentrasi Keahlian Vokasi
               </h3>
@@ -249,9 +249,9 @@ export default function StrukturOrganisasiPage() {
           {level4.length > 0 && (
             <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card">
               <div className="text-center mb-6">
-                <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-1 rounded-full border border-emerald-200/50 dark:border-emerald-800/40 inline-block mb-2">
-                  Unit Pelaksana Khusus & Penjaminan Mutu
-                </span>
+                <Eyebrow className="mb-2">
+                  Unit pelaksana khusus &amp; penjaminan mutu
+                </Eyebrow>
                 <h3 className="font-display font-bold text-xl text-slate-900 dark:text-white">
                   Layanan Pendukung Pendidikan Taruna
                 </h3>
@@ -265,8 +265,8 @@ export default function StrukturOrganisasiPage() {
                     className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50/50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition duration-300 flex flex-col justify-between cursor-pointer group"
                   >
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                        {unit.department || "Unit Khusus"}
+                      <span className="text-[13px] font-semibold text-[var(--brand-ink)] block">
+                        {unit.department || "Unit khusus"}
                       </span>
                       <h4 className="font-display font-bold text-sm text-slate-900 dark:text-white mt-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                         {unit.position}
@@ -301,14 +301,12 @@ export default function StrukturOrganisasiPage() {
                     <User className="w-8 h-8" />
                   </div>
                 )}
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200/40 dark:border-emerald-800/40">
-                  {selectedNode.position}
-                </span>
+                <Tag>{selectedNode.position}</Tag>
                 <h3 className="font-display font-black text-xl text-slate-900 dark:text-white mt-2">
                   {selectedNode.name}
                 </h3>
                 {selectedNode.nip && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-1">NIP: {selectedNode.nip}</p>
+                  <p className="text-[12px] text-[var(--text-2)] tabular-nums mt-1">NIP {selectedNode.nip}</p>
                 )}
               </div>
 

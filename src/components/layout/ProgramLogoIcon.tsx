@@ -14,13 +14,17 @@ export type MajorLogoKind =
 
 interface ProgramLogoIconProps {
   kind: MajorLogoKind;
-  src: string;
+  src?: string;
   className?: string;
 }
 
+/**
+ * Multi-layer 3D SVG icon for each of the 8 Program Keahlian.
+ * Matches the real separated physical object choreography used by 4 Pilar and Mengenal Skagata
+ * (no flat vector overlay strokes — authentic segmented .webp parts pull apart and snap back on hover/focus).
+ */
 export default function ProgramLogoIcon({
   kind,
-  src,
   className = "w-12 h-12 shrink-0",
 }: ProgramLogoIconProps) {
   return (
@@ -29,199 +33,305 @@ export default function ProgramLogoIcon({
       className={`${className} overflow-visible select-none`}
       aria-hidden="true"
     >
-      <g className={`major-logo-base major-anim-${kind}`}>
-        <image
-          href={src}
-          x="2"
-          y="2"
-          width="60"
-          height="60"
-          preserveAspectRatio="xMidYMid meet"
-        />
-      </g>
+      {kind === "bp" && (
+        <g>
+          <g className="major-layer major-bp-body">
+            <image
+              href="/media/majors/bp-body.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+          <g className="major-layer major-bp-reel">
+            <image
+              href="/media/majors/bp-reel.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+          <g className="major-layer major-bp-clapper">
+            <image
+              href="/media/majors/bp-clapper.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      )}
 
-      {/* Bespoke Domain Vector Motion Overlays (visible only on parent group-hover / group-focus-visible) */}
-      <g className="major-fx-layer pointer-events-none">
-        {kind === "bp" && (
-          <>
-            {/* Live camera REC tally pulse & subtle top film reel orbit glint */}
-            <circle
-              cx="53"
-              cy="14"
-              r="2.4"
-              fill="#D93829"
-              className="major-fx-pulse"
+      {kind === "tjkt" && (
+        <g>
+          <g className="major-layer major-tjkt-switch">
+            <image
+              href="/media/majors/tjkt-switch.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <circle
-              cx="53"
-              cy="14"
-              r="5"
-              fill="none"
-              stroke="#D93829"
-              strokeWidth="1.2"
-              className="major-fx-ring"
+          </g>
+          <g className="major-layer major-tjkt-cable">
+            <image
+              href="/media/majors/tjkt-cable.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <circle
-              cx="23"
-              cy="17"
-              r="11.5"
-              fill="none"
-              stroke="#02AB68"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeDasharray="10 18"
-              className="major-fx-spin"
+          </g>
+          <g className="major-layer major-tjkt-cloud">
+            <image
+              href="/media/majors/tjkt-cloud.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-          </>
-        )}
+          </g>
+        </g>
+      )}
 
-        {kind === "tjkt" && (
-          <>
-            {/* Network packet flow along LAN cable from switch to cloud */}
-            <path
-              d="M 35 51 Q 54 41 31 28"
-              fill="none"
-              stroke="#02AB68"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeDasharray="6 14"
-              className="major-fx-flow"
+      {kind === "dpib" && (
+        <g>
+          <g className="major-layer major-dpib-house">
+            <image
+              href="/media/majors/dpib-house.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <circle cx="24" cy="49" r="1.5" fill="#02AB68" className="major-fx-pulse" />
-          </>
-        )}
+          </g>
+          <g className="major-layer major-dpib-wireframe">
+            <image
+              href="/media/majors/dpib-wireframe.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+          <g className="major-layer major-dpib-compass">
+            <image
+              href="/media/majors/dpib-compass.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      )}
 
-        {kind === "dpib" && (
-          <>
-            {/* Architectural CAD blueprint scan beam across translucent right wing */}
-            <line
-              x1="31"
-              y1="14"
-              x2="56"
-              y2="14"
-              stroke="#02AB68"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              className="major-fx-scan"
+      {kind === "tkp" && (
+        <g>
+          <g className="major-layer major-tkp-structure">
+            <image
+              href="/media/majors/tkp-structure.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <path
-              d="M 52 8 L 57 8 L 57 13"
-              fill="none"
-              stroke="#007249"
-              strokeWidth="1.5"
-              strokeLinecap="round"
+          </g>
+          <g className="major-layer major-tkp-helmet">
+            <image
+              href="/media/majors/tkp-helmet.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-          </>
-        )}
+          </g>
+          <g className="major-layer major-tkp-trowel">
+            <image
+              href="/media/majors/tkp-trowel.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      )}
 
-        {kind === "tkp" && (
-          <>
-            {/* Structural alignment corner guides & helmet crest gleam */}
-            <path
-              d="M 10 17 L 10 11 L 16 11 M 54 17 L 54 11 L 48 11"
-              fill="none"
-              stroke="#007249"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              className="major-fx-breathe"
+      {kind === "te" && (
+        <g>
+          <g className="major-layer major-te-pcb">
+            <image
+              href="/media/majors/te-pcb.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <path
-              d="M 41 11 L 41 15 M 39 13 L 43 13"
-              stroke="#E7B416"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              className="major-fx-pulse"
+          </g>
+          <g className="major-layer major-te-chip">
+            <image
+              href="/media/majors/te-chip.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-          </>
-        )}
+          </g>
+          <g className="major-layer major-te-solder">
+            <image
+              href="/media/majors/te-solder.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      )}
 
-        {kind === "te" && (
-          <>
-            {/* Microchip signal pulse ripples & soldering tip warmth dot */}
-            <circle
-              cx="29"
-              cy="29"
-              r="9"
-              fill="none"
-              stroke="#02AB68"
-              strokeWidth="1.4"
-              className="major-fx-ring"
+      {kind === "tkl" && (
+        <g>
+          <g className="major-layer major-tkl-panel">
+            <image
+              href="/media/majors/tkl-panel.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <circle
-              cx="29"
-              cy="29"
-              r="14"
-              fill="none"
-              stroke="#007249"
-              strokeWidth="1.1"
-              strokeDasharray="4 6"
-              className="major-fx-spin"
+          </g>
+          <g className="major-layer major-tkl-meter">
+            <image
+              href="/media/majors/tkl-meter.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <circle cx="36" cy="54" r="2" fill="#E7B416" className="major-fx-pulse" />
-          </>
-        )}
+          </g>
+          <g className="major-layer major-tkl-bolt">
+            <image
+              href="/media/majors/tkl-bolt.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      )}
 
-        {kind === "tkl" && (
-          <>
-            {/* Golden voltage surge halo & energy spark rays at top bolt */}
-            <circle
-              cx="31"
-              cy="12"
-              r="8.5"
-              fill="none"
-              stroke="#E7B416"
-              strokeWidth="1.5"
-              className="major-fx-ring"
+      {kind === "tkr" && (
+        <g>
+          <g className="major-layer major-tkr-car">
+            <image
+              href="/media/majors/tkr-car.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <path
-              d="M 20 9 L 23 11 M 42 9 L 39 11"
-              stroke="#E7B416"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              className="major-fx-pulse"
+          </g>
+          <g className="major-layer major-tkr-charger">
+            <image
+              href="/media/majors/tkr-charger.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-          </>
-        )}
+          </g>
+          <g className="major-layer major-tkr-wrench">
+            <image
+              href="/media/majors/tkr-wrench.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+          <g className="major-layer major-tkr-spark">
+            <image
+              href="/media/majors/tkr-spark.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      )}
 
-        {kind === "tkr" && (
-          <>
-            {/* EV roof charge pulse & gentle front headlight flare */}
-            <circle
-              cx="34"
-              cy="11"
-              r="6.5"
-              fill="none"
-              stroke="#E7B416"
-              strokeWidth="1.4"
-              className="major-fx-ring"
+      {kind === "tp" && (
+        <g>
+          <g className="major-layer major-tp-gear">
+            <image
+              href="/media/majors/tp-gear.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <path
-              d="M 10 42 L 15 41 M 11 46 L 16 44"
-              stroke="#E7B416"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              className="major-fx-pulse"
+          </g>
+          <g className="major-layer major-tp-chips">
+            <image
+              href="/media/majors/tp-chips.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-          </>
-        )}
-
-        {kind === "tp" && (
-          <>
-            {/* Precision CNC spindle/gear dashed rotation ring */}
-            <circle
-              cx="28"
-              cy="39"
-              r="18"
-              fill="none"
-              stroke="#02AB68"
-              strokeWidth="1.4"
-              strokeDasharray="5 7"
-              className="major-fx-spin"
+          </g>
+          <g className="major-layer major-tp-mill">
+            <image
+              href="/media/majors/tp-mill.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
             />
-            <circle cx="23" cy="27" r="2" fill="#E7B416" className="major-fx-pulse" />
-          </>
-        )}
-      </g>
+          </g>
+          <g className="major-layer major-tp-caliper">
+            <image
+              href="/media/majors/tp-caliper.webp"
+              x="0"
+              y="0"
+              width="64"
+              height="64"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </g>
+        </g>
+      )}
     </svg>
   );
 }

@@ -4,19 +4,19 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   Briefcase,
-  Search,
   MapPin,
   Calendar,
   ChevronRight,
   ExternalLink,
   CheckCircle,
   Building2,
-  Globe2,
   Send,
 } from "lucide-react";
 import { JOBS_DATA, DEFAULT_CAREER_SETTINGS } from "@/lib/data-initial";
 import { useCMS } from "@/lib/store";
 import ProgramPhotoCard from "@/components/ui/ProgramPhotoCard";
+import Eyebrow from "@/components/ui/Eyebrow";
+import Tag from "@/components/ui/Tag";
 
 export default function KarirPage() {
   const { jobs, careerSettings } = useCMS();
@@ -50,19 +50,18 @@ export default function KarirPage() {
         </nav>
 
         {/* Hero Header */}
-        <div className="bg-slate-900 rounded-3xl p-6 sm:p-10 lg:p-12 text-white shadow-xl mb-10 relative overflow-hidden border border-slate-800">
-          <div className="relative z-10 grid md:grid-cols-12 gap-8 items-center">
+        <div className="bg-[var(--surface-dark)] rounded-[28px] p-6 sm:p-10 lg:p-12 text-[var(--text-dark)] shadow-[var(--shadow-card)] mb-10 border-[0.5px] border-[var(--hairline-dark)]">
+          <div className="grid md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-8 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20 inline-flex items-center gap-1.5">
-                <Globe2 className="w-3.5 h-3.5" />
-                <span>{career.badge}</span>
-              </span>
+              <Eyebrow surface="dark" className="mb-2">
+                {career.badge}
+              </Eyebrow>
 
-              <h1 className="font-display font-black text-2xl sm:text-4xl lg:text-5xl leading-tight tracking-tight text-white">
+              <h1 className="font-display font-semibold text-2xl sm:text-4xl lg:text-5xl leading-[1.08] tracking-[-0.025em] text-[var(--text-dark)]">
                 {career.title}
               </h1>
 
-              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-2xl font-normal">
+              <p className="text-[var(--text-2-dark)] text-[14px] sm:text-[16px] leading-relaxed max-w-2xl font-normal">
                 {career.description}
               </p>
             </div>
@@ -121,15 +120,7 @@ export default function KarirPage() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <span
-                      className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md ${
-                        job.type === "Program Karir Jepang"
-                          ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800"
-                          : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"
-                      }`}
-                    >
-                      {job.type}
-                    </span>
+                    <Tag>{job.type}</Tag>
                     <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white mt-2">
                       {job.title}
                     </h3>
@@ -156,8 +147,8 @@ export default function KarirPage() {
                 </p>
 
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-2">
-                    Kualifikasi Utama:
+                  <span className="text-[13px] font-semibold text-[var(--text-2)] block mb-2">
+                    Kualifikasi utama
                   </span>
                   <div className="grid sm:grid-cols-2 gap-2">
                     {job.requirements.map((req, idx) => (

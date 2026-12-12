@@ -2,9 +2,11 @@
 
 import React from "react";
 import Link from "next/link";
-import { History, Calendar, ChevronRight, Award, Landmark } from "lucide-react";
+import { Calendar, ChevronRight } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import ProgramPhotoCard from "@/components/ui/ProgramPhotoCard";
+import Eyebrow from "@/components/ui/Eyebrow";
+import Tag from "@/components/ui/Tag";
 
 export default function SejarahPage() {
   const { timeline, archivePhotos, profile } = useCMS();
@@ -41,24 +43,29 @@ export default function SejarahPage() {
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 dark:border-slate-800 shadow-card mb-12 reveal-up overflow-hidden">
           <div className="grid md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-7 space-y-4">
-              <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full w-fit border border-emerald-200/50 dark:border-emerald-800/40">
-                <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>{hero.badge}</span>
-              </div>
-              <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white leading-tight">
+              <Eyebrow className="mb-1">
+                {hero.badge}
+              </Eyebrow>
+              <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--text)] leading-tight tracking-[-0.02em]">
                 {hero.title}
               </h1>
-              <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-normal max-w-prose">
+              <p className="text-[var(--text-2)] text-[15px] sm:text-[17px] leading-relaxed font-normal max-w-[60ch]">
                 {hero.subtitle}
               </p>
-              <div className="pt-2 flex flex-wrap gap-2 text-xs">
-                <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                  📍 Jl. R.W. Monginsidi No. 2, Jetis
-                </span>
-                <span className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800">
-                  🏛️ Berdiri Sejak 1952
-                </span>
-              </div>
+              <dl className="pt-4 mt-2 border-t-[0.5px] border-[var(--hairline)] grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-[13px] text-[var(--text-2)]">Lokasi kampus</dt>
+                  <dd className="text-[15px] font-semibold text-[var(--text)] mt-0.5">
+                    Jl. R.W. Monginsidi No. 2, Jetis
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[13px] text-[var(--text-2)]">Berdiri sejak</dt>
+                  <dd className="text-[15px] font-semibold text-[var(--text)] tabular-nums mt-0.5">
+                    1952
+                  </dd>
+                </div>
+              </dl>
             </div>
 
             <div className="md:col-span-5">
@@ -78,17 +85,17 @@ export default function SejarahPage() {
         {/* Dynamic Vintage Archive Gallery Section */}
         {archivePhotos.length > 0 && (
           <div className="mb-14 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-end justify-between gap-4">
               <div>
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block mb-1">
-                  Galeri Foto Arsip & Heritage
-                </span>
-                <h2 className="font-display font-black text-2xl sm:text-3xl text-slate-900 dark:text-white">
+                <Eyebrow className="mb-1">
+                  Galeri foto arsip &amp; sejarah
+                </Eyebrow>
+                <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[var(--text)]">
                   Foto & Arsip Sejarah STM 2 Jetis
                 </h2>
               </div>
-              <span className="text-xs font-mono text-slate-500 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
-                {archivePhotos.length} Arsip Terpilih
+              <span className="text-[14px] font-medium text-[var(--text-2)] tabular-nums shrink-0">
+                {archivePhotos.length} arsip terpilih
               </span>
             </div>
 
@@ -112,11 +119,11 @@ export default function SejarahPage() {
         )}
 
         {/* Interactive Milestones Timeline */}
-        <div className="space-y-4 mb-6">
-          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block">
-            Garis Waktu Perjalanan
-          </span>
-          <h2 className="font-display font-black text-xl sm:text-2xl text-slate-900 dark:text-white">
+        <div className="mb-6">
+          <Eyebrow className="mb-1">
+            Garis waktu perjalanan
+          </Eyebrow>
+          <h2 className="font-display font-semibold text-xl sm:text-2xl text-[var(--text)]">
             Tonggak Perkembangan Sejak Era 1952
           </h2>
         </div>
@@ -141,9 +148,7 @@ export default function SejarahPage() {
                     {item.year}
                   </span>
                 </div>
-                <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-100/70 dark:bg-emerald-950/60 text-skagata-800 dark:text-emerald-300 px-3 py-1 rounded-full border border-emerald-200/60 dark:border-emerald-800/40">
-                  {item.badge}
-                </span>
+                <Tag>{item.badge}</Tag>
               </div>
 
               <h2 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">

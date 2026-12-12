@@ -114,7 +114,7 @@ export default function ProgramKeahlianPage() {
                     <div className="flex items-center gap-4 text-xs text-slate-400 dark:text-slate-400 mt-2 mb-3">
                       <span className="flex items-center gap-1.5 font-medium">
                         <User className="w-3.5 h-3.5 text-emerald-500" />
-                        <span>By Skagata</span>
+                        <span>SMK Negeri 3 Yogyakarta</span>
                       </span>
                       <span>•</span>
                       <span className="flex items-center gap-1.5">

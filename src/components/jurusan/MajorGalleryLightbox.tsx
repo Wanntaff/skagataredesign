@@ -5,10 +5,10 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Camera,
 } from "lucide-react";
 import { MajorGalleryItem } from "@/lib/data-initial";
 import ProgramPhotoCard from "@/components/ui/ProgramPhotoCard";
+import Eyebrow from "@/components/ui/Eyebrow";
 
 interface MajorGalleryLightboxProps {
   gallery: MajorGalleryItem[];
@@ -47,21 +47,18 @@ export default function MajorGalleryLightbox({
 
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm interactive-card reveal-up">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-[var(--hairline)] mb-6">
         <div>
-          <div className="flex items-center gap-2 text-emerald-700">
-            <Camera className="w-5 h-5 text-emerald-600" />
-            <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900">
-              Galeri Bengkel & Fasilitas Praktik Kejuruan
-            </h2>
-          </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="font-display font-semibold text-lg sm:text-xl text-[var(--text)]">
+            Galeri Bengkel & Fasilitas Praktik Kejuruan
+          </h2>
+          <p className="text-[14px] text-[var(--text-2)] mt-0.5">
             Dokumentasi otentik sarana laboratorium, bengkel praktik, dan peralatan berstandar industri di {majorName}.
           </p>
         </div>
 
-        <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full w-fit">
-          {gallery.length} Foto Fasilitas
+        <span className="text-[14px] font-medium text-[var(--text-2)] tabular-nums shrink-0">
+          {gallery.length} foto fasilitas
         </span>
       </div>
 
@@ -143,10 +140,10 @@ export default function MajorGalleryLightbox({
             {/* Caption & Navigation Indicators */}
             <div className="p-5 sm:p-6 bg-slate-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-800">
               <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                <Eyebrow surface="dark" as="span" className="mb-1 text-[13px] tabular-nums">
                   {majorName} ({majorCode}) &bull; Foto {selectedIndex + 1} dari{" "}
                   {gallery.length}
-                </span>
+                </Eyebrow>
                 <h4 className="font-display font-bold text-base sm:text-lg text-white">
                   {gallery[selectedIndex].title}
                 </h4>

@@ -25,6 +25,15 @@
   /* Gold micro-accent only (thin hairline / micro detail from school crest; never a surface fill) */
   --gold-500: #E7B416;
   --sage-100: #EBF4F0;
+  --text-2: var(--text-secondary);
+
+  /* Dark editorial section surfaces (WCAG 2.2 AA calibrated, zero teal/neon glow) */
+  --surface-dark: #061E14;
+  --text-dark: #EEF5F0;
+  --text-2-dark: #9DB0A5;
+  --hairline-dark: rgba(255, 255, 255, 0.12);
+  --brand-400-dark: #3DBE7A;
+  --tag-dark-bg: #15241C;
 
   /* Liquid Glass (restricted to navbar, floating controls, mascot trigger) */
   --glass-bg: rgba(255, 255, 255, 0.84);
@@ -466,132 +475,225 @@ html.reveal-ready .reveal-card.reveal-settled {
   animation: pillarContentEnter 350ms var(--ease-apple) forwards;
 }
 
-/* Program Keahlian 3D Logo SVG Hover Animations (triggered strictly on parent .group hover/focus) */
-.major-logo-base {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 280ms var(--ease-apple);
+/* Program Keahlian Multi-Part 3D SVG Choreography (identical physics to 4 Pilar & Mengenal Skagata) */
+.major-layer {
+  transform-box: view-box;
+  will-change: transform;
 }
 
-.major-fx-layer {
-  opacity: 0;
-  transition: opacity 220ms var(--ease-apple);
+.major-bp-body { transform-origin: 31.88px 35.75px; }
+.major-bp-reel { transform-origin: 23.25px 11.75px; }
+.major-bp-clapper { transform-origin: 28.38px 46.75px; }
+
+.major-tjkt-switch { transform-origin: 31.88px 48.38px; }
+.major-tjkt-cable { transform-origin: 39px 49px; }
+.major-tjkt-cloud { transform-origin: 32px 16.5px; }
+
+.major-dpib-house { transform-origin: 17.88px 33.88px; }
+.major-dpib-wireframe { transform-origin: 45.88px 31.88px; }
+.major-dpib-compass { transform-origin: 47.13px 46.88px; }
+
+.major-tkp-structure { transform-origin: 31.88px 31.88px; }
+.major-tkp-helmet { transform-origin: 37.63px 14.63px; }
+.major-tkp-trowel { transform-origin: 45.88px 51.5px; }
+
+.major-te-pcb { transform-origin: 31.38px 31.38px; }
+.major-te-chip { transform-origin: 30.38px 27.13px; }
+.major-te-solder { transform-origin: 42.25px 39.25px; }
+
+.major-tkl-panel { transform-origin: 27.63px 41.38px; }
+.major-tkl-meter { transform-origin: 44.88px 48.63px; }
+.major-tkl-bolt { transform-origin: 32.5px 12.63px; }
+
+.major-tkr-car { transform-origin: 29.75px 35.25px; }
+.major-tkr-charger { transform-origin: 53.5px 41.88px; }
+.major-tkr-wrench { transform-origin: 39.38px 48.88px; }
+.major-tkr-spark { transform-origin: 33.75px 10.25px; }
+
+.major-tp-gear { transform-origin: 31.88px 39.25px; }
+.major-tp-chips { transform-origin: 28.63px 38.63px; }
+.major-tp-mill { transform-origin: 20.88px 21.13px; }
+.major-tp-caliper { transform-origin: 46.63px 36.13px; }
+
+/* BP: reel spins up off camera mount, clapper opens down-left -> lock back cleanly */
+@keyframes majorBpBody {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(1px, -0.5px, 0) rotate(2deg) scale(0.98); }
+  74% { transform: translate3d(-0.3px, 0.2px, 0) rotate(-0.5deg) scale(1); }
+}
+@keyframes majorBpReel {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(0, -4.5px, 0) rotate(-42deg) scale(1.06); }
+  74% { transform: translate3d(0, 0.5px, 0) rotate(4deg) scale(1); }
+}
+@keyframes majorBpClapper {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(-5px, 3px, 0) rotate(-14deg) scale(1.06); }
+  74% { transform: translate3d(0.8px, -0.5px, 0) rotate(2deg) scale(1); }
 }
 
-.major-fx-pulse,
-.major-fx-ring,
-.major-fx-spin,
-.major-fx-scan,
-.major-fx-flow,
-.major-fx-breathe {
-  transform-box: fill-box;
-  transform-origin: center;
+/* TJKT: rack grounds, elastic green cable reaches up, cloud rises overhead -> settle back */
+@keyframes majorTjktSwitch {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  32% { transform: translate3d(0, 1.5px, 0) scale(0.97); }
+  74% { transform: translate3d(0, -0.3px, 0) scale(1); }
+}
+@keyframes majorTjktCable {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+  32% { transform: translate3d(0, -1px, 0) scaleY(1.08); }
+  74% { transform: translate3d(0, 0.3px, 0) scaleY(0.99); }
+}
+@keyframes majorTjktCloud {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(0, -6.5px, 0) rotate(-2deg) scale(1.07); }
+  74% { transform: translate3d(0, 0.8px, 0) rotate(0.5deg) scale(1); }
 }
 
-.group:hover .major-fx-layer,
-.group:focus-visible .major-fx-layer {
-  opacity: 1;
+/* DPIB: finished house shifts left, cyan BIM wireframe lifts right, compass opens outward */
+@keyframes majorDpibHouse {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  32% { transform: translate3d(-4.5px, 1px, 0) rotate(-2deg); }
+  74% { transform: translate3d(0.6px, -0.2px, 0) rotate(0.5deg); }
+}
+@keyframes majorDpibWire {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(4.5px, -3px, 0) rotate(2.5deg) scale(1.04); }
+  74% { transform: translate3d(-0.5px, 0.5px, 0) rotate(-0.5deg) scale(1); }
+}
+@keyframes majorDpibCompass {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(5.5px, 2.5px, 0) rotate(14deg) scale(1.1); }
+  74% { transform: translate3d(-0.6px, -0.3px, 0) rotate(-2deg) scale(1); }
 }
 
-.group:hover .major-anim-bp,
-.group:focus-visible .major-anim-bp {
-  transform: translate3d(0, -1.5px, 0) rotate(-2deg) scale(1.06);
+/* TKP: structural frame grounds, gold helmet hops upward, trowel & brick stack pull outward */
+@keyframes majorTkpStructure {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  32% { transform: translate3d(0, 1.2px, 0) scale(0.975); }
+  74% { transform: translate3d(0, -0.3px, 0) scale(1); }
+}
+@keyframes majorTkpHelmet {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(0.5px, -7px, 0) rotate(-14deg) scale(1.14); }
+  74% { transform: translate3d(0, 0.8px, 0) rotate(2deg) scale(1); }
+}
+@keyframes majorTkpTrowel {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(5.5px, 3px, 0) rotate(12deg) scale(1.08); }
+  74% { transform: translate3d(-0.6px, -0.4px, 0) rotate(-2deg) scale(1); }
 }
 
-.group:hover .major-anim-tjkt,
-.group:focus-visible .major-anim-tjkt {
-  transform: translate3d(0, -2.5px, 0) scale(1.06);
+/* TE: green PCB tilts, microchip lifts vertically off socket, soldering iron glides out */
+@keyframes majorTePcb {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  32% { transform: rotate(-3deg) scale(0.98); }
+  74% { transform: rotate(0.8deg) scale(1); }
+}
+@keyframes majorTeChip {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(-1.5px, -7px, 0) rotate(-8deg) scale(1.14); }
+  74% { transform: translate3d(0.3px, 0.8px, 0) rotate(1.5deg) scale(1); }
+}
+@keyframes majorTeSolder {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(5.5px, 4px, 0) rotate(10deg) scale(1.08); }
+  74% { transform: translate3d(-0.6px, -0.5px, 0) rotate(-1.5deg) scale(1); }
 }
 
-.group:hover .major-anim-dpib,
-.group:focus-visible .major-anim-dpib {
-  transform: translate3d(0, -2px, 0) scale(1.06);
+/* TKL: solar panel tilts gently left, breaker box slides right, golden bolt leaps skyward */
+@keyframes majorTklPanel {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(-2.5px, 1px, 0) rotate(-4deg) scale(0.99); }
+  74% { transform: translate3d(0.5px, -0.2px, 0) rotate(0.8deg) scale(1); }
+}
+@keyframes majorTklMeter {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(5px, 1.5px, 0) rotate(3deg) scale(1.05); }
+  74% { transform: translate3d(-0.5px, -0.2px, 0) rotate(-0.5deg) scale(1); }
+}
+@keyframes majorTklBolt {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(0, -7px, 0) rotate(-12deg) scale(1.2); }
+  74% { transform: translate3d(0, 0.8px, 0) rotate(2deg) scale(1); }
 }
 
-.group:hover .major-anim-tkp,
-.group:focus-visible .major-anim-tkp {
-  transform: translate3d(0, -1.5px, 0) scale(1.06);
+/* TKR: EV city car banks left, EV plug cable swings out right, wrench pivots down, bolt jumps */
+@keyframes majorTkrCar {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  32% { transform: translate3d(-3px, 0.5px, 0) rotate(-2.5deg); }
+  74% { transform: translate3d(0.6px, 0, 0) rotate(0.5deg); }
+}
+@keyframes majorTkrCharger {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(5px, -2px, 0) rotate(10deg) scale(1.06); }
+  74% { transform: translate3d(-0.5px, 0.4px, 0) rotate(-2deg) scale(1); }
+}
+@keyframes majorTkrWrench {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(-2px, 4px, 0) rotate(-18deg) scale(1.12); }
+  74% { transform: translate3d(0.4px, -0.5px, 0) rotate(3deg) scale(1); }
+}
+@keyframes majorTkrSpark {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(0, -6.5px, 0) rotate(-10deg) scale(1.2); }
+  74% { transform: translate3d(0, 0.6px, 0) rotate(2deg) scale(1); }
 }
 
-.group:hover .major-anim-te,
-.group:focus-visible .major-anim-te {
-  transform: rotate(2deg) scale(1.06);
+/* TP: gear turns counter-clockwise, metal chips drift up, spindle retracts up-left, caliper opens right */
+@keyframes majorTpGear {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  32% { transform: rotate(-36deg) scale(0.98); }
+  74% { transform: rotate(4deg) scale(1); }
+}
+@keyframes majorTpChips {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  32% { transform: translate3d(0, -3.5px, 0) scale(1.07); }
+  74% { transform: translate3d(0, 0.4px, 0) scale(1); }
+}
+@keyframes majorTpMill {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(-1px, -7px, 0) rotate(-6deg) scale(1.08); }
+  74% { transform: translate3d(0.3px, 0.8px, 0) rotate(1deg) scale(1); }
+}
+@keyframes majorTpCaliper {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  32% { transform: translate3d(6px, -2px, 0) rotate(12deg) scale(1.06); }
+  74% { transform: translate3d(-0.6px, 0.4px, 0) rotate(-2deg) scale(1); }
 }
 
-.group:hover .major-anim-tkl,
-.group:focus-visible .major-anim-tkl {
-  transform: translate3d(0, -2px, 0) scale(1.06);
-}
+.group:hover .major-bp-body, .group:focus-visible .major-bp-body { animation: majorBpBody 920ms var(--ease-apple) forwards; }
+.group:hover .major-bp-reel, .group:focus-visible .major-bp-reel { animation: majorBpReel 920ms var(--ease-apple) forwards; }
+.group:hover .major-bp-clapper, .group:focus-visible .major-bp-clapper { animation: majorBpClapper 920ms var(--ease-apple) forwards; }
 
-.group:hover .major-anim-tkr,
-.group:focus-visible .major-anim-tkr {
-  transform: translate3d(-2px, 1px, 0) scale(1.07);
-}
+.group:hover .major-tjkt-switch, .group:focus-visible .major-tjkt-switch { animation: majorTjktSwitch 920ms var(--ease-apple) forwards; }
+.group:hover .major-tjkt-cable, .group:focus-visible .major-tjkt-cable { animation: majorTjktCable 920ms var(--ease-apple) forwards; }
+.group:hover .major-tjkt-cloud, .group:focus-visible .major-tjkt-cloud { animation: majorTjktCloud 920ms var(--ease-apple) forwards; }
 
-.group:hover .major-anim-tp,
-.group:focus-visible .major-anim-tp {
-  transform: scale(1.06);
-}
+.group:hover .major-dpib-house, .group:focus-visible .major-dpib-house { animation: majorDpibHouse 920ms var(--ease-apple) forwards; }
+.group:hover .major-dpib-wireframe, .group:focus-visible .major-dpib-wireframe { animation: majorDpibWire 920ms var(--ease-apple) forwards; }
+.group:hover .major-dpib-compass, .group:focus-visible .major-dpib-compass { animation: majorDpibCompass 920ms var(--ease-apple) forwards; }
 
-@keyframes majorSpinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
+.group:hover .major-tkp-structure, .group:focus-visible .major-tkp-structure { animation: majorTkpStructure 920ms var(--ease-apple) forwards; }
+.group:hover .major-tkp-helmet, .group:focus-visible .major-tkp-helmet { animation: majorTkpHelmet 920ms var(--ease-apple) forwards; }
+.group:hover .major-tkp-trowel, .group:focus-visible .major-tkp-trowel { animation: majorTkpTrowel 920ms var(--ease-apple) forwards; }
 
-@keyframes majorPulseScale {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.35); opacity: 0.35; }
-}
+.group:hover .major-te-pcb, .group:focus-visible .major-te-pcb { animation: majorTePcb 920ms var(--ease-apple) forwards; }
+.group:hover .major-te-chip, .group:focus-visible .major-te-chip { animation: majorTeChip 920ms var(--ease-apple) forwards; }
+.group:hover .major-te-solder, .group:focus-visible .major-te-solder { animation: majorTeSolder 920ms var(--ease-apple) forwards; }
 
-@keyframes majorRingExpand {
-  0% { transform: scale(0.75); opacity: 0.9; }
-  100% { transform: scale(1.35); opacity: 0; }
-}
+.group:hover .major-tkl-panel, .group:focus-visible .major-tkl-panel { animation: majorTklPanel 920ms var(--ease-apple) forwards; }
+.group:hover .major-tkl-meter, .group:focus-visible .major-tkl-meter { animation: majorTklMeter 920ms var(--ease-apple) forwards; }
+.group:hover .major-tkl-bolt, .group:focus-visible .major-tkl-bolt { animation: majorTklBolt 920ms var(--ease-apple) forwards; }
 
-@keyframes majorScanY {
-  0%, 100% { transform: translateY(0px); opacity: 0.85; }
-  50% { transform: translateY(34px); opacity: 1; }
-}
+.group:hover .major-tkr-car, .group:focus-visible .major-tkr-car { animation: majorTkrCar 920ms var(--ease-apple) forwards; }
+.group:hover .major-tkr-charger, .group:focus-visible .major-tkr-charger { animation: majorTkrCharger 920ms var(--ease-apple) forwards; }
+.group:hover .major-tkr-wrench, .group:focus-visible .major-tkr-wrench { animation: majorTkrWrench 920ms var(--ease-apple) forwards; }
+.group:hover .major-tkr-spark, .group:focus-visible .major-tkr-spark { animation: majorTkrSpark 920ms var(--ease-apple) forwards; }
 
-@keyframes majorFlowDash {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -40; }
-}
-
-@keyframes majorBreathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
-.group:hover .major-fx-spin,
-.group:focus-visible .major-fx-spin {
-  animation: majorSpinSlow 3.6s linear infinite;
-}
-
-.group:hover .major-fx-pulse,
-.group:focus-visible .major-fx-pulse {
-  animation: majorPulseScale 1.2s var(--ease-apple) infinite;
-}
-
-.group:hover .major-fx-ring,
-.group:focus-visible .major-fx-ring {
-  animation: majorRingExpand 1.3s var(--ease-apple) infinite;
-}
-
-.group:hover .major-fx-scan,
-.group:focus-visible .major-fx-scan {
-  animation: majorScanY 1.8s var(--ease-apple) infinite;
-}
-
-.group:hover .major-fx-flow,
-.group:focus-visible .major-fx-flow {
-  animation: majorFlowDash 1s linear infinite;
-}
-
-.group:hover .major-fx-breathe,
-.group:focus-visible .major-fx-breathe {
-  animation: majorBreathe 1.4s var(--ease-apple) infinite;
-}
+.group:hover .major-tp-gear, .group:focus-visible .major-tp-gear { animation: majorTpGear 920ms var(--ease-apple) forwards; }
+.group:hover .major-tp-chips, .group:focus-visible .major-tp-chips { animation: majorTpChips 920ms var(--ease-apple) forwards; }
+.group:hover .major-tp-mill, .group:focus-visible .major-tp-mill { animation: majorTpMill 920ms var(--ease-apple) forwards; }
+.group:hover .major-tp-caliper, .group:focus-visible .major-tp-caliper { animation: majorTpCaliper 920ms var(--ease-apple) forwards; }
 
 /* 4 Pilar Multi-Part Object Choreography (real separate physical objects pull apart & snap into lock) */
 .pillar-layer {

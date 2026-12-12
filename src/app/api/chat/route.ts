@@ -35,7 +35,7 @@ function generateKnowledgeFallbackReply(userMessage: string): string {
   ) {
     return (
       "**Bingung Memilih Jurusan yang Tepat?**\n\n" +
-      "Kami menyediakan fitur **Kuis Rekomendasi Jurusan (Smart Major Matcher)** interaktif dengan 5 pertanyaan santai seputar minat, hobi, dan mimpi karirmu.\n\n" +
+      "Kami menyediakan fitur **Kuis Rekomendasi Jurusan Skagata** interaktif dengan 5 pertanyaan santai seputar minat, hobi, dan mimpi karirmu.\n\n" +
       "Sistem kami akan langsung menganalisis dan memberikan persentase kecocokan ke 8 program keahlian Skagata!\n\n" +
       "[Klik di sini untuk Ikuti Kuis Rekomendasi Jurusan](/kuis-jurusan)."
     );
