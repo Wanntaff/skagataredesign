@@ -46,7 +46,7 @@ export default function ArticleDetailClient({ initialPost, slug }: ArticleDetail
           <div className="space-y-4">
             <Tag>{post.category}</Tag>
 
-            <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white leading-tight">
+            <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--brand-900)] leading-tight tracking-[-0.02em]">
               {post.title}
             </h1>
 
@@ -130,7 +130,7 @@ export default function ArticleDetailClient({ initialPost, slug }: ArticleDetail
         {/* Related Posts */}
         {relatedPosts.length > 0 && (
           <div className="mt-12 space-y-4">
-            <h3 className="font-display font-bold text-xl text-slate-900 dark:text-white">
+            <h3 className="font-display font-semibold text-xl text-[var(--brand-900)]">
               Kabar Terkait Lainnya
             </h3>
             <div className="grid sm:grid-cols-2 gap-4">
@@ -149,7 +149,7 @@ export default function ArticleDetailClient({ initialPost, slug }: ArticleDetail
                   </div>
                   <div className="overflow-hidden flex-1">
                     <Tag className="mb-1">{rel.category}</Tag>
-                    <h4 className="font-display font-bold text-sm text-slate-900 dark:text-white line-clamp-2 mt-0.5 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    <h4 className="font-display font-semibold text-sm text-[var(--brand-900)] line-clamp-2 mt-0.5 group-hover:text-[var(--brand-700)] transition-colors">
                       {rel.title}
                     </h4>
                     <p className="text-[12px] text-[var(--text-2)] tabular-nums mt-1">{formatDate(rel.publishedAt)}</p>

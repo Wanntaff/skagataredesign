@@ -144,7 +144,7 @@ export default function MajorGalleryLightbox({
                   {majorName} ({majorCode}) &bull; Foto {selectedIndex + 1} dari{" "}
                   {gallery.length}
                 </Eyebrow>
-                <h4 className="font-display font-bold text-base sm:text-lg text-white">
+                <h4 className="font-display font-semibold text-base sm:text-lg text-[var(--text-dark)]">
                   {gallery[selectedIndex].title}
                 </h4>
                 <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed max-w-2xl">

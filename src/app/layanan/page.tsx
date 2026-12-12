@@ -96,8 +96,8 @@ export default function LayananPage() {
               <Eyebrow className="mb-2">
                 Layanan digital terpadu
               </Eyebrow>
-              <h1 className="font-display font-black text-2xl sm:text-4xl text-slate-900 dark:text-white tracking-tight leading-tight">
-                Direktori Layanan Digital & Portal Sekolah
+              <h1 className="font-display font-semibold text-2xl sm:text-4xl text-[var(--brand-900)] tracking-[-0.025em] leading-tight">
+                Direktori Layanan Digital &amp; Portal Sekolah
               </h1>
               <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed font-normal">
                 Akses cepat ke portal akademik, administrasi, perpustakaan daring, dan saluran aspirasi SMKN 3 Yogyakarta.
@@ -153,7 +153,7 @@ export default function LayananPage() {
                   </span>
                 </div>
 
-                <h3 className="font-display font-bold text-base text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                <h3 className="font-display font-semibold text-base text-[var(--brand-900)] group-hover:text-[var(--brand-700)] transition-colors">
                   {srv.name}
                 </h3>
 

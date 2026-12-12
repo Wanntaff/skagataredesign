@@ -166,7 +166,7 @@ export default function SDMPage() {
                 <Tag className="max-w-full truncate">
                   {teacher.department || "Pendidik"}
                 </Tag>
-                <h3 className="font-display font-bold text-sm text-slate-900 dark:text-white mt-1.5 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors" title={teacher.name}>
+                <h3 className="font-display font-semibold text-sm text-[var(--brand-900)] mt-1.5 truncate group-hover:text-[var(--brand-700)] transition-colors" title={teacher.name}>
                   {teacher.name}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1" title={teacher.role}>{teacher.role}</p>

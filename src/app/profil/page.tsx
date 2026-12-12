@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Copy,
   ExternalLink,
-  FileSpreadsheet,
   Globe,
   GraduationCap,
   Mail,
@@ -25,6 +24,7 @@ import {
 import { useCMS } from "@/lib/store";
 import Eyebrow from "@/components/ui/Eyebrow";
 import FactList from "@/components/ui/FactList";
+import IndexList from "@/components/ui/IndexList";
 
 export default function ProfilPage() {
   const { profile } = useCMS();
@@ -152,50 +152,45 @@ ${identity.kompetensiKeahlian.map((k) => `- ${k}`).join("\n")}
 
         {/* 4 Stat Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card">
-            <span className="text-xs text-slate-500 dark:text-slate-400 block">Rombongan Belajar</span>
-            <span className="font-display font-black text-2xl text-slate-900 dark:text-white mt-1 block">
+          <div className="bg-[var(--surface)] p-5 rounded-2xl border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)]">
+            <span className="text-[13px] text-[var(--text-2)] block">Rombongan Belajar</span>
+            <span className="font-display font-semibold text-2xl text-[var(--brand-900)] mt-1 block tabular-nums">
               {identity.jumlahRombel}
             </span>
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Tingkat X, XI, XII</span>
+            <span className="text-[12px] text-[var(--brand-700)] font-medium">Tingkat X, XI, XII</span>
           </div>
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card">
-            <span className="text-xs text-slate-500 dark:text-slate-400 block">Pendidik (Guru)</span>
-            <span className="font-display font-black text-2xl text-slate-900 dark:text-white mt-1 block">
+          <div className="bg-[var(--surface)] p-5 rounded-2xl border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)]">
+            <span className="text-[13px] text-[var(--text-2)] block">Pendidik (Guru)</span>
+            <span className="font-display font-semibold text-2xl text-[var(--brand-900)] mt-1 block tabular-nums">
               {identity.jumlahGuru}
             </span>
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Sertifikasi & Asesor</span>
+            <span className="text-[12px] text-[var(--brand-700)] font-medium">Sertifikasi & Asesor</span>
           </div>
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card">
-            <span className="text-xs text-slate-500 dark:text-slate-400 block">Tenaga Kependidikan</span>
-            <span className="font-display font-black text-2xl text-slate-900 dark:text-white mt-1 block">
+          <div className="bg-[var(--surface)] p-5 rounded-2xl border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)]">
+            <span className="text-[13px] text-[var(--text-2)] block">Tenaga Kependidikan</span>
+            <span className="font-display font-semibold text-2xl text-[var(--brand-900)] mt-1 block tabular-nums">
               {identity.jumlahTendik}
             </span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Staf & Teknisi Lab</span>
+            <span className="text-[12px] text-[var(--text-2)] font-medium">Staf & Teknisi Lab</span>
           </div>
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card">
-            <span className="text-xs text-slate-500 dark:text-slate-400 block">Konsentrasi Keahlian</span>
-            <span className="font-display font-black text-2xl text-slate-900 dark:text-white mt-1 block">
+          <div className="bg-[var(--surface)] p-5 rounded-2xl border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)]">
+            <span className="text-[13px] text-[var(--text-2)] block">Konsentrasi Keahlian</span>
+            <span className="font-display font-semibold text-2xl text-[var(--brand-900)] mt-1 block tabular-nums">
               8 Jurusan
             </span>
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Standar Industri 4.0</span>
+            <span className="text-[12px] text-[var(--brand-700)] font-medium">Standar Industri 4.0</span>
           </div>
         </div>
 
         {/* Data Table Section */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card overflow-hidden mb-12">
-          <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-950/40">
-            <div className="flex items-center gap-2.5">
-              <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              <div>
-                <h2 className="font-display font-black text-base sm:text-lg text-slate-900 dark:text-white">
-                  Tabel Data Pokok Pendidikan
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Data resmi terdaftar pada Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi
-                </p>
-              </div>
-            </div>
+        <div className="bg-[var(--surface)] rounded-3xl border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] overflow-hidden mb-12">
+          <div className="p-5 sm:p-6 border-b-[0.5px] border-[var(--hairline)] bg-[var(--mint-50)]">
+            <h2 className="font-display font-semibold text-lg text-[var(--brand-900)]">
+              Tabel Data Pokok Pendidikan
+            </h2>
+            <p className="text-[13px] text-[var(--text-2)] mt-0.5">
+              Data resmi terdaftar pada Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi
+            </p>
           </div>
 
           <div className="overflow-x-auto">
@@ -266,21 +261,14 @@ ${identity.kompetensiKeahlian.map((k) => `- ${k}`).join("\n")}
                     </div>
                   </td>
                   <td className="py-4 px-4 sm:px-6">
-                    <ul className="grid sm:grid-cols-2 border-t-[0.5px] border-[var(--hairline)]">
-                      {identity.kompetensiKeahlian.map((jurusan, i) => (
-                        <li
-                          key={jurusan}
-                          className="flex items-baseline gap-2.5 py-2.5 sm:odd:pr-4 sm:even:pl-4 border-b-[0.5px] border-[var(--hairline)] text-[14px]"
-                        >
-                          <span className="text-[13px] font-semibold text-[var(--brand-700)] tabular-nums shrink-0">
-                            {i + 1}.
-                          </span>
-                          <span className="font-medium text-[var(--text)]">
-                            {jurusan}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                    <IndexList
+                      columns={2}
+                      density="compact"
+                      reveal={false}
+                      items={identity.kompetensiKeahlian.map((jurusan) => ({
+                        title: jurusan,
+                      }))}
+                    />
                   </td>
                 </tr>
               </tbody>
@@ -290,96 +278,96 @@ ${identity.kompetensiKeahlian.map((k) => `- ${k}`).join("\n")}
 
         {/* Sub-Pages Quick Navigation */}
         <div className="space-y-4">
-          <h3 className="font-display font-black text-xl text-slate-900 dark:text-white">
+          <h3 className="font-display font-semibold text-xl text-[var(--brand-900)]">
             Eksplorasi Halaman Profil Sekolah
           </h3>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
             <Link
               href="/profil/sambutan"
-              className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card hover:border-emerald-500/50 hover:shadow-elevated transition duration-300 group"
+              className="p-5 rounded-2xl bg-[var(--surface)] border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-float)] transition duration-300 group"
             >
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block mb-1">
+              <span className="text-[13px] font-semibold text-[var(--brand-700)] block mb-1">
                 Pimpinan & Visi
               </span>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+              <h4 className="font-semibold text-[15px] text-[var(--brand-900)] group-hover:text-[var(--brand-700)] transition">
                 Sambutan Kepala Sekolah &rarr;
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              <p className="text-[13px] text-[var(--text-2)] mt-1 leading-relaxed">
                 Pesan dan arah kebijakan pendidikan Skagata
               </p>
             </Link>
 
             <Link
               href="/profil/sejarah"
-              className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card hover:border-emerald-500/50 hover:shadow-elevated transition duration-300 group"
+              className="p-5 rounded-2xl bg-[var(--surface)] border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-float)] transition duration-300 group"
             >
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block mb-1">
+              <span className="text-[13px] font-semibold text-[var(--brand-700)] block mb-1">
                 Sejarah 1952
               </span>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+              <h4 className="font-semibold text-[15px] text-[var(--brand-900)] group-hover:text-[var(--brand-700)] transition">
                 Rekam Jejak STM 2 Jetis &rarr;
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              <p className="text-[13px] text-[var(--text-2)] mt-1 leading-relaxed">
                 Tujuh dekade mencetak teknisi unggul Indonesia
               </p>
             </Link>
 
             <Link
               href="/profil/visi-misi"
-              className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card hover:border-emerald-500/50 hover:shadow-elevated transition duration-300 group"
+              className="p-5 rounded-2xl bg-[var(--surface)] border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-float)] transition duration-300 group"
             >
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block mb-1">
+              <span className="text-[13px] font-semibold text-[var(--brand-700)] block mb-1">
                 Landasan Mutu
               </span>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+              <h4 className="font-semibold text-[15px] text-[var(--brand-900)] group-hover:text-[var(--brand-700)] transition">
                 Visi, Misi & 4 Pilar &rarr;
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              <p className="text-[13px] text-[var(--text-2)] mt-1 leading-relaxed">
                 Ketarunaan, Kewirausahaan, Teknologi & Budaya
               </p>
             </Link>
 
             <Link
               href="/profil/fasilitas"
-              className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card hover:border-emerald-500/50 hover:shadow-elevated transition duration-300 group"
+              className="p-5 rounded-2xl bg-[var(--surface)] border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-float)] transition duration-300 group"
             >
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block mb-1">
+              <span className="text-[13px] font-semibold text-[var(--brand-700)] block mb-1">
                 Sarana Prasarana
               </span>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+              <h4 className="font-semibold text-[15px] text-[var(--brand-900)] group-hover:text-[var(--brand-700)] transition">
                 Fasilitas Bengkel & Lab &rarr;
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              <p className="text-[13px] text-[var(--text-2)] mt-1 leading-relaxed">
                 Bengkel CNC, Studio TV, Lab IoT, dan Spooring 3D
               </p>
             </Link>
 
             <Link
               href="/profil/sdm"
-              className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card hover:border-emerald-500/50 hover:shadow-elevated transition duration-300 group"
+              className="p-5 rounded-2xl bg-[var(--surface)] border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-float)] transition duration-300 group"
             >
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block mb-1">
+              <span className="text-[13px] font-semibold text-[var(--brand-700)] block mb-1">
                 Direktori Staf
               </span>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+              <h4 className="font-semibold text-[15px] text-[var(--brand-900)] group-hover:text-[var(--brand-700)] transition">
                 Guru & Tenaga Kependidikan &rarr;
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              <p className="text-[13px] text-[var(--text-2)] mt-1 leading-relaxed">
                 Daftar lengkap pendidik profesional Skagata
               </p>
             </Link>
 
             <Link
               href="/jurusan"
-              className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card hover:border-emerald-500/50 hover:shadow-elevated transition duration-300 group"
+              className="p-5 rounded-2xl bg-[var(--surface)] border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-float)] transition duration-300 group"
             >
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block mb-1">
+              <span className="text-[13px] font-semibold text-[var(--brand-700)] block mb-1">
                 Akademik Vokasi
               </span>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+              <h4 className="font-semibold text-[15px] text-[var(--brand-900)] group-hover:text-[var(--brand-700)] transition">
                 8 Program Keahlian &rarr;
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              <p className="text-[13px] text-[var(--text-2)] mt-1 leading-relaxed">
                 Kurikulum industri dan prospek karir tamatan
               </p>
             </Link>

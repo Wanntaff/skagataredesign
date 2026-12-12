@@ -5,6 +5,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import PillarLogoIcon, { PillarLogoKind } from "@/components/home/PillarLogoIcon";
+import IndexList from "@/components/ui/IndexList";
 
 interface PillarItem {
   id: PillarLogoKind;
@@ -281,19 +282,15 @@ export default function PillarStack() {
 
                 {/* Fokus Pembelajaran */}
                 <div className="mt-5 sm:mt-7">
-                  <span className="text-[13px] font-semibold text-[var(--text)] block mb-2.5">
+                  <span className="text-[13px] font-semibold text-[var(--brand-900)] block mb-2.5">
                     Fokus pembelajaran
                   </span>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 border-t-[0.5px] border-[var(--hairline)]">
-                    {current.tags.map((tag) => (
-                      <li
-                        key={tag}
-                        className="py-2.5 sm:py-3 sm:odd:pr-6 sm:even:pl-6 text-[16px] sm:text-[17px] leading-[1.45] text-[var(--text)] border-b-[0.5px] border-[var(--hairline)]"
-                      >
-                        {tag}
-                      </li>
-                    ))}
-                  </ul>
+                  <IndexList
+                    columns={2}
+                    density="compact"
+                    reveal={false}
+                    items={current.tags.map((tag) => ({ title: tag }))}
+                  />
                 </div>
 
                 {/* Footer Attribution Line */}

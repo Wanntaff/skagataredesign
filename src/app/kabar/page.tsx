@@ -54,8 +54,8 @@ function KabarContent() {
               <span className="font-serif text-emerald-600 dark:text-emerald-400 text-xl block mb-1">
                 ꦧꦺꦫꦶꦠꦭꦤ꧀ꦥꦺꦔꦸꦩꦸꦩꦤ꧀
               </span>
-              <h1 className="font-display font-black text-2xl sm:text-4xl text-slate-900 dark:text-white tracking-tight leading-tight">
-                Pusat Kabar & Publikasi Resmi
+              <h1 className="font-display font-semibold text-2xl sm:text-4xl text-[var(--brand-900)] tracking-[-0.025em] leading-tight">
+                Pusat Kabar &amp; Publikasi Resmi
               </h1>
               <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed font-normal">
                 Informasi aktual kegiatan sekolah, kemitraan DUDIKA, SPMB 2026, dan artikel vokasi SMKN 3 Yogyakarta.
@@ -132,7 +132,7 @@ function KabarContent() {
                     </div>
                   </div>
 
-                  <h3 className="font-display font-bold text-base text-slate-900 dark:text-white leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  <h3 className="font-display font-semibold text-base text-[var(--brand-900)] leading-snug group-hover:text-[var(--brand-700)] transition-colors">
                     <Link href={`/kabar/${post.slug}`}>{post.title}</Link>
                   </h3>
 

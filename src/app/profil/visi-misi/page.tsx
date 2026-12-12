@@ -2,9 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { Compass, Target, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import Eyebrow from "@/components/ui/Eyebrow";
+import IndexList from "@/components/ui/IndexList";
 
 export default function VisiMisiPage() {
   const { profile } = useCMS();
@@ -30,7 +31,7 @@ export default function VisiMisiPage() {
           <Eyebrow className="mb-3">
             Haluan mutu pendidikan
           </Eyebrow>
-          <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--text)] leading-tight tracking-[-0.02em]">
+          <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--brand-900)] leading-tight tracking-[-0.02em]">
             Visi, Misi & Falsafah SKAGATA
           </h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-3 max-w-2xl mx-auto leading-relaxed font-normal">
@@ -42,20 +43,15 @@ export default function VisiMisiPage() {
         <div className="bg-[var(--surface-dark)] text-[var(--text-dark)] rounded-[28px] p-6 sm:p-8 lg:p-10 shadow-[var(--shadow-card)] mb-10 border-[0.5px] border-[var(--hairline-dark)]">
           <div className="grid md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-8 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[var(--tag-dark-bg)] flex items-center justify-center text-[var(--brand-400-dark)]">
-                  <Compass className="w-5 h-5" strokeWidth={1.5} />
-                </div>
-                <Eyebrow surface="dark" as="span" className="mb-0">
-                  Visi resmi sekolah
-                </Eyebrow>
-              </div>
+              <Eyebrow surface="dark">
+                Visi resmi sekolah
+              </Eyebrow>
 
-              <blockquote className="font-display font-extrabold text-xl sm:text-2xl lg:text-3xl leading-relaxed text-emerald-50">
+              <blockquote className="font-display font-semibold text-xl sm:text-2xl lg:text-3xl leading-relaxed text-[var(--text-dark)]">
                 "{profile.vision}"
               </blockquote>
 
-              <p className="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed font-normal">
+              <p className="text-xs sm:text-sm text-[var(--text-2-dark)] max-w-xl leading-relaxed font-normal">
                 Diterapkan melalui pembinaan disiplin ketarunaan serta nilai budaya dan budi pekerti Yogyakarta.
               </p>
             </div>
@@ -73,36 +69,24 @@ export default function VisiMisiPage() {
         </div>
 
         {/* Misi Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 dark:border-slate-800 shadow-card mb-10">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-200 dark:border-emerald-800">
-              <Target className="w-5 h-5" />
-            </div>
-            <div>
-              <Eyebrow className="mb-1">
-                Misi sekolah
-              </Eyebrow>
-              <h2 className="font-display font-semibold text-xl sm:text-2xl text-[var(--text)]">
-                Komitmen Strategis SMKN 3 Yogyakarta
-              </h2>
-            </div>
+        <div className="bg-[var(--surface)] rounded-[28px] p-6 sm:p-8 lg:p-10 border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-card)] mb-10">
+          <div className="mb-6">
+            <Eyebrow className="mb-2">
+              Misi sekolah
+            </Eyebrow>
+            <h2 className="font-display font-semibold text-xl sm:text-2xl text-[var(--brand-900)]">
+              Komitmen Strategis SMKN 3 Yogyakarta
+            </h2>
           </div>
 
-          <div className="divide-y-[0.5px] divide-[var(--hairline)] border-t-[0.5px] border-[var(--hairline)]">
-            {profile.missions.map((misi, index) => (
-              <div
-                key={index}
-                className="flex items-baseline gap-4 py-4"
-              >
-                <span className="text-[15px] font-semibold text-[var(--brand-700)] tabular-nums w-6 shrink-0">
-                  {index + 1}.
-                </span>
-                <p className="text-[15px] text-[var(--text)] leading-relaxed font-normal">
-                  {misi}
-                </p>
-              </div>
-            ))}
-          </div>
+          <IndexList
+            columns={1}
+            density="compact"
+            items={profile.missions.map((misi, index) => ({
+              id: `misi-${index}`,
+              title: misi,
+            }))}
+          />
         </div>
 
         {/* 7 Nilai Karakter Ketarunaan Grid */}
@@ -111,7 +95,7 @@ export default function VisiMisiPage() {
             <Eyebrow className="mb-2">
               Pondasi mental &amp; moral taruna
             </Eyebrow>
-            <h3 className="font-display font-semibold text-2xl sm:text-3xl text-[var(--text)]">
+            <h3 className="font-display font-semibold text-2xl sm:text-3xl text-[var(--brand-900)]">
               7 Nilai Luhur Pendidikan Berkarakter Ketarunaan
             </h3>
             <p className="text-[14px] text-[var(--text-2)] mt-2 max-w-xl mx-auto leading-relaxed">
@@ -119,26 +103,15 @@ export default function VisiMisiPage() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {profile.ketarunaanValues.map((val) => (
-              <div
-                key={val.number}
-                className="bg-[var(--bg)] p-5 rounded-2xl border-[0.5px] border-[var(--hairline)]"
-              >
-                <div className="flex items-baseline gap-2.5 mb-2">
-                  <span className="text-[15px] font-semibold text-[var(--brand-700)] tabular-nums shrink-0">
-                    {val.number}.
-                  </span>
-                  <h4 className="font-display font-semibold text-[16px] text-[var(--text)]">
-                    {val.title}
-                  </h4>
-                </div>
-                <p className="text-[14px] text-[var(--text-2)] leading-relaxed">
-                  {val.desc}
-                </p>
-              </div>
-            ))}
-          </div>
+          <IndexList
+            columns={2}
+            density="compact"
+            items={profile.ketarunaanValues.map((val) => ({
+              id: `ketarunaan-${val.number}`,
+              title: val.title,
+              detail: val.desc,
+            }))}
+          />
         </div>
       </div>
     </div>

@@ -16,6 +16,7 @@
   /* Brand Green: sampled from legacy web header (#078A56 / #02AB68 / #008F73), AA-calibrated */
   --brand-600: #007249;
   --brand-700: #005A39;
+  --brand-900: #0F2E22;
   --brand-50: #E4F5EE;
   --brand-400: #02AB68;
   --brand-ink: #007249;
@@ -24,15 +25,19 @@
 
   /* Gold micro-accent only (thin hairline / micro detail from school crest; never a surface fill) */
   --gold-500: #E7B416;
+  --mint-50: var(--bg);
+  --ivory-50: #F8FAF8;
   --sage-100: #EBF4F0;
+  --sage-200: #C8DDD2;
   --text-2: var(--text-secondary);
 
   /* Dark editorial section surfaces (WCAG 2.2 AA calibrated, zero teal/neon glow) */
   --surface-dark: #061E14;
   --text-dark: #EEF5F0;
   --text-2-dark: #9DB0A5;
-  --hairline-dark: rgba(255, 255, 255, 0.12);
+  --hairline-dark: rgba(255, 255, 255, 0.14);
   --brand-400-dark: #3DBE7A;
+  --sage-200-dark: rgba(255, 255, 255, 0.28);
   --tag-dark-bg: #15241C;
 
   /* Liquid Glass (restricted to navbar, floating controls, mascot trigger) */
@@ -196,7 +201,8 @@
 }
 
 @media (forced-colors: active) {
-  .nav-indicator-line {
+  .nav-indicator-line,
+  .facility-rail-indicator {
     background-color: Highlight;
     forced-color-adjust: none;
   }

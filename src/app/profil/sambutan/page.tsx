@@ -72,7 +72,7 @@ export default function SambutanPage() {
                 <Eyebrow className="mb-2">
                   Pesan kepala sekolah
                 </Eyebrow>
-                <h1 className="font-display font-black text-3xl sm:text-4xl text-slate-900 dark:text-white mt-2 leading-tight">
+                <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--brand-900)] mt-2 leading-tight tracking-[-0.025em]">
                   Sambutan Kepala Sekolah
                 </h1>
               </div>

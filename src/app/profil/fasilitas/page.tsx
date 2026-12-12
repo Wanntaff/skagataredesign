@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ChevronRight, CheckCircle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import Eyebrow from "@/components/ui/Eyebrow";
 import Tag from "@/components/ui/Tag";
@@ -31,7 +31,7 @@ export default function FasilitasPage() {
           <Eyebrow className="mb-3">
             Infrastruktur berstandar industri
           </Eyebrow>
-          <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--text)] leading-tight tracking-[-0.02em]">
+          <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--brand-900)] leading-tight tracking-[-0.02em]">
             Sarana & Prasarana Bengkel Kejuruan
           </h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-3 max-w-prose mx-auto leading-relaxed font-normal">
@@ -61,10 +61,10 @@ export default function FasilitasPage() {
                   <span className="block text-[13px] font-semibold text-[var(--brand-ink)] mb-1.5">
                     {fac.category}
                   </span>
-                  <h3 className="font-display font-semibold text-lg text-[var(--text)] leading-snug group-hover:text-[var(--brand-ink)] transition-colors">
+                  <h3 className="font-display font-semibold text-lg text-[var(--brand-900)] leading-snug group-hover:text-[var(--brand-700)] transition-colors">
                     {fac.title}
                   </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                  <p className="text-[14px] text-[var(--text-2)] mt-2 leading-relaxed">
                     {fac.desc}
                   </p>
 
@@ -75,13 +75,6 @@ export default function FasilitasPage() {
                       ))}
                     </div>
                   )}
-                </div>
-              </div>
-
-              <div className="p-6 pt-0">
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Standar Sertifikasi DUDIKA</span>
                 </div>
               </div>
             </div>

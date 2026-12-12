@@ -3,12 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  Briefcase,
   MapPin,
   Calendar,
   ChevronRight,
   ExternalLink,
-  CheckCircle,
   Building2,
   Send,
 } from "lucide-react";
@@ -17,6 +15,7 @@ import { useCMS } from "@/lib/store";
 import ProgramPhotoCard from "@/components/ui/ProgramPhotoCard";
 import Eyebrow from "@/components/ui/Eyebrow";
 import Tag from "@/components/ui/Tag";
+import IndexList from "@/components/ui/IndexList";
 
 export default function KarirPage() {
   const { jobs, careerSettings } = useCMS();
@@ -121,7 +120,7 @@ export default function KarirPage() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <Tag>{job.type}</Tag>
-                    <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white mt-2">
+                    <h3 className="font-display font-semibold text-base sm:text-lg text-[var(--brand-900)] mt-2">
                       {job.title}
                     </h3>
                     <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 flex items-center gap-1.5">
@@ -146,18 +145,16 @@ export default function KarirPage() {
                   {job.description}
                 </p>
 
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="pt-3 border-t border-[var(--hairline)]">
                   <span className="text-[13px] font-semibold text-[var(--text-2)] block mb-2">
                     Kualifikasi utama
                   </span>
-                  <div className="grid sm:grid-cols-2 gap-2">
-                    {job.requirements.map((req, idx) => (
-                      <div key={idx} className="flex items-start gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-                        <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 mt-0.5 flex-shrink-0" />
-                        <span>{req}</span>
-                      </div>
-                    ))}
-                  </div>
+                  <IndexList
+                    columns={2}
+                    density="compact"
+                    reveal={false}
+                    items={job.requirements.map((req) => ({ title: req }))}
+                  />
                 </div>
 
                 <div className="pt-2 flex items-center justify-between">
@@ -180,13 +177,10 @@ export default function KarirPage() {
 
           {/* Registration Sidebar */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
-              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-                <Briefcase className="w-5 h-5" />
-                <h3 className="font-display font-bold text-base text-slate-900 dark:text-white">
-                  Daftar Talenta Alumni
-                </h3>
-              </div>
+            <div className="bg-[var(--surface)] rounded-2xl p-6 border-[0.5px] border-[var(--hairline)] shadow-[var(--shadow-sm)] space-y-4">
+              <h3 className="font-display font-semibold text-base text-[var(--brand-900)]">
+                Daftar Talenta Alumni
+              </h3>
 
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
                 Taruna tingkat akhir atau alumni STM 2 Jetis? Daftarkan profil Anda di database BKK untuk mendapatkan informasi lowongan dan rekrutmen dari mitra industri.

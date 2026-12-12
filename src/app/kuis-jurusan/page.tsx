@@ -5,22 +5,18 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowLeft,
-  CheckCircle2,
   Trophy,
   Share2,
   RotateCcw,
   BookOpen,
-  GraduationCap,
-  Briefcase,
-  ChevronRight,
   Check,
-  Compass,
 } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import { QuizOption } from "@/lib/data-initial";
 import Eyebrow from "@/components/ui/Eyebrow";
 import InlineLink from "@/components/ui/InlineLink";
 import Tag from "@/components/ui/Tag";
+import IndexList from "@/components/ui/IndexList";
 
 // Retained as an unrendered internal identifier so CMS/internal keys stay traceable without cluttering the UI.
 const _QUIZ_FEATURE_KEY = "Smart Vocational Career Matcher";
@@ -208,7 +204,7 @@ export default function KuisJurusanPage() {
 
             {/* Question Text */}
             <div className="space-y-1.5">
-              <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white">
+              <h2 className="font-display font-semibold text-lg sm:text-xl text-[var(--brand-900)]">
                 {currentQ?.question}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -335,9 +331,8 @@ export default function KuisJurusanPage() {
 
               {/* Explanation */}
               <div className="border-t-[0.5px] border-[var(--hairline-dark)] pt-5 space-y-2">
-                <h3 className="font-display font-semibold text-[15px] text-[var(--text-dark)] flex items-center gap-2">
-                  <Compass className="w-4 h-4 text-[var(--brand-400-dark)]" strokeWidth={1.5} />
-                  <span>Mengapa Jurusan Ini Tepat Untukmu?</span>
+                <h3 className="font-display font-semibold text-[15px] text-[var(--text-dark)]">
+                  Mengapa Jurusan Ini Tepat Untukmu?
                 </h3>
                 <p className="text-[14px] text-[var(--text-2-dark)] leading-relaxed max-w-[64ch]">
                   Berdasarkan jawaban kuis kamu, kamu memiliki ketertarikan kuat pada{" "}
@@ -348,24 +343,23 @@ export default function KuisJurusanPage() {
               {/* Career & Industry Grid */}
               <div className="grid sm:grid-cols-2 gap-6 pt-4 border-t-[0.5px] border-[var(--hairline-dark)]">
                 <div className="space-y-2.5">
-                  <span className="font-semibold text-[var(--text-dark)] flex items-center gap-1.5 text-[14px]">
-                    <Briefcase className="w-4 h-4 text-[var(--brand-400-dark)]" strokeWidth={1.5} />
-                    <span>Peluang profesi unggulan</span>
+                  <span className="font-semibold text-[var(--text-dark)] block text-[14px]">
+                    Peluang profesi unggulan
                   </span>
-                  <ul className="space-y-1.5 text-[var(--text-2-dark)] text-[14px]">
-                    {topMajor.careerProspects.slice(0, 4).map((prospect, idx) => (
-                      <li key={idx} className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[var(--brand-400-dark)] shrink-0" strokeWidth={1.5} />
-                        <span>{prospect}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <IndexList
+                    surface="dark"
+                    columns={1}
+                    density="compact"
+                    reveal={false}
+                    items={topMajor.careerProspects.slice(0, 4).map((prospect) => ({
+                      title: prospect,
+                    }))}
+                  />
                 </div>
 
                 <div className="space-y-2.5">
-                  <span className="font-semibold text-[var(--text-dark)] flex items-center gap-1.5 text-[14px]">
-                    <GraduationCap className="w-4 h-4 text-[var(--brand-400-dark)]" strokeWidth={1.5} />
-                    <span>Mitra industri DUDIKA</span>
+                  <span className="font-semibold text-[var(--text-dark)] block text-[14px]">
+                    Mitra industri DUDIKA
                   </span>
                   <div className="flex flex-wrap gap-2 pt-0.5">
                     {topMajor.industryPartners.slice(0, 4).map((partner, idx) => (

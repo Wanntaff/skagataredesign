@@ -129,7 +129,7 @@ export default function StrukturOrganisasiPage() {
                       </div>
                     )}
                     <Tag>{node.position}</Tag>
-                    <h3 className="font-display font-black text-lg text-slate-900 dark:text-white mt-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    <h3 className="font-display font-semibold text-lg text-[var(--brand-900)] mt-2 group-hover:text-[var(--brand-700)] transition-colors">
                       {node.name}
                     </h3>
                     <p className="text-[12px] text-[var(--text-2)] tabular-nums mt-0.5">{node.nip}</p>
@@ -169,13 +169,10 @@ export default function StrukturOrganisasiPage() {
                   className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-card hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-elevated transition duration-300 flex flex-col justify-between cursor-pointer group"
                 >
                   <div>
-                    <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xs font-bold mb-3 border border-emerald-200 dark:border-emerald-800">
-                      {idx + 1}
-                    </div>
                     <span className="text-[13px] font-semibold text-[var(--brand-ink)] block">
                       {vp.position}
                     </span>
-                    <h4 className="font-display font-bold text-sm text-slate-900 dark:text-white mt-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    <h4 className="font-display font-semibold text-sm text-[var(--brand-900)] mt-1.5 group-hover:text-[var(--brand-700)] transition-colors">
                       {vp.name}
                     </h4>
                   </div>
@@ -198,7 +195,7 @@ export default function StrukturOrganisasiPage() {
               <Eyebrow className="mb-2">
                 Ketua program &amp; konsentrasi keahlian
               </Eyebrow>
-              <h3 className="font-display font-bold text-xl text-slate-900 dark:text-white">
+              <h3 className="font-display font-semibold text-xl text-[var(--brand-900)]">
                 8 Konsentrasi Keahlian Vokasi
               </h3>
             </div>
@@ -252,7 +249,7 @@ export default function StrukturOrganisasiPage() {
                 <Eyebrow className="mb-2">
                   Unit pelaksana khusus &amp; penjaminan mutu
                 </Eyebrow>
-                <h3 className="font-display font-bold text-xl text-slate-900 dark:text-white">
+                <h3 className="font-display font-semibold text-xl text-[var(--brand-900)]">
                   Layanan Pendukung Pendidikan Taruna
                 </h3>
               </div>
@@ -268,7 +265,7 @@ export default function StrukturOrganisasiPage() {
                       <span className="text-[13px] font-semibold text-[var(--brand-ink)] block">
                         {unit.department || "Unit khusus"}
                       </span>
-                      <h4 className="font-display font-bold text-sm text-slate-900 dark:text-white mt-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <h4 className="font-display font-semibold text-sm text-[var(--brand-900)] mt-1 group-hover:text-[var(--brand-700)] transition-colors">
                         {unit.position}
                       </h4>
                       <p className="text-xs text-slate-700 dark:text-slate-300 font-semibold mt-1">{unit.name}</p>
@@ -302,7 +299,7 @@ export default function StrukturOrganisasiPage() {
                   </div>
                 )}
                 <Tag>{selectedNode.position}</Tag>
-                <h3 className="font-display font-black text-xl text-slate-900 dark:text-white mt-2">
+                <h3 className="font-display font-semibold text-xl text-[var(--brand-900)] mt-2">
                   {selectedNode.name}
                 </h3>
                 {selectedNode.nip && (

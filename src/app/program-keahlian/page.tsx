@@ -39,7 +39,7 @@ export default function ProgramKeahlianPage() {
           <span className="font-serif text-skagata-700 dark:text-emerald-400 text-2xl sm:text-3xl block mb-2 font-medium">
             ꦥꦿꦺꦴꦒꦿꦩ꧀ꦏꦺꦪꦃꦭꦶꦪꦤ꧀
           </span>
-          <h1 className="font-display font-black text-2xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight">
+          <h1 className="font-display font-semibold text-2xl sm:text-4xl lg:text-5xl text-[var(--brand-900)] tracking-[-0.025em]">
             Program Keahlian
           </h1>
           <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-3 max-w-2xl mx-auto leading-relaxed font-light">
@@ -104,7 +104,7 @@ export default function ProgramKeahlianPage() {
                     </div>
 
                     {/* Major Title */}
-                    <h2 className="font-display font-black text-xl sm:text-2xl text-slate-900 dark:text-white leading-tight hover:text-skagata-700 dark:hover:text-emerald-400 transition-colors">
+                    <h2 className="font-display font-semibold text-xl sm:text-2xl text-[var(--brand-900)] leading-tight hover:text-[var(--brand-700)] transition-colors">
                       <Link href={`/jurusan/${major.slug}`}>
                         {major.name}
                       </Link>

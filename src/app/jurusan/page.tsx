@@ -28,7 +28,7 @@ export default function JurusanIndexPage() {
           <span className="font-serif text-emerald-600 dark:text-emerald-400 text-2xl sm:text-3xl block mb-2 font-medium">
             ꦥꦿꦺꦴꦒꦿꦩ꧀ꦏꦺꦪꦃꦭꦶꦪꦤ꧀
           </span>
-          <h1 className="font-display font-black text-2xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight">
+          <h1 className="font-display font-semibold text-2xl sm:text-4xl lg:text-5xl text-[var(--brand-900)] tracking-[-0.025em]">
             8 Konsentrasi Keahlian Industri 4.0
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-3 max-w-2xl mx-auto leading-relaxed font-normal">

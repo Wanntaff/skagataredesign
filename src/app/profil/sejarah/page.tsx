@@ -144,14 +144,14 @@ export default function SejarahPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span className="font-display font-extrabold text-lg sm:text-xl text-skagata-800 dark:text-emerald-400">
+                  <span className="font-display font-semibold text-lg sm:text-xl text-[var(--brand-700)] tabular-nums">
                     {item.year}
                   </span>
                 </div>
                 <Tag>{item.badge}</Tag>
               </div>
 
-              <h2 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">
+              <h2 className="font-display font-semibold text-base sm:text-lg text-[var(--brand-900)]">
                 {item.title}
               </h2>
 
