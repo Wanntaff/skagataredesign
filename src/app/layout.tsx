@@ -107,14 +107,6 @@ export default function RootLayout({
       className={`scroll-smooth w-full max-w-full ${inter.variable} ${sourceSerif4.variable} ${notoJavanese.variable}`}
     >
       <head>
-        <link
-          rel="preload"
-          as="image"
-          href="/media/school/video-profil.webp"
-          imageSrcSet="/media/school/video-profil-480.webp 480w, /media/school/video-profil.webp 1080w"
-          imageSizes="(max-width: 768px) 94vw, 1200px"
-          fetchPriority="high"
-        />
         <script
           dangerouslySetInnerHTML={{
             __html: `

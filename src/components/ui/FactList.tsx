@@ -17,6 +17,7 @@ export interface FactItem {
 export interface FactListProps {
   items: FactItem[];
   surface?: "light" | "dark";
+  size?: "md" | "lg";
   className?: string;
   /** Disables entrance transition when placed inside an already-visible above-the-fold hero. */
   reveal?: boolean;
@@ -59,6 +60,7 @@ function formatNumeric(value: number, spec: NumericSpec): string {
 export default function FactList({
   items,
   surface = "light",
+  size = "md",
   className = "",
   reveal = true,
 }: FactListProps) {
@@ -146,12 +148,16 @@ export default function FactList({
   }, [numericSpecs, prefersReducedMotion]);
 
   const isDark = surface === "dark";
+  const isLarge = size === "lg";
+  const desktopColsClass = items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4";
   const borderClass = isDark
     ? "border-[var(--hairline-dark)]"
     : "border-[var(--hairline)] dark:border-[var(--hairline-dark)]";
   const valueColorClass = isDark
     ? "text-[var(--text-dark)]"
-    : "text-[var(--text)] dark:text-[var(--text-dark)]";
+    : isLarge
+      ? "text-[var(--brand-900)] dark:text-[var(--text-dark)]"
+      : "text-[var(--text)] dark:text-[var(--text-dark)]";
   const labelColorClass = isDark
     ? "text-[var(--text-2-dark)]"
     : "text-[var(--text-2)] dark:text-[var(--text-2-dark)]";
@@ -159,21 +165,28 @@ export default function FactList({
   return (
     <dl
       ref={listRef}
-      className={`m-0 grid grid-cols-2 lg:grid-cols-4 border-t-[0.5px] ${borderClass} ${className}`.trim()}
+      className={`m-0 grid grid-cols-2 ${desktopColsClass} border-t-[0.5px] ${borderClass} ${className}`.trim()}
     >
       {items.map((item, idx) => {
         const spec = numericSpecs[idx];
         const isFirstColMobile = idx % 2 === 0;
         const isSecondRowMobile = idx >= 2;
+        const isSpanningOddLastMobile = items.length === 3 && idx === 2;
 
         const paddingClass = [
           "py-6 lg:py-8",
-          isFirstColMobile ? "pl-0 pr-5 sm:pr-6" : "pl-5 sm:pl-6 pr-0",
+          isSpanningOddLastMobile
+            ? "col-span-2 lg:col-span-1 px-0"
+            : isFirstColMobile
+              ? "pl-0 pr-5 sm:pr-6"
+              : "pl-5 sm:pl-6 pr-0",
           idx === 0 ? "lg:pl-0 lg:pr-6" : "lg:px-6",
         ].join(" ");
 
         const cellDividerClass = [
-          !isFirstColMobile ? `border-l-[0.5px] ${borderClass}` : "",
+          !isFirstColMobile && !isSpanningOddLastMobile
+            ? `border-l-[0.5px] ${borderClass}`
+            : "",
           idx > 0
             ? `lg:border-l-[0.5px] ${borderClass}`
             : "lg:border-l-0",
@@ -198,22 +211,28 @@ export default function FactList({
               }`
             : "opacity-100 translate-y-0";
 
+        const valueSizeClass = spec
+          ? isLarge
+            ? "text-[clamp(34px,3.8vw,52px)] leading-[1.1] whitespace-nowrap min-h-[1.1em]"
+            : "text-[clamp(26px,3vw,36px)] leading-[1.12] whitespace-nowrap min-h-[1.1em]"
+          : "text-[clamp(16px,4.2vw,22px)] sm:text-[clamp(20px,2.4vw,28px)] lg:text-[clamp(22px,2.1vw,30px)] leading-[1.12]";
+
+        const labelSizeClass = isLarge
+          ? "text-[15px] leading-[1.4] mt-2"
+          : "text-[14px] leading-[1.4] mt-2";
+
         return (
           <div
             key={`${item.label}-${idx}`}
             style={motionStyle}
             className={`flex flex-col-reverse justify-end items-start min-w-0 ${paddingClass} ${cellDividerClass} ${revealClass}`.trim()}
           >
-            <dt className={`text-[14px] leading-[1.4] mt-2 ${labelColorClass}`}>
+            <dt className={`${labelSizeClass} ${labelColorClass}`}>
               {item.label}
             </dt>
 
             <dd
-              className={`m-0 w-full font-semibold leading-[1.12] tracking-[-0.02em] tabular-nums [text-wrap:balance] ${
-                spec
-                  ? "text-[clamp(26px,3vw,36px)] whitespace-nowrap min-h-[1.1em]"
-                  : "text-[clamp(16px,4.2vw,22px)] sm:text-[clamp(20px,2.4vw,28px)] lg:text-[clamp(22px,2.1vw,30px)]"
-              } ${valueColorClass}`.trim()}
+              className={`m-0 w-full font-semibold tracking-[-0.02em] tabular-nums [text-wrap:balance] ${valueSizeClass} ${valueColorClass}`.trim()}
             >
               {item.logo ? (
                 <img

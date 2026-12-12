@@ -23,7 +23,7 @@ export default function KetarunaanCards() {
     <section
       id="portal-ketarunaan"
       aria-labelledby="quick-links-heading"
-      className="bg-[var(--bg-alt)] py-[var(--section-py)] border-t-[0.5px] border-[var(--hairline)] w-full max-w-full"
+      className="bg-[var(--bg-alt)] pt-[var(--hero-next-pt)] pb-[var(--section-py)] border-t-[0.5px] border-[var(--hairline)] w-full max-w-full"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-6 w-full">
         <div className="max-w-[64ch] mb-6 sm:mb-14 reveal-up">
