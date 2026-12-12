@@ -402,11 +402,7 @@ export default function HeroSection() {
           {baseStats.map((stat, idx) => (
             <div
               key={stat.label}
-              className={`px-3 sm:px-6 ${
-                idx === 0 || idx === 2 ? "pl-0 sm:pl-0 lg:pl-6" : ""
-              } ${
-                idx === 0 ? "lg:pl-0" : ""
-              } ${
+              className={`px-3 sm:px-6 text-center ${
                 idx < 2 ? "pb-4 border-b-[0.5px] border-[var(--hairline)] lg:pb-0 lg:border-b-0" : ""
               } ${
                 idx % 2 === 1 ? "border-l-[0.5px] border-[var(--hairline)]" : ""
