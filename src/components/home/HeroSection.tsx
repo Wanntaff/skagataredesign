@@ -15,6 +15,7 @@ import Eyebrow from "@/components/ui/Eyebrow";
 import FactList, { FactItem } from "@/components/ui/FactList";
 import {
   heroPhoto,
+  heroMobileMotion,
   HeroPhotoConfig,
   HeroSilhouetteMode,
   hasValidHeroPhoto,
@@ -27,6 +28,16 @@ export interface HeroSectionProps {
   photoConfig?: HeroPhotoConfig | null;
   silhouetteOverride?: HeroSilhouetteMode;
   forceTypographic?: boolean;
+  /** Preview-only: bypass portrait asset to exercise landscape fallback on phones */
+  disablePortraitFallback?: boolean;
+  /** Preview-only: force motion-lite degraded state */
+  forceMotionLite?: boolean;
+  /** Preview-only: force reduced-motion static state */
+  forceReducedMotion?: boolean;
+  /** Preview-only: force short screen (<700svh) action row layout */
+  forceShortScreen?: boolean;
+  /** Preview-only: force short landscape static stack */
+  forceLandscapeStack?: boolean;
   /** Optional replay counter for dev preview story */
   introTriggerKey?: number;
   /** First downstream section (placed directly inside Cover Sheet after DUDIKA partners) */
@@ -45,6 +56,11 @@ export default function HeroSection({
   photoConfig = heroPhoto,
   silhouetteOverride,
   forceTypographic = false,
+  disablePortraitFallback = false,
+  forceMotionLite = false,
+  forceReducedMotion = false,
+  forceShortScreen = false,
+  forceLandscapeStack = false,
   introTriggerKey,
   children,
 }: HeroSectionProps) {
@@ -53,19 +69,23 @@ export default function HeroSection({
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalEmbedLoaded, setModalEmbedLoaded] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(forceReducedMotion);
   const [saveDataEnabled, setSaveDataEnabled] = useState(false);
   const [isDesktopBreakpoint, setIsDesktopBreakpoint] = useState(false);
+  const [isPhoneBreakpoint, setIsPhoneBreakpoint] = useState(true);
   const [isHeightEligible, setIsHeightEligible] = useState(true);
+  const [isLandscapeShort, setIsLandscapeShort] = useState(forceLandscapeStack);
   const [supportsNativeTimeline, setSupportsNativeTimeline] = useState(true);
-  const [motionLite, setMotionLite] = useState(false);
+  const [motionLite, setMotionLite] = useState(forceMotionLite);
   const [isCtaExited, setIsCtaExited] = useState(false);
   const [devProgressP, setDevProgressP] = useState<number | null>(null);
+  const [partnerEntered, setPartnerEntered] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const runwayRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const coverSheetRef = useRef<HTMLDivElement>(null);
+  const partnerBlockRef = useRef<HTMLDivElement>(null);
   const stageMediaRef = useRef<HTMLDivElement>(null);
   const stageImgRef = useRef<HTMLImageElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -73,13 +93,18 @@ export default function HeroSection({
   const heroTriggerRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
   const ctaExitedRef = useRef(false);
+  const prevForceMotionLiteRef = useRef(forceMotionLite);
 
   const isDark = surface === "dark";
   const isValidPhoto = !forceTypographic && hasValidHeroPhoto(photoConfig);
   const activePhoto = isValidPhoto ? photoConfig : null;
+  const activePortrait =
+    activePhoto && !disablePortraitFallback && activePhoto.portrait ? activePhoto.portrait : null;
   const activeSilhouette: HeroSilhouetteMode =
     silhouetteOverride || activePhoto?.silhouette || "cutout";
   const activeMotion = activePhoto?.motion;
+  const effectiveReducedMotion = forceReducedMotion || prefersReducedMotion;
+  const effectiveMotionLite = forceMotionLite || motionLite;
 
   const isStoryConfigured =
     Boolean(activePhoto) &&
@@ -89,9 +114,18 @@ export default function HeroSection({
     isStoryConfigured &&
     isDesktopBreakpoint &&
     isHeightEligible &&
-    !prefersReducedMotion &&
+    !effectiveReducedMotion &&
     !saveDataEnabled &&
-    !motionLite;
+    !effectiveMotionLite;
+  const mobileMotionConfig = activePortrait?.motion || heroMobileMotion;
+  const mobileCoverActive =
+    Boolean(activePhoto) &&
+    !isDesktopBreakpoint &&
+    !isLandscapeShort &&
+    mobileMotionConfig.cover !== false &&
+    !effectiveReducedMotion &&
+    !saveDataEnabled &&
+    !effectiveMotionLite;
 
   // Dev-time validator & dev-only ?p=0..1 state freeze param (stripped in production builds)
   useEffect(() => {
@@ -126,12 +160,18 @@ export default function HeroSection({
     if (typeof window === "undefined") return;
     const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mqDesktop = window.matchMedia("(min-width: 900px)");
+    const mqPhone = window.matchMedia("(max-width: 599px)");
     const mqHeight = window.matchMedia("(min-height: 640px)");
+    const mqLandscapeShort = window.matchMedia(
+      "(max-width: 950px) and (orientation: landscape) and (max-height: 500px)"
+    );
 
     const syncFlags = () => {
-      setPrefersReducedMotion(mqReduced.matches);
+      setPrefersReducedMotion(forceReducedMotion || mqReduced.matches);
       setIsDesktopBreakpoint(mqDesktop.matches);
+      setIsPhoneBreakpoint(mqPhone.matches);
       setIsHeightEligible(mqHeight.matches);
+      setIsLandscapeShort(forceLandscapeStack || mqLandscapeShort.matches);
       const navConn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
       setSaveDataEnabled(Boolean(navConn?.saveData));
       const hasTimeline =
@@ -145,22 +185,59 @@ export default function HeroSection({
 
     mqReduced.addEventListener("change", syncFlags);
     mqDesktop.addEventListener("change", syncFlags);
+    mqPhone.addEventListener("change", syncFlags);
     mqHeight.addEventListener("change", syncFlags);
+    mqLandscapeShort.addEventListener("change", syncFlags);
     return () => {
       mqReduced.removeEventListener("change", syncFlags);
       mqDesktop.removeEventListener("change", syncFlags);
+      mqPhone.removeEventListener("change", syncFlags);
       mqHeight.removeEventListener("change", syncFlags);
+      mqLandscapeShort.removeEventListener("change", syncFlags);
     };
-  }, []);
+  }, [forceReducedMotion, forceLandscapeStack]);
 
-  // Idle Frame Guard (Section I): sample ~750ms idle rAF frame times at scrollY=0 before scroll starts
+  // Keep motionLite state synchronized only when preview toggles forceMotionLite off
+  useEffect(() => {
+    const wasForced = prevForceMotionLiteRef.current;
+    prevForceMotionLiteRef.current = forceMotionLite;
+    if (forceMotionLite) {
+      document.documentElement.classList.add("motion-lite");
+      setMotionLite(true);
+    } else if (wasForced && typeof window !== "undefined") {
+      document.documentElement.classList.remove("motion-lite");
+      setMotionLite(false);
+    }
+  }, [forceMotionLite]);
+
+  // Partner block reveal once in view on < 900px
+  useEffect(() => {
+    const el = partnerBlockRef.current;
+    if (!el || effectiveReducedMotion) {
+      setPartnerEntered(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setPartnerEntered(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [effectiveReducedMotion]);
+
+  // Idle Frame Guard (Section I & Mobile Guard): sample ~780ms idle rAF frame times at scrollY=0
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (document.documentElement.classList.contains("motion-lite")) {
+    if (forceMotionLite || document.documentElement.classList.contains("motion-lite")) {
       setMotionLite(true);
       return;
     }
-    if (!isStoryConfigured || prefersReducedMotion || saveDataEnabled || devProgressP !== null) {
+    if (effectiveReducedMotion || saveDataEnabled || devProgressP !== null) {
       return;
     }
 
@@ -200,16 +277,16 @@ export default function HeroSection({
     };
 
     rafId = window.requestAnimationFrame(tick);
-    const stopTimer = window.setTimeout(finalize, 760);
+    const stopTimer = window.setTimeout(finalize, 780);
 
     return () => {
       settled = true;
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(stopTimer);
     };
-  }, [isStoryConfigured, prefersReducedMotion, saveDataEnabled, devProgressP]);
+  }, [forceMotionLite, effectiveReducedMotion, saveDataEnabled, devProgressP]);
 
-  // Measure actual Navbar edges + logo mark X so --hero-edge & --hero-pad-x align <= 0.5px
+  // Measure actual Navbar edges + logo mark X so --hero-edge, --hero-pad-x & push caps stay exact
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
     const sectionEl = sectionRef.current;
@@ -223,22 +300,47 @@ export default function HeroSection({
         pill.querySelector<HTMLElement>('a[href="/"] img') ||
         pill.querySelector<HTMLElement>(".nav-brand-col");
       const logoRect = logoImg?.getBoundingClientRect();
+      const isDesktopNow = window.innerWidth >= 900;
 
       sectionEl.style.setProperty("--hero-edge", `${pillRect.left}px`);
       sectionEl.style.setProperty("--hero-width", `${pillRect.width}px`);
       sectionEl.style.setProperty("--hero-nav-bottom", `${pillRect.bottom}px`);
       if (logoRect) {
-        const offset = Math.max(8, Math.round(logoRect.left - pillRect.left));
+        const offset = isDesktopNow
+          ? Math.max(8, Math.round(logoRect.left - pillRect.left))
+          : Math.max(16, Math.round(logoRect.left));
         sectionEl.style.setProperty("--hero-pad-x", `${offset}px`);
       }
       if (activePhoto) {
         const stageW = Math.max(1, pillRect.width);
-        const cap = activePhoto.width / stageW;
+        const capDesktop = activePhoto.width / stageW;
         const requestedPush = activeMotion?.push ?? 1.16;
-        const boundedPush = Math.max(1, Math.min(requestedPush, cap));
+        const boundedPush = Math.max(1, Math.min(requestedPush, capDesktop));
         const midPush = 1 + (boundedPush - 1) * (0.09 / 0.16);
         sectionEl.style.setProperty("--hero-push", boundedPush.toFixed(4));
         sectionEl.style.setProperty("--hero-push-mid", midPush.toFixed(4));
+
+        const vw = Math.max(1, window.innerWidth);
+        const isPhoneNow = vw < 600;
+        if (isPhoneNow && !forceLandscapeStack) {
+          const opticalW = activePortrait
+            ? (activePortrait.opticalWidth ?? activePortrait.width)
+            : activePhoto.width;
+          // Compensate for HTML responsive <picture> density-corrected naturalWidth (sizes="100vw")
+          const dpr = Math.max(1, window.devicePixelRatio || 1);
+          const rawNat = stageImgRef.current?.naturalWidth || 0;
+          const naturalW = activePortrait
+            ? Math.max(activePortrait.width, Math.round(rawNat * dpr))
+            : Math.max(activePhoto.width, Math.round(rawNat * dpr));
+          const capPhone = Math.min(naturalW, opticalW) / vw;
+          const reqPhone = activePortrait?.motion?.push ?? heroMobileMotion.push;
+          const boundedMobile = Math.max(1, Math.min(reqPhone, capPhone));
+          sectionEl.style.setProperty("--hero-mobile-push", boundedMobile.toFixed(4));
+        } else {
+          const capTablet = activePhoto.width / vw;
+          const boundedTablet = Math.max(1, Math.min(1.08, capTablet));
+          sectionEl.style.setProperty("--hero-mobile-push", boundedTablet.toFixed(4));
+        }
       }
     };
 
@@ -260,13 +362,28 @@ export default function HeroSection({
       if (ro) ro.disconnect();
       window.removeEventListener("resize", syncNavGeometry);
     };
-  }, [activePhoto, activeMotion?.push]);
+  }, [activePhoto, activePortrait, activeMotion?.push, forceLandscapeStack]);
 
-  // "APEL PAGI" Entrance Sequence (Section D): decode-triggered t0 <=1500ms, instant input finish, 4s fail-safe
+  // Entrance Sequence ("APEL PAGI" desktop / "LEMBAR" mobile): decode-triggered t0 <=1500ms, instant finish, 4s fail-safe
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
     const htmlEl = document.documentElement;
-    const introEnabled = Boolean(activePhoto && activeMotion?.intro !== false && !forceTypographic);
+    const mobileIntroOn =
+      !isDesktopBreakpoint &&
+      !isLandscapeShort &&
+      !effectiveReducedMotion &&
+      !effectiveMotionLite &&
+      !saveDataEnabled &&
+      mobileMotionConfig.intro !== false;
+    const desktopIntroOn =
+      isDesktopBreakpoint &&
+      !effectiveReducedMotion &&
+      !effectiveMotionLite &&
+      !saveDataEnabled &&
+      activeMotion?.intro !== false;
+    const introEnabled = Boolean(
+      activePhoto && !forceTypographic && (desktopIntroOn || mobileIntroOn)
+    );
     const isReplay = typeof introTriggerKey === "number" && introTriggerKey > 0;
 
     if (!introEnabled || devProgressP !== null) {
@@ -365,15 +482,35 @@ export default function HeroSection({
       window.clearTimeout(failSafeTimer);
       removeInputListeners();
     };
-  }, [activePhoto, activeMotion?.intro, forceTypographic, devProgressP, introTriggerKey]);
+  }, [
+    activePhoto,
+    activeMotion?.intro,
+    mobileMotionConfig.intro,
+    isDesktopBreakpoint,
+    isLandscapeShort,
+    effectiveReducedMotion,
+    effectiveMotionLite,
+    saveDataEnabled,
+    forceTypographic,
+    devProgressP,
+    introTriggerKey,
+  ]);
 
-  // Passive rAF scroll listener: drives --p / --mobile-p fallback, CTA tabindex >0.22, & active will-change
+  // Passive rAF scroll listener: drives --p fallback (desktop & mobile "Naik Lembar"), CTA tabindex >0.22, & active will-change
   useEffect(() => {
     if (typeof window === "undefined") return;
     const sectionEl = sectionRef.current;
     const runwayEl = runwayRef.current;
     const pinEl = pinRef.current;
-    if (!sectionEl || !runwayEl || !pinEl || !activePhoto || prefersReducedMotion || saveDataEnabled) {
+    const stageEl = stageMediaRef.current;
+    if (
+      !sectionEl ||
+      !runwayEl ||
+      !pinEl ||
+      !activePhoto ||
+      effectiveReducedMotion ||
+      saveDataEnabled
+    ) {
       return;
     }
 
@@ -399,7 +536,16 @@ export default function HeroSection({
           ctaExitedRef.current = exited;
           setIsCtaExited(exited);
         }
-      } else if (!isDesktopBreakpoint || motionLite) {
+      } else if (mobileCoverActive && stageEl) {
+        if (!supportsNativeTimeline) {
+          const cs = getComputedStyle(sectionEl);
+          const overlap = parseFloat(cs.getPropertyValue("--m-overlap")) || 36;
+          const stageH = stageEl.offsetHeight || 439;
+          const range = Math.max(1, stageH - overlap);
+          const mp = Math.max(0, Math.min(1, window.scrollY / range));
+          sectionEl.style.setProperty("--p", mp.toFixed(4));
+        }
+      } else if (effectiveMotionLite && isDesktopBreakpoint) {
         if (!supportsNativeTimeline) {
           const limit = Math.max(1, (window.innerHeight || 800) * 0.6);
           const mp = Math.max(0, Math.min(1, window.scrollY / limit));
@@ -414,6 +560,12 @@ export default function HeroSection({
         window.clearTimeout(idleTimer);
         idleTimer = window.setTimeout(() => {
           runwayEl.removeAttribute("data-hero-scrolling");
+        }, 160);
+      } else if (mobileCoverActive && stageEl) {
+        stageEl.setAttribute("data-hero-scrolling", "true");
+        window.clearTimeout(idleTimer);
+        idleTimer = window.setTimeout(() => {
+          stageEl.removeAttribute("data-hero-scrolling");
         }, 160);
       }
       if (rafId !== null) return;
@@ -430,15 +582,17 @@ export default function HeroSection({
       window.clearTimeout(idleTimer);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       runwayEl.removeAttribute("data-hero-scrolling");
+      stageEl?.removeAttribute("data-hero-scrolling");
     };
   }, [
     activePhoto,
     storyActive,
+    mobileCoverActive,
     supportsNativeTimeline,
-    prefersReducedMotion,
+    effectiveReducedMotion,
     saveDataEnabled,
     isDesktopBreakpoint,
-    motionLite,
+    effectiveMotionLite,
     devProgressP,
   ]);
 
@@ -632,10 +786,16 @@ export default function HeroSection({
       </div>
     );
 
+  const partnerBorderClass = isDark
+    ? "border-[var(--hairline-dark)]"
+    : "border-[var(--hairline)] dark:border-[var(--hairline-dark)]";
+
   // Renders Shared Partner Line Footer Block
   const renderPartnerLine = (extraClass = "") => (
     <div
+      ref={partnerBlockRef}
       data-hero-partners
+      data-partner-entered={partnerEntered ? "true" : undefined}
       className={`text-center ${extraClass}`.trim()}
     >
       <Eyebrow as="p" surface={surface} className="text-center mb-3">
@@ -644,14 +804,20 @@ export default function HeroSection({
 
       <ul
         role="list"
-        className={`flex flex-col sm:flex-row flex-wrap items-center justify-center gap-y-2 text-[17px] font-medium leading-[1.4] ${partnerTextColorClass}`}
+        className={`flex flex-col min-[600px]:flex-row flex-wrap items-stretch min-[600px]:items-center justify-center min-[600px]:gap-y-2 text-[17px] font-medium leading-[1.4] ${partnerTextColorClass}`}
       >
         {DUDIKA_PARTNERS.map((partner, idx) => (
-          <li key={partner} className="flex items-center justify-center">
+          <li
+            key={partner}
+            style={{ "--partner-delay": `${idx * 60}ms` } as React.CSSProperties}
+            className={`hero-partner-item flex items-center justify-center w-full min-h-[52px] min-[600px]:w-auto min-[600px]:min-h-0 ${
+              idx > 0 ? `max-[599px]:border-t-[0.5px] ${partnerBorderClass}` : ""
+            }`.trim()}
+          >
             {idx > 0 && (
               <span
                 aria-hidden="true"
-                className={`hidden sm:inline-block w-[0.5px] h-4 mx-5 ${partnerDividerClass}`}
+                className={`hidden min-[600px]:inline-block w-[0.5px] h-4 mx-5 ${partnerDividerClass}`}
               />
             )}
             <span>{partner}</span>
@@ -730,20 +896,30 @@ export default function HeroSection({
   }
 
   // ---------------------------------------------------------------------------
-  // CONCEPT "FORMASI": Runway + Pinned Stage + Cutout Unit + Cover Sheet
+  // CONCEPT "FORMASI" (>=900px) & "LEMBAR" (<900px)
   // ---------------------------------------------------------------------------
   const isCardSilhouette = activeSilhouette === "card";
   const focalDesktop = `${activePhoto.focal.x}% ${activePhoto.focal.y}%`;
-  const focalMobile = activePhoto.focalMobile
+  const focalMobileLandscape = activePhoto.focalMobile
     ? `${activePhoto.focalMobile.x}% ${activePhoto.focalMobile.y}%`
     : focalDesktop;
-  const activeFocal = isDesktopBreakpoint ? focalDesktop : focalMobile;
-  const activeFocalPush = `${activePhoto.focalPush.x}% ${activePhoto.focalPush.y}%`;
+  const focalPortrait = activePortrait
+    ? `${activePortrait.focal.x}% ${activePortrait.focal.y}%`
+    : focalMobileLandscape;
+  const activeFocalPushDesktop = `${activePhoto.focalPush.x}% ${activePhoto.focalPush.y}%`;
+  const activeFocalPushMobile = activePortrait
+    ? `${activePortrait.focalPush.x}% ${activePortrait.focalPush.y}%`
+    : activeFocalPushDesktop;
   const activeRevealMode = activeMotion?.reveal ?? "cutout-exit";
   const coverActive = storyActive && activeMotion?.cover !== false;
   const useVarDriver = storyActive && (devProgressP !== null || !supportsNativeTimeline);
+  const mobileScrollDriver = mobileCoverActive
+    ? devProgressP !== null || !supportsNativeTimeline
+      ? "var"
+      : "native"
+    : "none";
   const simpleScrollMode =
-    !storyActive && !prefersReducedMotion && !saveDataEnabled && (!isDesktopBreakpoint || motionLite)
+    !storyActive && !effectiveReducedMotion && !saveDataEnabled && effectiveMotionLite && isDesktopBreakpoint
       ? supportsNativeTimeline
         ? "native"
         : "var"
@@ -756,7 +932,7 @@ export default function HeroSection({
     const bR = btn.getBoundingClientRect();
     const sR = sheet.getBoundingClientRect();
     if (sR.top < bR.bottom + 8) {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+      window.scrollTo({ top: 0, behavior: effectiveReducedMotion ? "auto" : "smooth" });
     }
   };
 
@@ -769,8 +945,13 @@ export default function HeroSection({
       ref={sectionRef}
       id={isDark ? undefined : "beranda"}
       data-hero-mode={isCardSilhouette ? "formasi-card" : "formasi-cutout"}
+      data-mobile-mode={isLandscapeShort ? "landscape-static" : "lembar-sheet"}
+      data-portrait-fallback={disablePortraitFallback || !activePortrait ? "true" : undefined}
       data-scroll-story={storyActive ? "on" : "off"}
-      data-motion-lite={motionLite ? "true" : undefined}
+      data-motion-lite={effectiveMotionLite ? "true" : undefined}
+      data-reduced-motion={effectiveReducedMotion ? "true" : undefined}
+      data-short-screen={forceShortScreen ? "true" : undefined}
+      data-landscape-stack={isLandscapeShort ? "true" : undefined}
       data-dev-p={
         process.env.NODE_ENV !== "production" && devProgressP !== null
           ? devProgressP.toFixed(2)
@@ -795,13 +976,20 @@ export default function HeroSection({
         }
         className={`hero-runway ${storyActive ? "hero-runway-active" : ""}`.trim()}
       >
-        {/* Sticky Pinned Container: starts at y=0 with internal navbar spacing -> 0px sticky jump */}
+        {/* Sticky Pinned Container (desktop >=900px only; <900px starts full-bleed at y=0 behind floating navbar) */}
         <div
           ref={pinRef}
-          className="hero-pin pt-[calc(var(--hero-nav-bottom)+var(--hero-gap))]"
+          className="hero-pin pt-0 min-[900px]:pt-[calc(var(--hero-nav-bottom)+var(--hero-gap))]"
         >
-          {/* Flat Hero Band (Navbar -> Colophon bottom) */}
+          {/* DOM Reading Order: eyebrow -> H1 -> subtitle -> CTA -> video link -> <figure> (img + figcaption) -> stats -> partner line */}
           <div className="hero-formasi-grid">
+            {/* 0. MOBILE/TABLET SHEET BACKDROP (<900px, rounded 32px top overlapping -36px over sticky photo) */}
+            <div
+              aria-hidden="true"
+              data-hero-sheet-backdrop
+              className="hero-body hero-body-backdrop min-[900px]:hidden"
+            />
+
             {/* 1. TEXT BLOCK & INDEPENDENT OVERLAY CUTOUT */}
             <div
               className={
@@ -844,7 +1032,7 @@ export default function HeroSection({
                   >
                     <div
                       data-hero-eyebrow
-                      className="hero-text-item hero-text-exit-4 col-span-2 row-start-3 pt-7 min-[900px]:pt-0 inline-flex flex-col items-start gap-2"
+                      className="hero-text-item hero-text-exit-4 hero-m-eyebrow inline-flex flex-col items-start gap-2"
                     >
                       <span className={`hero-eyebrow-intro inline-block text-[15px] font-semibold leading-[1.35] ${eyebrowColorClass}`}>
                         Pusat Keunggulan
@@ -854,7 +1042,7 @@ export default function HeroSection({
 
                     <h1
                       id={headingId}
-                      className={`hero-text-item hero-text-exit-3 col-span-2 row-start-4 mt-4 font-display font-semibold text-[clamp(40px,7.2vw,56px)] min-[900px]:text-[clamp(44px,min(5.2vw,8vh),76px)] leading-[1.04] tracking-[-0.03em] [text-wrap:balance] ${h1ColorClass}`}
+                      className={`hero-text-item hero-text-exit-3 hero-m-h1 font-display font-semibold text-[clamp(36px,10.4vw,48px)] min-[900px]:text-[clamp(44px,min(5.2vw,8vh),76px)] leading-[1.05] min-[900px]:leading-[1.04] tracking-[-0.03em] [text-wrap:balance] ${h1ColorClass}`}
                     >
                       <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
                         <span className="block hero-h1-line hero-h1-line-1">SMK Negeri 3{" "}</span>
@@ -865,19 +1053,24 @@ export default function HeroSection({
                     </h1>
 
                     <p
-                      className={`hero-text-item hero-text-exit-2 col-span-2 row-start-5 mt-4 text-[19px] leading-[1.45] max-w-[40ch] font-normal ${subtitleColorClass}`}
+                      data-hero-subtitle
+                      className={`hero-text-item hero-text-exit-2 hero-m-sub text-[17px] min-[900px]:text-[19px] leading-[1.45] max-w-[34ch] min-[600px]:max-w-[560px] min-[900px]:max-w-[40ch] font-normal ${subtitleColorClass}`}
                     >
                       <span className="block hero-sub-intro">
                         Sekolah berbasis ketarunaan, kewirausahaan, teknologi &amp; budaya.
                       </span>
                     </p>
 
-                    <div className="hero-text-item hero-text-exit-1 col-start-1 row-start-6 mt-7 min-[900px]:mt-7">
-                      <span className="inline-block hero-cta-intro">
+                    <div
+                      data-hero-cta-wrap
+                      className="hero-text-item hero-text-exit-1 hero-m-cta"
+                    >
+                      <span className="block min-[600px]:inline-block hero-cta-intro">
                         <Link
                           href="/kabar?category=SPMB"
+                          data-hero-primary-cta
                           tabIndex={isCtaExited ? -1 : undefined}
-                          className="inline-flex items-center justify-center h-[52px] min-h-[44px] px-7 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-[var(--brand-on-fill)] text-[15px] font-semibold shadow-[var(--shadow-brand)] transition-[background-color,transform,box-shadow] duration-200 ease-apple active:scale-[0.98] whitespace-nowrap"
+                          className="hero-cta-pill inline-flex items-center justify-center h-[52px] min-h-[44px] w-full min-[600px]:w-auto px-7 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-[var(--brand-on-fill)] text-[17px] min-[900px]:text-[15px] font-semibold shadow-[var(--shadow-brand)] transition-[background-color,transform,box-shadow] duration-200 ease-apple active:scale-[0.98] whitespace-nowrap"
                         >
                           Info SPMB 2026
                         </Link>
@@ -902,44 +1095,94 @@ export default function HeroSection({
               </div>
             </div>
 
-            {/* 2. PHOTO STAGE & CAPTION (<figure>) */}
+            {/* 2. VIDEO CONTROL (right after CTA in DOM/focus order; centered text link on phone, colophon right on desktop) */}
+            <div
+              data-hero-video-control
+              className="hero-colophon-fade hero-video-intro hero-m-video min-[900px]:col-start-2 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:pt-[22px] min-[900px]:justify-self-end min-[900px]:self-start"
+            >
+              <button
+                ref={heroTriggerRef}
+                type="button"
+                aria-label="Putar video profil"
+                onFocus={ensureColophonControlVisible}
+                onClick={() => openVideoModal(heroTriggerRef.current)}
+                className={`hero-video-btn group inline-flex items-center justify-center gap-2.5 min-h-[44px] w-full min-[600px]:w-auto py-1 text-[16px] font-semibold transition-colors duration-200 whitespace-nowrap ${videoLabelColorClass}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="hero-video-glyph inline-flex items-center justify-center min-[900px]:w-10 min-[900px]:h-10 min-[900px]:rounded-full min-[900px]:bg-[var(--brand-600)] min-[900px]:text-white transition-transform duration-200 ease-apple group-hover:scale-[1.06] motion-reduce:transform-none"
+                >
+                  <Play className="w-5 h-5 min-[900px]:w-4 min-[900px]:h-4 fill-current shrink-0 min-[900px]:ml-0.5" strokeWidth={1.5} />
+                </span>
+                <span className="hero-video-label group-hover:underline underline-offset-4">
+                  Putar video profil
+                </span>
+              </button>
+            </div>
+
+            {/* 3. PHOTO STAGE & CAPTION (<figure>) */}
             <figure className="contents">
               <div
                 ref={stageMediaRef}
                 data-hero-stage
+                data-mobile-scroll-driver={mobileScrollDriver}
                 className={[
-                  "hero-stage-media relative overflow-hidden bg-[var(--sage-100)] dark:bg-[#15241C]",
-                  "col-span-2 row-start-1 w-full aspect-square min-[601px]:aspect-[16/10] rounded-[28px] border-[0.5px] border-[var(--hairline)]",
-                  "min-[900px]:col-span-full min-[900px]:row-start-1 min-[900px]:h-full min-[900px]:aspect-auto min-[900px]:rounded-[36px] min-[900px]:border-0 z-[1]",
+                  "hero-stage-media hero-m-stage relative overflow-hidden bg-[var(--sage-100)] dark:bg-[#15241C]",
+                  "min-[900px]:col-span-full min-[900px]:row-start-1 min-[900px]:h-full min-[900px]:aspect-auto min-[900px]:rounded-[36px] min-[900px]:border-0 min-[900px]:z-[1]",
                 ].join(" ")}
               >
                 <div
                   data-simple-scroll={simpleScrollMode}
-                  style={{
-                    transformOrigin: isDesktopBreakpoint ? activeFocalPush : activeFocal,
-                  }}
+                  data-mobile-scroll-driver={mobileScrollDriver}
+                  style={
+                    {
+                      "--hero-push-origin-m": activeFocalPushMobile,
+                      "--hero-push-origin-d": activeFocalPushDesktop,
+                      "--hero-img-pos-m": focalPortrait,
+                      "--hero-img-pos-t": focalMobileLandscape,
+                      "--hero-img-pos-d": focalDesktop,
+                    } as React.CSSProperties
+                  }
                   className="hero-photo w-full h-full"
                 >
-                  <div
-                    style={{
-                      transformOrigin: isDesktopBreakpoint ? activeFocalPush : activeFocal,
-                    }}
-                    className="hero-photo-intro w-full h-full"
-                  >
-                    <img
-                      ref={stageImgRef}
-                      src={activePhoto.src}
-                      srcSet={activePhoto.srcset}
-                      sizes="(min-width: 900px) calc(100vw - 48px), calc(100vw - 32px)"
-                      alt={activePhoto.alt}
-                      width={activePhoto.width}
-                      height={activePhoto.height}
-                      fetchPriority="high"
-                      loading="eager"
-                      decoding="sync"
-                      style={{ objectPosition: activeFocal }}
-                      className="hero-lcp-base w-full h-full object-cover"
-                    />
+                  <div className="hero-photo-intro w-full h-full">
+                    <picture className="block w-full h-full">
+                      {activePortrait && !forceLandscapeStack && (
+                        <>
+                          {activePortrait.avifSrcset && (
+                            <source
+                              media="(max-width: 599px)"
+                              srcSet={activePortrait.avifSrcset}
+                              sizes="100vw"
+                              type="image/avif"
+                              width={activePortrait.width}
+                              height={activePortrait.height}
+                            />
+                          )}
+                          <source
+                            media="(max-width: 599px)"
+                            srcSet={activePortrait.srcset}
+                            sizes="100vw"
+                            type="image/webp"
+                            width={activePortrait.width}
+                            height={activePortrait.height}
+                          />
+                        </>
+                      )}
+                      <img
+                        ref={stageImgRef}
+                        src={activePhoto.src}
+                        srcSet={activePhoto.srcset}
+                        sizes="(min-width: 900px) calc(100vw - 48px), 100vw"
+                        alt={activePortrait?.alt || activePhoto.alt}
+                        width={activePhoto.width}
+                        height={activePhoto.height}
+                        fetchPriority="high"
+                        loading="eager"
+                        decoding="sync"
+                        className="hero-lcp-base w-full h-full object-cover"
+                      />
+                    </picture>
                   </div>
                 </div>
               </div>
@@ -948,8 +1191,9 @@ export default function HeroSection({
                 <figcaption
                   data-hero-caption
                   className={[
-                    "hero-colophon-fade col-span-2 row-start-2 mt-3 text-[13px] leading-[1.4]",
-                    "min-[900px]:col-start-2 min-[900px]:col-span-1 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:pt-[28px] min-[900px]:pr-[215px] min-[900px]:text-[14px] min-[900px]:max-w-[48ch] line-clamp-2",
+                    "hero-colophon-fade hero-m-caption text-[13px] leading-[1.4] border-t-[0.5px] pt-4",
+                    isDark ? "border-[var(--hairline-dark)]" : "border-[var(--hairline)] dark:border-[var(--hairline-dark)]",
+                    "min-[900px]:col-start-2 min-[900px]:col-span-1 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:border-t-0 min-[900px]:pt-[28px] min-[900px]:pr-[215px] min-[900px]:text-[14px] min-[900px]:max-w-[48ch] line-clamp-2",
                     subtitleColorClass,
                   ].join(" ")}
                 >
@@ -958,44 +1202,21 @@ export default function HeroSection({
               )}
             </figure>
 
-            {/* 3. STATS ROW */}
+            {/* 4. STATS LEDGER (mobile rows <600px -> 3-col tablet 600-899px -> desktop colophon >=900px) */}
             <div
               data-hero-stats
-              className="col-span-2 row-start-7 mt-9 min-[900px]:col-span-1 min-[900px]:col-start-1 min-[900px]:row-start-2 min-[900px]:mt-0"
+              className="hero-m-stats min-[900px]:col-span-1 min-[900px]:col-start-1 min-[900px]:row-start-2 min-[900px]:mt-0"
             >
               <FactList
                 items={heroFacts}
                 surface={surface}
                 size="md"
                 layout="colophon"
+                mobileLedger
                 reveal={false}
                 odometer={activeMotion?.odometer !== false}
                 introManaged={Boolean(activeMotion?.intro)}
               />
-            </div>
-
-            {/* 4. VIDEO CONTROL */}
-            <div
-              data-hero-video-control
-              className="hero-colophon-fade col-start-2 row-start-6 mt-7 justify-self-start min-[900px]:col-start-2 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:pt-[22px] min-[900px]:justify-self-end min-[900px]:self-start"
-            >
-              <button
-                ref={heroTriggerRef}
-                type="button"
-                onFocus={ensureColophonControlVisible}
-                onClick={() => openVideoModal(heroTriggerRef.current)}
-                className={`group inline-flex items-center gap-2.5 min-h-[44px] py-1 text-[15px] min-[900px]:text-[16px] font-semibold transition-colors duration-200 whitespace-nowrap ${videoLabelColorClass}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex items-center justify-center min-[900px]:w-10 min-[900px]:h-10 min-[900px]:rounded-full min-[900px]:bg-[var(--brand-600)] min-[900px]:text-white transition-transform duration-200 ease-apple group-hover:scale-[1.06] motion-reduce:transform-none"
-                >
-                  <Play className="w-4 h-4 fill-current shrink-0 min-[900px]:ml-0.5" strokeWidth={1.5} />
-                </span>
-                <span className="group-hover:underline underline-offset-4">
-                  Putar video profil
-                </span>
-              </button>
             </div>
           </div>
         </div>
@@ -1012,7 +1233,7 @@ export default function HeroSection({
         }
         className={`hero-cover-sheet ${coverActive ? "hero-cover-sheet-active" : ""}`.trim()}
       >
-        <div className="w-[var(--hero-width,min(var(--nav-max),calc(100%-32px)))] mx-auto pt-[clamp(48px,6vw,72px)] pb-[var(--hero-pb)]">
+        <div className="w-full max-[899px]:px-[var(--hero-pad-x)] min-[900px]:w-[var(--hero-width,min(var(--nav-max),calc(100%-32px)))] mx-auto pt-[56px] pb-6 min-[600px]:pt-12 min-[900px]:pt-[clamp(48px,6vw,72px)] min-[900px]:pb-[var(--hero-pb)]">
           {renderPartnerLine()}
         </div>
         {children}

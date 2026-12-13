@@ -110,15 +110,41 @@ export default function RootLayout({
       className={`scroll-smooth w-full max-w-full ${inter.variable} ${sourceSerif4.variable} ${notoJavanese.variable}`}
     >
       <head>
-        {heroPhoto?.src && (
-          <link
-            rel="preload"
-            as="image"
-            href={heroPhoto.src}
-            imageSrcSet={heroPhoto.srcset}
-            imageSizes="(min-width: 900px) calc(100vw - 48px), calc(100vw - 32px)"
-            fetchPriority="high"
-          />
+        {heroPhoto?.portrait ? (
+          <>
+            <link
+              rel="preload"
+              as="image"
+              media="(max-width: 599px)"
+              href={heroPhoto.portrait.src}
+              imageSrcSet={heroPhoto.portrait.avifSrcset || heroPhoto.portrait.srcset}
+              imageSizes="100vw"
+              type={heroPhoto.portrait.avifSrcset ? "image/avif" : undefined}
+              fetchPriority="high"
+            />
+            {heroPhoto.src && (
+              <link
+                rel="preload"
+                as="image"
+                media="(min-width: 600px)"
+                href={heroPhoto.src}
+                imageSrcSet={heroPhoto.srcset}
+                imageSizes="(min-width: 900px) calc(100vw - 48px), 100vw"
+                fetchPriority="high"
+              />
+            )}
+          </>
+        ) : (
+          heroPhoto?.src && (
+            <link
+              rel="preload"
+              as="image"
+              href={heroPhoto.src}
+              imageSrcSet={heroPhoto.srcset}
+              imageSizes="(min-width: 900px) calc(100vw - 48px), 100vw"
+              fetchPriority="high"
+            />
+          )
         )}
         <script
           dangerouslySetInnerHTML={{
@@ -128,7 +154,7 @@ export default function RootLayout({
         {heroPhoto?.motion?.intro !== false && (
           <script
             dangerouslySetInnerHTML={{
-              __html: `try{var d=document.documentElement,c=navigator.connection,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],r=matchMedia("(prefers-reduced-motion:reduce)").matches,k="skagata_hero_intro",p=location.pathname;if((p=="/"||p=="/preview-hero")&&(!n||n.type!="back_forward")&&!r&&!(c&&c.saveData)&&!scrollY&&!/[?&]p=/.test(location.search)&&!sessionStorage.getItem(k)){d.classList.add("intro");sessionStorage.setItem(k,1)}}catch(e){}`,
+              __html: `try{var d=document.documentElement,c=navigator.connection,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],r=matchMedia("(prefers-reduced-motion:reduce)").matches,k="skagata_hero_intro",p=location.pathname;d.classList.add("js");if((p=="/"||p=="/preview-hero")&&(!n||n.type!="back_forward")&&!r&&!(c&&c.saveData)&&!scrollY&&!/[?&]p=/.test(location.search)&&!sessionStorage.getItem(k)){d.classList.add("intro");sessionStorage.setItem(k,1)}}catch(e){}`,
             }}
           />
         )}

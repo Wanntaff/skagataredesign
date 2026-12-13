@@ -68,7 +68,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  const isHome = pathname === "/";
+  const isHome = pathname === "/" || pathname === "/preview-hero";
 
   return (
     <div className="flex flex-col min-h-screen w-full max-w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)] antialiased">
@@ -117,30 +117,32 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <Footer />
 
-      {/* Mobile slim sticky SPMB 2026 bar (slides in below hero to avoid duplicate CTA above the fold) */}
-      <div
-        className={`md:hidden fixed bottom-0 inset-x-0 z-30 liquid-glass-scrolled border-t-[0.5px] border-[var(--glass-border)] px-4 py-1.5 safe-bottom flex items-center justify-between gap-3 transition-all duration-300 ease-apple ${
-          showStickySPMB
-            ? "translate-y-0 opacity-100"
-            : "translate-y-full opacity-0 pointer-events-none"
-        }`}
-      >
-        <div className="min-w-0">
-          <span className="text-[13px] font-semibold text-[var(--text)] block truncate leading-tight">
-            SPMB 2026 Dibuka
-          </span>
-          <span className="text-[11px] text-[var(--text-secondary)] block truncate leading-tight mt-0.5">
-            Informasi jalur &amp; pendaftaran
-          </span>
-        </div>
-        <Link
-          href="/kabar?category=SPMB"
-          tabIndex={showStickySPMB ? 0 : -1}
-          className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white text-[13px] font-semibold shrink-0 transition-colors duration-200 active:scale-[0.98]"
+      {/* Mobile slim sticky SPMB 2026 bar (hidden on homepage so mobile hero "Lembar" uses no sticky bottom CTA bar) */}
+      {!isHome && (
+        <div
+          className={`md:hidden fixed bottom-0 inset-x-0 z-30 liquid-glass-scrolled border-t-[0.5px] border-[var(--glass-border)] px-4 py-1.5 safe-bottom flex items-center justify-between gap-3 transition-all duration-300 ease-apple ${
+            showStickySPMB
+              ? "translate-y-0 opacity-100"
+              : "translate-y-full opacity-0 pointer-events-none"
+          }`}
         >
-          Info SPMB 2026
-        </Link>
-      </div>
+          <div className="min-w-0">
+            <span className="text-[13px] font-semibold text-[var(--text)] block truncate leading-tight">
+              SPMB 2026 Dibuka
+            </span>
+            <span className="text-[11px] text-[var(--text-secondary)] block truncate leading-tight mt-0.5">
+              Informasi jalur &amp; pendaftaran
+            </span>
+          </div>
+          <Link
+            href="/kabar?category=SPMB"
+            tabIndex={showStickySPMB ? 0 : -1}
+            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-700)] text-white text-[13px] font-semibold shrink-0 transition-colors duration-200 active:scale-[0.98]"
+          >
+            Info SPMB 2026
+          </Link>
+        </div>
+      )}
 
       {showBot && <SkagataBot />}
     </div>

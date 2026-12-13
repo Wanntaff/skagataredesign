@@ -4,7 +4,16 @@ import React, { useState } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import { HeroPhotoConfig } from "@/lib/heroMedia";
 
-type PreviewStateMode = "cutout-light" | "cutout-dark" | "card" | "typographic";
+type PreviewStateMode =
+  | "cutout-light"
+  | "cutout-dark"
+  | "card"
+  | "typographic"
+  | "motion-lite"
+  | "reduced-motion"
+  | "no-portrait"
+  | "short-screen"
+  | "landscape";
 
 export default function HeroPreviewClient({
   photoConfig,
@@ -16,17 +25,22 @@ export default function HeroPreviewClient({
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
-      {/* Floating bottom-left dev controls so navbar and hero top edge stay untouched */}
-      <div className="fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-1.5 p-2 rounded-2xl bg-white/95 shadow-[var(--shadow-float)] border border-[var(--hairline)] text-[12px]">
+      {/* Floating bottom dev controls so navbar and hero top edge stay untouched */}
+      <div className="fixed bottom-4 left-4 right-4 sm:right-20 z-50 flex flex-nowrap sm:flex-wrap items-center gap-1.5 p-2 rounded-2xl bg-white/95 shadow-[var(--shadow-float)] border border-[var(--hairline)] text-[12px] overflow-x-auto">
         <span className="font-semibold text-[var(--brand-900)] px-2">
-          Dev Preview Formasi:
+          Dev Preview:
         </span>
         {(
           [
-            ["cutout-light", "Cutout Light"],
-            ["cutout-dark", "Cutout Dark"],
+            ["cutout-light", "Default Light"],
+            ["cutout-dark", "Default Dark"],
+            ["motion-lite", "Motion-Lite"],
+            ["reduced-motion", "Reduced-Motion"],
+            ["no-portrait", "No-Portrait Fallback"],
+            ["short-screen", "Short Screen (<700svh)"],
+            ["landscape", "Landscape Stack"],
             ["card", "Card Fallback"],
-            ["typographic", "Typographic Fallback"],
+            ["typographic", "Typographic"],
           ] as [PreviewStateMode, string][]
         ).map(([key, label]) => (
           <button
@@ -58,6 +72,11 @@ export default function HeroPreviewClient({
         }
         silhouetteOverride={mode === "card" ? "card" : "cutout"}
         forceTypographic={mode === "typographic"}
+        disablePortraitFallback={mode === "no-portrait"}
+        forceMotionLite={mode === "motion-lite"}
+        forceReducedMotion={mode === "reduced-motion"}
+        forceShortScreen={mode === "short-screen"}
+        forceLandscapeStack={mode === "landscape"}
         introTriggerKey={replayKey}
       />
     </div>

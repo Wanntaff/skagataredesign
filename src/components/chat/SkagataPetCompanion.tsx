@@ -17,12 +17,62 @@ export default function SkagataPetCompanion({
 }: SkagataPetCompanionProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const greetingRef = useRef<HTMLDivElement>(null);
   const nudgeYRef = useRef<number>(0);
   const pathname = usePathname();
   const [pupilOffset, setPupilOffset] = useState({ x: 0, y: 0 });
   const [isBlinking, setIsBlinking] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);
   const [stickyBarActive, setStickyBarActive] = useState(false);
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(false);
+  const [heroCtaInView, setHeroCtaInView] = useState(true);
+  const [hasHeroCtaTarget, setHasHeroCtaTarget] = useState(
+    pathname === "/" || pathname === "/preview-hero"
+  );
+  const [greetingOverlapHidden, setGreetingOverlapHidden] = useState(false);
+  const [isTriggerFocused, setIsTriggerFocused] = useState(false);
+
+  const isMascotHidden = isMobileOrTablet && hasHeroCtaTarget && heroCtaInView && !isTriggerFocused;
+  const isMascotVisible = !isMascotHidden;
+
+  // Observe Hero primary CTA on < 900px so mascot is hidden while primary CTA is in view
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 899px)");
+    const updateViewport = () => setIsMobileOrTablet(mq.matches);
+    updateViewport();
+    mq.addEventListener("change", updateViewport);
+    return () => mq.removeEventListener("change", updateViewport);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+    const ctaEl = document.querySelector<HTMLElement>("[data-hero-primary-cta]");
+    if (!ctaEl || !isMobileOrTablet) {
+      setHasHeroCtaTarget(false);
+      setHeroCtaInView(false);
+      return;
+    }
+
+    setHasHeroCtaTarget(true);
+    const checkInitial = () => {
+      const r = ctaEl.getBoundingClientRect();
+      const visible = r.bottom > 0 && r.top < window.innerHeight;
+      setHeroCtaInView(visible);
+    };
+    checkInitial();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setHeroCtaInView(entry.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(ctaEl);
+    return () => observer.disconnect();
+  }, [pathname, isMobileOrTablet]);
 
   // Mascot collision avoidance: rAF-throttled rect check on scroll & resize keeping >=12px clearance using transform only
   useLayoutEffect(() => {
@@ -48,15 +98,17 @@ export default function SkagataPetCompanion({
       const minAllowedTop = (navEl ? navEl.getBoundingClientRect().bottom : 80) + clearance;
 
       const intervals: Array<{ top: number; bottom: number }> = [];
+      const bubbleIntervals: Array<{ left: number; right: number; top: number; bottom: number }> = [];
       const selector = [
         "[data-hero-video-control] button",
         "[data-hero-video-control] a",
+        "[data-hero-primary-cta]",
         "[data-hero-stats] dd",
         "[data-hero-stats] dt",
         "[data-hero-caption]",
         "[data-hero-partners] li",
         "[data-hero-partners] p",
-        "main a[href]",
+        "main a[href]:not(:has(h2,h3,p))",
         "main button",
         "main h1",
         "main h2",
@@ -87,6 +139,8 @@ export default function SkagataPetCompanion({
           } catch {}
         }
         if (r.width <= 0 || r.height <= 0) continue;
+        bubbleIntervals.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+
         // Skip anything completely outside horizontal mascot column (+/-12px)
         if (r.right < baseLeft - clearance || r.left > baseRight + clearance) {
           continue;
@@ -122,6 +176,22 @@ export default function SkagataPetCompanion({
         wrapperEl.style.transform = rounded > 0 ? `translate3d(0, -${rounded}px, 0)` : "";
         wrapperEl.setAttribute("data-mascot-nudge", String(rounded));
       }
+
+      // Prevent greeting bubble from ever overlapping text or controls on any viewport
+      const greetEl = greetingRef.current;
+      if (greetEl) {
+        const gR = greetEl.getBoundingClientRect();
+        const collidesGreeting = bubbleIntervals.some(
+          (b) =>
+            !(
+              gR.right < b.left - 8 ||
+              gR.left > b.right + 8 ||
+              gR.bottom < b.top - 8 ||
+              gR.top > b.bottom + 8
+            )
+        );
+        setGreetingOverlapHidden(collidesGreeting);
+      }
     };
 
     const scheduleResolve = () => {
@@ -132,6 +202,9 @@ export default function SkagataPetCompanion({
     resolveCollisions();
     window.addEventListener("scroll", scheduleResolve, { passive: true });
     window.addEventListener("resize", scheduleResolve, { passive: true });
+    const mainEl = document.querySelector("main");
+    mainEl?.addEventListener("transitionend", scheduleResolve, { passive: true });
+    mainEl?.addEventListener("animationend", scheduleResolve, { passive: true });
     if (document.fonts?.ready) {
       document.fonts.ready.then(scheduleResolve).catch(() => {});
     }
@@ -139,26 +212,24 @@ export default function SkagataPetCompanion({
     return () => {
       window.removeEventListener("scroll", scheduleResolve);
       window.removeEventListener("resize", scheduleResolve);
+      mainEl?.removeEventListener("transitionend", scheduleResolve);
+      mainEl?.removeEventListener("animationend", scheduleResolve);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [pathname, stickyBarActive]);
+  }, [pathname, stickyBarActive, showGreeting, isMascotVisible]);
 
-  // Sync bottom offset cleanly when the slim mobile SPMB sticky bar is active below hero
+  // Homepage (<900px) uses no sticky SPMB bottom bar; keep sticky bar clearance only on subpages
   useEffect(() => {
-    const syncStickyState = () => {
-      if (pathname !== "/") {
-        setStickyBarActive(true);
-        return;
-      }
-      setStickyBarActive(window.scrollY > 420);
-    };
-    syncStickyState();
-    window.addEventListener("scroll", syncStickyState, { passive: true });
-    return () => window.removeEventListener("scroll", syncStickyState);
+    if (pathname === "/" || pathname === "/preview-hero") {
+      setStickyBarActive(false);
+      return;
+    }
+    setStickyBarActive(true);
   }, [pathname]);
 
-  // Show greeting bubble once per browser session after ~6 seconds
+  // Show greeting bubble once per browser session ~6s AFTER the mascot FIRST becomes visible
   useEffect(() => {
+    if (!isMascotVisible) return;
     try {
       if (sessionStorage.getItem(SESSION_GREETING_KEY)) {
         return;
@@ -173,7 +244,7 @@ export default function SkagataPetCompanion({
     }, 6000);
 
     return () => window.clearTimeout(showTimer);
-  }, []);
+  }, [isMascotVisible]);
 
   // Subtle eye tracking on desktop only when reduced-motion is off
   useEffect(() => {
@@ -225,18 +296,20 @@ export default function SkagataPetCompanion({
     <div
       ref={wrapperRef}
       data-mascot-wrapper
-      className={`fixed right-3.5 sm:right-6 z-40 flex flex-col items-end gap-2.5 pointer-events-none transition-[bottom] duration-300 ease-apple ${
+      data-mascot-hidden={isMascotHidden ? "true" : "false"}
+      className={`fixed right-4 min-[900px]:right-6 z-40 flex flex-col items-end gap-2.5 pointer-events-none transition-[bottom] duration-300 ease-apple ${
         stickyBarActive
           ? "bottom-[calc(68px+env(safe-area-inset-bottom))] md:bottom-6"
-          : "bottom-[calc(14px+env(safe-area-inset-bottom))] md:bottom-6"
+          : "bottom-[max(16px,calc(env(safe-area-inset-bottom)+12px))] min-[900px]:bottom-6"
       }`}
     >
-      {/* Once-per-session Dismissible Greeting Bubble (desktop/tablet only so it never blocks narrow phone text) */}
-      {showGreeting && (
+      {/* Once-per-session Dismissible Greeting Bubble (rendered only when non-overlapping & after mascot becomes visible) */}
+      {showGreeting && isMascotVisible && !greetingOverlapHidden && (
         <div
+          ref={greetingRef}
           role="status"
           aria-live="polite"
-          className="hidden md:block pointer-events-auto relative max-w-[232px] p-3.5 pr-9 rounded-[20px] liquid-glass liquid-glass-scrolled shadow-[var(--shadow-float)] text-[var(--text)] animate-fadeIn"
+          className="pointer-events-auto relative max-w-[224px] p-3.5 pr-9 rounded-[20px] liquid-glass liquid-glass-scrolled shadow-[var(--shadow-float)] text-[var(--text)] animate-fadeIn"
         >
           <button
             type="button"
@@ -265,8 +338,14 @@ export default function SkagataPetCompanion({
         </div>
       )}
 
-      {/* Compact 56px Circular Liquid Glass Trigger with Hover Tooltip */}
-      <div className="relative group pointer-events-auto flex items-center">
+      {/* Compact Circular Liquid Glass Trigger (48px on phone/tablet, 56px on desktop) */}
+      <div
+        className={`relative group flex items-center transition-[opacity,transform] duration-200 ease-apple focus-within:opacity-100 focus-within:scale-100 focus-within:pointer-events-auto ${
+          isMascotHidden
+            ? "opacity-0 scale-90 pointer-events-none"
+            : "opacity-100 scale-100 pointer-events-auto"
+        }`}
+      >
         <span
           role="tooltip"
           className="hidden sm:block pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full liquid-glass shadow-[var(--shadow-sm)] text-[12px] font-medium text-[var(--text)] whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-200"
@@ -277,13 +356,15 @@ export default function SkagataPetCompanion({
         <button
           ref={triggerRef}
           type="button"
+          onFocus={() => setIsTriggerFocused(true)}
+          onBlur={() => setIsTriggerFocused(false)}
           onClick={() => {
             setShowGreeting(false);
             onOpenChat();
           }}
           aria-label={`Buka asisten obrolan ${botName}`}
           title={`Klik untuk bertanya kepada ${botName}`}
-          className="w-12 h-12 md:w-14 md:h-14 rounded-full liquid-glass liquid-glass-scrolled shadow-[var(--shadow-float)] flex items-center justify-center p-1.5 hover:scale-105 active:scale-[0.96] transition-transform duration-200 ease-apple"
+          className="w-12 h-12 min-[900px]:w-14 min-[900px]:h-14 rounded-full liquid-glass liquid-glass-scrolled shadow-[var(--shadow-float)] flex items-center justify-center p-1.5 hover:scale-105 active:scale-[0.96] transition-transform duration-200 ease-apple"
         >
           <svg
             viewBox="0 0 100 100"
