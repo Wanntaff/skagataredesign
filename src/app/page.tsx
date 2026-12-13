@@ -14,11 +14,11 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 1. Hero "Formasi" & Colophon Stats (--hero-bg -> Partner gradient) */}
-      <HeroSection photoConfig={heroPhotoConfig} />
-
-      {/* 2. Quick Links Bento Grid (--bg-alt) */}
-      <KetarunaanCards />
+      {/* 1. Hero "Formasi" + Cover Sheet wrapping Section 2 (#portal-ketarunaan) */}
+      <HeroSection photoConfig={heroPhotoConfig}>
+        {/* 2. Quick Links Bento Grid inside Cover Sheet */}
+        <KetarunaanCards />
+      </HeroSection>
 
       {/* 3. 4 Pilar Pendidikan (--bg) */}
       <PillarStack />

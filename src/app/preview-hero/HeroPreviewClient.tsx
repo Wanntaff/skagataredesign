@@ -47,7 +47,7 @@ export default function HeroPreviewClient({
           onClick={() => setReplayKey((k) => k + 1)}
           className="px-2.5 py-1 rounded-lg font-medium bg-[var(--brand-900)] text-white"
         >
-          Replay Barisan Intro
+          Replay Intro
         </button>
       </div>
 

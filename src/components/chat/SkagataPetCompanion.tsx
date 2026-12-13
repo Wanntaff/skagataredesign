@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 
@@ -15,12 +15,133 @@ export default function SkagataPetCompanion({
   onOpenChat,
   botName = "Si Gata",
 }: SkagataPetCompanionProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const nudgeYRef = useRef<number>(0);
   const pathname = usePathname();
   const [pupilOffset, setPupilOffset] = useState({ x: 0, y: 0 });
   const [isBlinking, setIsBlinking] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);
   const [stickyBarActive, setStickyBarActive] = useState(false);
+
+  // Mascot collision avoidance: rAF-throttled rect check on scroll & resize keeping >=12px clearance using transform only
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+    let rafId: number | null = null;
+
+    const resolveCollisions = () => {
+      rafId = null;
+      const wrapperEl = wrapperRef.current;
+      const btnEl = triggerRef.current;
+      if (!wrapperEl || !btnEl) return;
+
+      const prevNudge = nudgeYRef.current;
+      const btnRect = btnEl.getBoundingClientRect();
+      // Compute un-nudged resting viewport bounds of the fixed mascot button
+      const baseTop = btnRect.top + prevNudge;
+      const baseBottom = btnRect.bottom + prevNudge;
+      const baseLeft = btnRect.left;
+      const baseRight = btnRect.right;
+
+      const clearance = 12;
+      const navEl = document.querySelector<HTMLElement>(".nav-bar-pill");
+      const minAllowedTop = (navEl ? navEl.getBoundingClientRect().bottom : 80) + clearance;
+
+      const intervals: Array<{ top: number; bottom: number }> = [];
+      const selector = [
+        "[data-hero-video-control] button",
+        "[data-hero-video-control] a",
+        "[data-hero-stats] dd",
+        "[data-hero-stats] dt",
+        "[data-hero-caption]",
+        "[data-hero-partners] li",
+        "[data-hero-partners] p",
+        "main a[href]",
+        "main button",
+        "main h1",
+        "main h2",
+        "main h3",
+        "main p",
+        "main figcaption",
+        "footer a[href]",
+        "footer button",
+      ].join(",");
+
+      const textTagSet = new Set(["P", "H1", "H2", "H3", "FIGCAPTION", "DD", "DT"]);
+      const candidates = document.querySelectorAll<HTMLElement>(selector);
+      for (let i = 0; i < candidates.length; i++) {
+        const el = candidates[i];
+        if (wrapperEl.contains(el)) continue;
+        const style = window.getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden" || style.position === "fixed") {
+          continue;
+        }
+
+        let r = el.getBoundingClientRect();
+        if (textTagSet.has(el.tagName) && el.firstChild) {
+          try {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const rr = range.getBoundingClientRect();
+            if (rr.width > 0 && rr.height > 0) r = rr;
+          } catch {}
+        }
+        if (r.width <= 0 || r.height <= 0) continue;
+        // Skip anything completely outside horizontal mascot column (+/-12px)
+        if (r.right < baseLeft - clearance || r.left > baseRight + clearance) {
+          continue;
+        }
+        // Skip anything already outside possible vertical collision band
+        if (r.bottom < minAllowedTop - clearance || r.top > baseBottom + clearance) {
+          continue;
+        }
+        intervals.push({ top: r.top - clearance, bottom: r.bottom + clearance });
+      }
+
+      // Sort forbidden vertical bands descending by bottom edge so upward greedy push stays minimal
+      intervals.sort((a, b) => b.bottom - a.bottom);
+
+      let nudge = 0;
+      let candTop = baseTop;
+      let candBottom = baseBottom;
+      for (let i = 0; i < intervals.length; i++) {
+        const iv = intervals[i];
+        if (candBottom > iv.top && candTop < iv.bottom) {
+          const nextNudge = baseBottom - iv.top;
+          if (nextNudge > nudge) {
+            nudge = Math.min(nextNudge, Math.max(0, baseTop - minAllowedTop));
+            candTop = baseTop - nudge;
+            candBottom = baseBottom - nudge;
+          }
+        }
+      }
+
+      const rounded = Math.ceil(nudge);
+      if (rounded !== prevNudge) {
+        nudgeYRef.current = rounded;
+        wrapperEl.style.transform = rounded > 0 ? `translate3d(0, -${rounded}px, 0)` : "";
+        wrapperEl.setAttribute("data-mascot-nudge", String(rounded));
+      }
+    };
+
+    const scheduleResolve = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(resolveCollisions);
+    };
+
+    resolveCollisions();
+    window.addEventListener("scroll", scheduleResolve, { passive: true });
+    window.addEventListener("resize", scheduleResolve, { passive: true });
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(scheduleResolve).catch(() => {});
+    }
+
+    return () => {
+      window.removeEventListener("scroll", scheduleResolve);
+      window.removeEventListener("resize", scheduleResolve);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [pathname, stickyBarActive]);
 
   // Sync bottom offset cleanly when the slim mobile SPMB sticky bar is active below hero
   useEffect(() => {
@@ -102,6 +223,8 @@ export default function SkagataPetCompanion({
 
   return (
     <div
+      ref={wrapperRef}
+      data-mascot-wrapper
       className={`fixed right-3.5 sm:right-6 z-40 flex flex-col items-end gap-2.5 pointer-events-none transition-[bottom] duration-300 ease-apple ${
         stickyBarActive
           ? "bottom-[calc(68px+env(safe-area-inset-bottom))] md:bottom-6"

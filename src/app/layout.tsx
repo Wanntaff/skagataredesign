@@ -122,25 +122,16 @@ export default function RootLayout({
         )}
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  document.documentElement.classList.remove('dark');
-                  document.documentElement.style.colorScheme = 'light';
-                  localStorage.removeItem('skagata_theme');
-                  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation');
-                  var isBF = nav && nav[0] && nav[0].type === 'back_forward';
-                  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                  var seen = sessionStorage.getItem('skagata_hero_barisan_seen') === '1';
-                  var hasPhoto = ${heroPhoto?.intro ? "true" : "false"};
-                  if (hasPhoto && !isBF && !reduced && !seen) {
-                    document.documentElement.classList.add('hero-barisan-pending');
-                  }
-                } catch(e) {}
-              })();
-            `,
+            __html: `(function(){try{document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';localStorage.removeItem('skagata_theme');}catch(e){}})();`,
           }}
         />
+        {heroPhoto?.motion?.intro !== false && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `try{var d=document.documentElement,c=navigator.connection,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],r=matchMedia("(prefers-reduced-motion:reduce)").matches,k="skagata_hero_intro",p=location.pathname;if((p=="/"||p=="/preview-hero")&&(!n||n.type!="back_forward")&&!r&&!(c&&c.saveData)&&!scrollY&&!/[?&]p=/.test(location.search)&&!sessionStorage.getItem(k)){d.classList.add("intro");sessionStorage.setItem(k,1)}}catch(e){}`,
+            }}
+          />
+        )}
       </head>
       <body className="font-sans antialiased w-full max-w-full bg-[var(--bg)] text-[var(--text)] selection:bg-[var(--brand-600)] selection:text-white">
         <ThemeProvider>

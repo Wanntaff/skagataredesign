@@ -76,7 +76,7 @@
   --hero-edge: max(16px, calc((100vw - var(--nav-max)) / 2));
   --hero-width: min(var(--nav-max), calc(100vw - 32px));
   --hero-nav-bottom: 80px;
-  --hero-logo-offset: 13px;
+  --hero-pad-x: 12px;
   --hero-gap: 12px;
   --hero-r: 36px;
   --hero-r-in: 28px;
@@ -107,9 +107,15 @@
   --radius-hero: 32px;
   --radius-pill: 999px;
 
-  /* Motion */
-  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-hover: 200ms;
+  /* Motion System (disciplined timing, pure transform & opacity) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 200ms;
+  --dur-base: 500ms;
+  --dur-slow: 850ms;
+  --dur-hero: 1600ms;
+  --ease-apple: var(--ease-out);
+  --dur-hover: var(--dur-fast);
   --dur-reveal: 680ms;
 }
 
@@ -222,7 +228,7 @@
 @media (max-width: 1223px) {
   :root {
     --hero-nav-bottom: 72px;
-    --hero-logo-offset: 9px;
+    --hero-pad-x: 9px;
   }
 }
 
@@ -240,6 +246,8 @@
 /* Flat Formasi upper band -> Partner gradient strictly below Colophon */
 .hero-formasi-upper {
   background-color: var(--hero-bg);
+  overflow-x: clip;
+  --p: 0;
 }
 
 .hero-formasi-dark,
@@ -259,7 +267,7 @@
   background-image: none;
 }
 
-/* Formasi Responsive Grid (<900px stacked stack -> >=900px carved Cutout + Colophon) */
+/* Formasi Responsive Grid (<900px stacked stack -> >=900px Stage Rectangle + Overlay Cutout + Colophon) */
 .hero-formasi-grid {
   width: var(--hero-width, min(var(--nav-max), calc(100% - 32px)));
   margin-left: auto;
@@ -281,34 +289,621 @@
   }
 }
 
-/* Inverted-radius CSS progressive cutout corners before JS clip-path mounts */
-.hero-cutout-corner-tl::before,
-.hero-cutout-corner-br::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
+/* Stage rectangle & separate horizontally-translatable Cutout overlay unit */
+.hero-cutout-clip {
+  display: contents;
 }
 
 @media (min-width: 900px) {
-  .hero-cutout-corner-tl::before {
+  .hero-cutout-clip {
+    display: block;
+    position: relative;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    height: calc(100% + 2px);
+    width: calc(100% + 2px);
+    margin-left: -2px;
+    margin-bottom: -2px;
+    border-radius: var(--hero-r) var(--hero-r) var(--hero-r) 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .hero-cutout-unit {
+    position: absolute;
     left: 0;
-    bottom: calc(100% - 1px);
-    width: var(--hero-r);
-    height: calc(var(--hero-r) + 1px);
-    background-image: radial-gradient(circle at 100% 0, transparent calc(var(--hero-r) - 0.5px), var(--hero-bg) calc(var(--hero-r) + 0.25px));
-  }
-
-  .hero-cutout-corner-br::after {
-    left: calc(100% - 1px);
     bottom: 0;
-    width: calc(var(--hero-r-in) + 1px);
-    height: var(--hero-r-in);
-    background-image: radial-gradient(circle at 100% 0, transparent calc(var(--hero-r-in) - 0.5px), var(--hero-bg) calc(var(--hero-r-in) + 0.25px));
+    width: calc(var(--cut-w) + var(--hero-r-in) + 2px);
+    pointer-events: none;
   }
 
-  [data-clip-ready="true"] .hero-cutout-corner-tl::before,
-  [data-clip-ready="true"] .hero-cutout-corner-br::after {
-    display: none;
+  .hero-cutout-body {
+    width: calc(var(--cut-w) + 2px);
+    padding: 40px 32px 34px calc(var(--hero-pad-x) + 2px);
+    border-top-right-radius: var(--hero-r-in);
+    pointer-events: auto;
+  }
+}
+
+/* ============================================================================
+   HERO RUNWAY, COVER SHEET, ENTRANCE ("APEL PAGI"), & SCROLL STORY ("MAJU JALAN")
+   ============================================================================ */
+.hero-cover-sheet {
+  position: relative;
+  z-index: 20;
+  background: linear-gradient(180deg, var(--mint-50) 0%, var(--ivory-50) 100%);
+  overflow-x: clip;
+}
+
+.hero-formasi-dark .hero-cover-sheet,
+.dark .hero-cover-sheet {
+  background: var(--elevated-dark);
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 640px) {
+  .hero-runway.hero-runway-active {
+    position: relative;
+    min-height: calc(100svh + var(--runway, 80svh));
+  }
+
+  .hero-runway.hero-runway-active .hero-pin {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    z-index: 10;
+    background-color: var(--hero-bg);
+    transform-origin: top center;
+  }
+
+  .hero-cover-sheet.hero-cover-sheet-active {
+    margin-top: calc(-1 * var(--cover-overlap, 24svh));
+    border-radius: 36px 36px 0 0;
+    background: var(--ivory-50);
+    border-top: 0.5px solid var(--hairline);
+    box-shadow: 0 -16px 48px rgba(11, 58, 40, 0.08);
+  }
+
+  .hero-formasi-dark .hero-cover-sheet.hero-cover-sheet-active,
+  .dark .hero-cover-sheet.hero-cover-sheet-active {
+    background: var(--elevated-dark);
+    border-top-color: var(--hairline-dark);
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrance keyframes (pure transform + opacity only) */
+  @keyframes apelPhotoSettle {
+    from {
+      transform: scale(1.1);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes mobilePhotoSettle {
+    from {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes apelCutoutSlide {
+    from {
+      transform: translate3d(-102%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes apelEyebrowRise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes apelTextRise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes apelScaleXDraw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes apelLineReveal {
+    from {
+      transform: translate3d(0, 105%, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes apelOpacityOnly {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes apelOdoRoll {
+    from {
+      transform: translate3d(0, calc(-10% * var(--odo-start, 0)), 0);
+    }
+    to {
+      transform: translate3d(0, calc(-10% * var(--odo-target, 0)), 0);
+    }
+  }
+
+  /* Scroll Story "MAJU JALAN" keyframes (0%..100% mapped onto 80svh runway; sheet enters at 70%) */
+  @keyframes majuTextExit {
+    0%, 100% {
+      animation-timing-function: var(--ease-in-out);
+    }
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(-24px, 0, 0);
+    }
+  }
+
+  @keyframes majuTextExit1 {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      animation-timing-function: var(--ease-in-out);
+    }
+    13%, 100% {
+      opacity: 0;
+      transform: translate3d(-24px, 0, 0);
+    }
+  }
+
+  @keyframes majuTextExit2 {
+    0%, 3% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      animation-timing-function: var(--ease-in-out);
+    }
+    16%, 100% {
+      opacity: 0;
+      transform: translate3d(-24px, 0, 0);
+    }
+  }
+
+  @keyframes majuTextExit3 {
+    0%, 6% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      animation-timing-function: var(--ease-in-out);
+    }
+    19%, 100% {
+      opacity: 0;
+      transform: translate3d(-24px, 0, 0);
+    }
+  }
+
+  @keyframes majuTextExit4 {
+    0%, 9% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      animation-timing-function: var(--ease-in-out);
+    }
+    22%, 100% {
+      opacity: 0;
+      transform: translate3d(-24px, 0, 0);
+    }
+  }
+
+  @keyframes majuCutoutExit {
+    0%, 10% {
+      transform: translate3d(0, 0, 0);
+      animation-timing-function: var(--ease-in-out);
+    }
+    42%, 100% {
+      transform: translate3d(-102%, 0, 0);
+    }
+  }
+
+  /* Push offset 0% / 40% / 100% of p 0.00..0.85 (= 0% / 34% / 85% runway) */
+  @keyframes majuPhotoPush {
+    0% {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    34% {
+      transform: scale(var(--hero-push-mid, 1.09)) translate3d(-0.6%, 0, 0);
+    }
+    85%, 100% {
+      transform: scale(var(--hero-push, 1.16)) translate3d(-1.5%, 0, 0);
+    }
+  }
+
+  /* Cover recession starts strictly when cover sheet top enters viewport (~70% runway for 80svh/24svh) */
+  @keyframes majuPinRecede {
+    0%, 70% {
+      transform: scale(1) translate3d(0, 0, 0);
+      animation-timing-function: var(--ease-in-out);
+    }
+    100% {
+      transform: scale(0.96) translate3d(0, -2%, 0);
+    }
+  }
+
+  @keyframes simplePhotoScroll {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.06);
+    }
+  }
+
+  /* Desktop >= 900px Entrance ("APEL PAGI") & Scroll Story ("MAJU JALAN") */
+  @media (min-width: 900px) {
+    html.intro:not(.intro-go) .hero-photo-intro {
+      transform: scale(1.1);
+    }
+
+    html.intro:not(.intro-go) .hero-cutout-intro {
+      transform: translate3d(-102%, 0, 0);
+    }
+
+    html.intro:not(.intro-go) .hero-eyebrow-intro,
+    html.intro:not(.intro-go) .hero-stat-label-rise,
+    html.intro:not(.intro-go) .hero-stat-year-fade {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+
+    html.intro:not(.intro-go) .hero-gold-bar,
+    html.intro:not(.intro-go) .hero-stats-hairline {
+      transform: scaleX(0);
+    }
+
+    html.intro:not(.intro-go) .hero-h1-line {
+      transform: translate3d(0, 105%, 0);
+    }
+
+    html.intro:not(.intro-go) .hero-sub-intro,
+    html.intro:not(.intro-go) .hero-cta-intro {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+
+    html.intro:not(.intro-go) .hero-stat-value-rise,
+    html.intro:not(.intro-go) .hero-colophon-fade {
+      opacity: 0;
+    }
+
+    html.intro:not(.intro-go) .hero-odo-strip {
+      transform: translate3d(0, calc(-10% * var(--odo-start, 0)), 0);
+    }
+
+    html.intro.intro-go .hero-photo-intro {
+      will-change: transform;
+      animation: apelPhotoSettle var(--dur-hero) var(--ease-out) 0ms both;
+    }
+
+    html.intro.intro-go .hero-cutout-intro {
+      will-change: transform;
+      animation: apelCutoutSlide var(--dur-slow) var(--ease-out) 350ms both;
+    }
+
+    html.intro.intro-go .hero-eyebrow-intro {
+      will-change: transform, opacity;
+      animation: apelEyebrowRise var(--dur-base) var(--ease-out) 600ms both;
+    }
+
+    html.intro.intro-go .hero-gold-bar {
+      will-change: transform;
+      transform-origin: left center;
+      animation: apelScaleXDraw 450ms var(--ease-out) 670ms both;
+    }
+
+    html.intro.intro-go .hero-h1-line-1 {
+      will-change: transform;
+      animation: apelLineReveal 700ms var(--ease-out) 740ms both;
+    }
+
+    html.intro.intro-go .hero-h1-line-2 {
+      will-change: transform;
+      animation: apelLineReveal 700ms var(--ease-out) 830ms both;
+    }
+
+    html.intro.intro-go .hero-sub-intro {
+      will-change: transform, opacity;
+      animation: apelTextRise var(--dur-base) var(--ease-out) 810ms both;
+    }
+
+    html.intro.intro-go .hero-cta-intro {
+      will-change: transform, opacity;
+      animation: apelTextRise var(--dur-base) var(--ease-out) 880ms both;
+    }
+
+    html.intro.intro-go .hero-stats-hairline {
+      will-change: transform;
+      transform-origin: left center;
+      animation: apelScaleXDraw 700ms var(--ease-out) 900ms both;
+    }
+
+    html.intro.intro-go .hero-stat-label-rise,
+    html.intro.intro-go .hero-stat-year-fade {
+      will-change: transform, opacity;
+      animation: apelEyebrowRise var(--dur-base) var(--ease-out) 900ms both;
+    }
+
+    html.intro.intro-go .hero-stat-value-rise {
+      will-change: opacity;
+      animation: apelOpacityOnly 220ms var(--ease-out) 860ms both;
+    }
+
+    html.intro.intro-go .hero-odo-strip {
+      will-change: transform;
+      animation: apelOdoRoll 900ms var(--ease-out) calc(900ms + var(--odo-delay, 0ms)) both;
+    }
+
+    html.intro.intro-go .hero-colophon-fade {
+      will-change: opacity;
+      animation: apelOpacityOnly 400ms var(--ease-out) 1200ms both;
+    }
+
+    /* Native Scroll-Driven Timeline Path (@supports) */
+    @supports (animation-timeline: scroll()) {
+      html:not(.motion-lite) .hero-runway.hero-runway-active[data-scroll-driver="native"] {
+        view-timeline-name: --hero-runway;
+        view-timeline-axis: block;
+      }
+
+      html:not(.motion-lite) .hero-runway.hero-runway-active[data-scroll-driver="native"] .hero-pin {
+        animation: majuPinRecede linear both;
+        animation-timeline: --hero-runway;
+        animation-range: contain 0% contain 100%;
+      }
+
+      html:not(.motion-lite) .hero-runway.hero-runway-active[data-scroll-driver="native"] .hero-photo {
+        animation: majuPhotoPush linear both;
+        animation-timeline: --hero-runway;
+        animation-range: contain 0% contain 100%;
+      }
+
+      html:not(.motion-lite) .hero-runway.hero-runway-active[data-scroll-driver="native"] .hero-cutout-unit[data-reveal="cutout-exit"] {
+        animation: majuCutoutExit linear both;
+        animation-timeline: --hero-runway;
+        animation-range: contain 0% contain 100%;
+      }
+
+      html:not(.motion-lite) .hero-runway.hero-runway-active[data-scroll-driver="native"] .hero-text-exit-1 {
+        animation: majuTextExit1 linear both;
+        animation-timeline: --hero-runway;
+        animation-range: contain 0% contain 100%;
+      }
+
+      html:not(.motion-lite) .hero-runway.hero-runway-active[data-scroll-driver="native"] .hero-text-exit-2 {
+        animation: majuTextExit2 linear both;
+        animation-timeline: --hero-runway;
+        animation-range: contain 0% contain 100%;
+      }
+
+      html:not(.motion-lite) .hero-runway.hero-runway-active[data-scroll-driver="native"] .hero-text-exit-3 {
+        animation: majuTextExit3 linear both;
+        animation-timeline: --hero-runway;
+        animation-range: contain 0% contain 100%;
+      }
+
+      html:not(.motion-lite) .hero-runway.hero-runway-active[data-scroll-driver="native"] .hero-text-exit-4 {
+        animation: majuTextExit4 linear both;
+        animation-timeline: --hero-runway;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+
+    /* JS --p Fallback & Dev ?p=0..1 Scrubber Path (identical normalized curves via paused negative delay) */
+    html:not(.motion-lite) [data-scroll-driver="var"] .hero-pin {
+      animation: majuPinRecede 1s linear both paused;
+      animation-delay: calc(clamp(0, var(--p, 0), 0.9999) * -1s);
+    }
+
+    html:not(.motion-lite) [data-scroll-driver="var"] .hero-photo {
+      animation: majuPhotoPush 1s linear both paused;
+      animation-delay: calc(clamp(0, var(--p, 0), 0.9999) * -1s);
+    }
+
+    html:not(.motion-lite) [data-scroll-driver="var"] .hero-cutout-unit[data-reveal="cutout-exit"] {
+      animation: majuCutoutExit 1s linear both paused;
+      animation-delay: calc(clamp(0, var(--p, 0), 0.9999) * -1s);
+    }
+
+    html:not(.motion-lite) [data-scroll-driver="var"] .hero-text-exit-1 {
+      animation: majuTextExit1 1s linear both paused;
+      animation-delay: calc(clamp(0, var(--p, 0), 0.9999) * -1s);
+    }
+
+    html:not(.motion-lite) [data-scroll-driver="var"] .hero-text-exit-2 {
+      animation: majuTextExit2 1s linear both paused;
+      animation-delay: calc(clamp(0, var(--p, 0), 0.9999) * -1s);
+    }
+
+    html:not(.motion-lite) [data-scroll-driver="var"] .hero-text-exit-3 {
+      animation: majuTextExit3 1s linear both paused;
+      animation-delay: calc(clamp(0, var(--p, 0), 0.9999) * -1s);
+    }
+
+    html:not(.motion-lite) [data-scroll-driver="var"] .hero-text-exit-4 {
+      animation: majuTextExit4 1s linear both paused;
+      animation-delay: calc(clamp(0, var(--p, 0), 0.9999) * -1s);
+    }
+
+    /* Only enable will-change while hero scroll is actively moving / intro active */
+    html:not(.motion-lite) .hero-runway-active[data-hero-scrolling="true"] .hero-pin,
+    html:not(.motion-lite) .hero-runway-active[data-hero-scrolling="true"] .hero-photo,
+    html:not(.motion-lite) .hero-runway-active[data-hero-scrolling="true"] .hero-cutout-unit {
+      will-change: transform;
+    }
+  }
+
+  /* Tablet & Mobile (< 900px) OR motion-lite guard fallback: simple photo intro & 1.00->1.06 60vh scroll scale */
+  @media (max-width: 899px) {
+    html.intro:not(.intro-go) .hero-photo-intro {
+      transform: scale(1.08);
+    }
+
+    html.intro:not(.intro-go) .hero-eyebrow-intro,
+    html.intro:not(.intro-go) .hero-stat-label-rise,
+    html.intro:not(.intro-go) .hero-stat-year-fade {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+
+    html.intro:not(.intro-go) .hero-stat-cell {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+
+    html.intro:not(.intro-go) .hero-gold-bar,
+    html.intro:not(.intro-go) .hero-stats-hairline {
+      transform: scaleX(0);
+    }
+
+    html.intro:not(.intro-go) .hero-h1-line {
+      transform: translate3d(0, 105%, 0);
+    }
+
+    html.intro:not(.intro-go) .hero-sub-intro,
+    html.intro:not(.intro-go) .hero-cta-intro {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+
+    html.intro:not(.intro-go) .hero-colophon-fade {
+      opacity: 0;
+    }
+
+    html.intro.intro-go .hero-photo-intro {
+      will-change: transform;
+      animation: mobilePhotoSettle 1200ms var(--ease-out) 0ms both;
+    }
+
+    html.intro.intro-go .hero-colophon-fade {
+      animation: apelOpacityOnly 400ms var(--ease-out) 350ms both;
+    }
+
+    html.intro.intro-go .hero-eyebrow-intro {
+      animation: apelEyebrowRise var(--dur-base) var(--ease-out) 450ms both;
+    }
+
+    html.intro.intro-go .hero-gold-bar {
+      transform-origin: left center;
+      animation: apelScaleXDraw 450ms var(--ease-out) 520ms both;
+    }
+
+    html.intro.intro-go .hero-h1-line-1 {
+      animation: apelLineReveal 700ms var(--ease-out) 590ms both;
+    }
+
+    html.intro.intro-go .hero-h1-line-2 {
+      animation: apelLineReveal 700ms var(--ease-out) 680ms both;
+    }
+
+    html.intro.intro-go .hero-sub-intro {
+      animation: apelTextRise var(--dur-base) var(--ease-out) 660ms both;
+    }
+
+    html.intro.intro-go .hero-cta-intro {
+      animation: apelTextRise var(--dur-base) var(--ease-out) 730ms both;
+    }
+
+    html.intro.intro-go .hero-stats-hairline {
+      transform-origin: left center;
+      animation: apelScaleXDraw 700ms var(--ease-out) 950ms both;
+    }
+
+    html.intro.intro-go .hero-stat-cell {
+      animation: apelTextRise var(--dur-base) var(--ease-out) 950ms both;
+    }
+
+    html.intro.intro-go .hero-stat-label-rise,
+    html.intro.intro-go .hero-stat-year-fade {
+      animation: apelEyebrowRise var(--dur-base) var(--ease-out) 980ms both;
+    }
+
+    html.intro.intro-go .hero-odo-strip {
+      animation: apelOdoRoll 900ms var(--ease-out) calc(950ms + var(--odo-delay, 0ms)) both;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      [data-hero-stage] .hero-photo[data-simple-scroll="native"] {
+        animation: simplePhotoScroll linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0vh 60vh;
+      }
+    }
+
+    [data-hero-stage] .hero-photo[data-simple-scroll="var"] {
+      animation: simplePhotoScroll 1s linear both paused;
+      animation-delay: calc(clamp(0, var(--mobile-p, 0), 0.9999) * -1s);
+    }
+  }
+
+  /* Frame-guard degraded mode on slow desktop devices: no runway/pin, simple 1.0->1.06 photo scale */
+  html.motion-lite .hero-runway {
+    min-height: 0 !important;
+  }
+
+  html.motion-lite .hero-pin {
+    position: static !important;
+    min-height: 0 !important;
+    transform: none !important;
+  }
+
+  html.motion-lite .hero-cover-sheet {
+    margin-top: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html.motion-lite .hero-photo[data-simple-scroll="var"] {
+    animation: simplePhotoScroll 1s linear both paused;
+    animation-delay: calc(clamp(0, var(--mobile-p, 0), 0.9999) * -1s);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    html.motion-lite .hero-photo[data-simple-scroll="native"] {
+      animation: simplePhotoScroll linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0vh 60vh;
+    }
+  }
+
+  /* Standalone in-view Odometer when returning or in non-intro contexts */
+  [data-odo-inview="true"] .hero-odo-strip {
+    animation: apelOdoRoll 900ms var(--ease-out) var(--odo-delay, 0ms) both;
   }
 }
 
@@ -316,66 +911,11 @@
   .hero-stage-media {
     outline: 1px solid CanvasText;
   }
-  .hero-forced-outline {
-    display: block !important;
+  .hero-cover-sheet {
+    border-top: 1px solid CanvasText;
   }
-}
-
-/* Signature Barisan Intro (<= 1.0s total, pure transform + opacity) */
-@keyframes barisanRankSettle {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, var(--rank-offset, 24px), 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.hero-barisan-rank {
-  animation: barisanRankSettle 615ms var(--ease-apple) both;
-  will-change: transform, opacity;
-}
-
-html.hero-barisan-pending .hero-lcp-base {
-  opacity: 0;
-}
-
-@keyframes barisanTextSettle {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 24px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-html.hero-barisan-pending .hero-barisan-text-item {
-  animation: barisanTextSettle 600ms var(--ease-apple) both;
-  will-change: transform, opacity;
-}
-
-/* Scroll Scale 1.00 -> 1.05 over first 70vh anchored to focal point */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    @keyframes heroFormasiScrollScale {
-      from {
-        transform: scale(1);
-      }
-      to {
-        transform: scale(1.05);
-      }
-    }
-
-    .hero-formasi-scroll-scale {
-      animation: heroFormasiScrollScale linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0vh 70vh;
-      will-change: transform;
-    }
+  .hero-stats-hairline {
+    background-color: CanvasText;
   }
 }
 

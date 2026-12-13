@@ -1,5 +1,15 @@
 export type HeroSilhouetteMode = "cutout" | "card";
 
+export interface HeroMotionConfig {
+  intro: boolean;
+  scrollStory: boolean;
+  reveal: "cutout-exit" | "hold";
+  push: number;
+  runway: string;
+  cover: boolean;
+  odometer: boolean;
+}
+
 export interface HeroPhotoConfig {
   src: string;
   srcset?: string;
@@ -8,11 +18,13 @@ export interface HeroPhotoConfig {
   alt: string;
   focal: { x: number; y: number };
   focalMobile?: { x: number; y: number };
+  focalPush: { x: number; y: number };
   caption?: string;
   credit?: string;
   silhouette?: HeroSilhouetteMode;
   intro?: boolean;
   scrollScale?: boolean;
+  motion: HeroMotionConfig;
 }
 
 /**
@@ -31,11 +43,20 @@ export const heroPhoto: HeroPhotoConfig = {
   alt: "Pandangan udara barisan taruna berseragam hijau pada upacara pelantikan di lapangan SMK Negeri 3 Yogyakarta",
   focal: { x: 66, y: 56 },
   focalMobile: { x: 64, y: 58 },
+  focalPush: { x: 54, y: 48 },
   caption: "Upacara pelantikan taruna angkatan II, 2024",
   silhouette: "cutout",
-  // LCP guard: disabled in production because 4G intro added +476ms to hero-lcp-base LCP (4296ms vs 3820ms static)
   intro: false,
   scrollScale: true,
+  motion: {
+    intro: true,
+    scrollStory: true,
+    reveal: "cutout-exit",
+    push: 1.16,
+    runway: "80svh",
+    cover: true,
+    odometer: true,
+  },
 };
 
 export function hasValidHeroPhoto(photo?: HeroPhotoConfig | null): photo is HeroPhotoConfig {
