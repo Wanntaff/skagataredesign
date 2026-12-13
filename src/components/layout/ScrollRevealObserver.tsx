@@ -64,7 +64,7 @@ export default function ScrollRevealObserver() {
           markRevealed(el, true);
           return;
         }
-        if (rect.top <= vh * 0.92) {
+        if (rect.top <= vh * 0.96) {
           markRevealed(el, prefersReduced);
         }
       });
@@ -96,7 +96,7 @@ export default function ScrollRevealObserver() {
               entries.forEach((entry) => {
                 if (
                   entry.isIntersecting ||
-                  entry.boundingClientRect.top <= vh * 0.92
+                  entry.boundingClientRect.top <= vh * 0.96
                 ) {
                   markRevealed(entry.target as HTMLElement);
                   obs.unobserve(entry.target);
@@ -105,8 +105,8 @@ export default function ScrollRevealObserver() {
             },
             {
               root: null,
-              rootMargin: "0px 0px -8% 0px",
-              threshold: 0.04,
+              rootMargin: "0px 0px -2% 0px",
+              threshold: 0.02,
             }
           );
         }

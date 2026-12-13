@@ -9,6 +9,7 @@ import MobileDrawer from "./MobileDrawer";
 import SearchModal from "./SearchModal";
 import Footer from "./Footer";
 import ScrollRevealObserver from "./ScrollRevealObserver";
+import SmoothScrollController from "./SmoothScrollController";
 import PageTransition from "./PageTransition";
 
 const SkagataBot = dynamic(() => import("@/components/chat/SkagataBot"), {
@@ -20,21 +21,31 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showBot, setShowBot] = useState(false);
   const [showStickySPMB, setShowStickySPMB] = useState(false);
+  const [showTopScrim, setShowTopScrim] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
 
   React.useEffect(() => {
-    const syncStickyBar = () => {
+    const syncScrollChrome = () => {
+      const y = window.scrollY;
+      const isHomeRoute = pathname === "/" || pathname === "/preview-hero";
+      const scrimThreshold = isHomeRoute && window.innerWidth >= 900 ? 140 : 14;
+      setShowTopScrim(y > scrimThreshold);
+
       if (pathname !== "/") {
         setShowStickySPMB(true);
         return;
       }
-      setShowStickySPMB(window.scrollY > 420);
+      setShowStickySPMB(y > 420);
     };
-    syncStickyBar();
-    window.addEventListener("scroll", syncStickyBar, { passive: true });
-    return () => window.removeEventListener("scroll", syncStickyBar);
+    syncScrollChrome();
+    window.addEventListener("scroll", syncScrollChrome, { passive: true });
+    window.addEventListener("resize", syncScrollChrome, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", syncScrollChrome);
+      window.removeEventListener("resize", syncScrollChrome);
+    };
   }, [pathname]);
 
   React.useEffect(() => {
@@ -80,6 +91,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       <ScrollRevealObserver />
+      <SmoothScrollController />
+
+      {/* Passive Top Clearance Scrim: melts scrolled headings smoothly behind floating navbar pill */}
+      <div
+        aria-hidden="true"
+        className={`top-nav-scrim ${showTopScrim ? "top-nav-scrim-active" : ""}`}
+      />
 
       <Navbar
         onOpenSearch={() => setIsSearchOpen(true)}

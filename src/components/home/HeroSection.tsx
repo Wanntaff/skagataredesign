@@ -126,6 +126,8 @@ export default function HeroSection({
     !effectiveReducedMotion &&
     !saveDataEnabled &&
     !effectiveMotionLite;
+  const mobileStoryActive = mobileCoverActive;
+  const runwayActive = storyActive || mobileStoryActive;
 
   // Dev-time validator & dev-only ?p=0..1 state freeze param (stripped in production builds)
   useEffect(() => {
@@ -524,26 +526,18 @@ export default function HeroSection({
 
     const syncScrollState = () => {
       rafId = null;
-      if (storyActive) {
+      if (runwayActive) {
         const maxTravel = Math.max(1, runwayEl.offsetHeight - pinEl.offsetHeight);
         const scrolled = -runwayEl.getBoundingClientRect().top;
         const p = Math.max(0, Math.min(1, scrolled / maxTravel));
         if (!supportsNativeTimeline) {
           sectionEl.style.setProperty("--p", p.toFixed(4));
         }
-        const exited = p > 0.22;
+        const exitThreshold = isDesktopBreakpoint ? 0.22 : 0.34;
+        const exited = p > exitThreshold;
         if (exited !== ctaExitedRef.current) {
           ctaExitedRef.current = exited;
           setIsCtaExited(exited);
-        }
-      } else if (mobileCoverActive && stageEl) {
-        if (!supportsNativeTimeline) {
-          const cs = getComputedStyle(sectionEl);
-          const overlap = parseFloat(cs.getPropertyValue("--m-overlap")) || 36;
-          const stageH = stageEl.offsetHeight || 439;
-          const range = Math.max(1, stageH - overlap);
-          const mp = Math.max(0, Math.min(1, window.scrollY / range));
-          sectionEl.style.setProperty("--p", mp.toFixed(4));
         }
       } else if (effectiveMotionLite && isDesktopBreakpoint) {
         if (!supportsNativeTimeline) {
@@ -555,17 +549,11 @@ export default function HeroSection({
     };
 
     const onScroll = () => {
-      if (storyActive) {
+      if (runwayActive) {
         runwayEl.setAttribute("data-hero-scrolling", "true");
         window.clearTimeout(idleTimer);
         idleTimer = window.setTimeout(() => {
           runwayEl.removeAttribute("data-hero-scrolling");
-        }, 160);
-      } else if (mobileCoverActive && stageEl) {
-        stageEl.setAttribute("data-hero-scrolling", "true");
-        window.clearTimeout(idleTimer);
-        idleTimer = window.setTimeout(() => {
-          stageEl.removeAttribute("data-hero-scrolling");
         }, 160);
       }
       if (rafId !== null) return;
@@ -586,8 +574,7 @@ export default function HeroSection({
     };
   }, [
     activePhoto,
-    storyActive,
-    mobileCoverActive,
+    runwayActive,
     supportsNativeTimeline,
     effectiveReducedMotion,
     saveDataEnabled,
@@ -796,21 +783,21 @@ export default function HeroSection({
       ref={partnerBlockRef}
       data-hero-partners
       data-partner-entered={partnerEntered ? "true" : undefined}
-      className={`text-center ${extraClass}`.trim()}
+      className={`text-left min-[600px]:text-center ${extraClass}`.trim()}
     >
-      <Eyebrow as="p" surface={surface} className="text-center mb-3">
+      <Eyebrow as="p" surface={surface} className="text-left min-[600px]:text-center mb-2.5 min-[600px]:mb-3">
         Jejaring kemitraan DUDIKA
       </Eyebrow>
 
       <ul
         role="list"
-        className={`flex flex-col min-[600px]:flex-row flex-wrap items-stretch min-[600px]:items-center justify-center min-[600px]:gap-y-2 text-[17px] font-medium leading-[1.4] ${partnerTextColorClass}`}
+        className={`flex flex-col min-[600px]:flex-row flex-wrap items-start min-[600px]:items-center min-[600px]:justify-center min-[600px]:gap-y-2 text-[15px] min-[600px]:text-[17px] font-medium leading-[1.4] ${partnerTextColorClass}`}
       >
         {DUDIKA_PARTNERS.map((partner, idx) => (
           <li
             key={partner}
             style={{ "--partner-delay": `${idx * 60}ms` } as React.CSSProperties}
-            className={`hero-partner-item flex items-center justify-center w-full min-h-[52px] min-[600px]:w-auto min-[600px]:min-h-0 ${
+            className={`hero-partner-item flex items-center justify-start min-[600px]:justify-center w-full min-h-[42px] min-[600px]:w-auto min-[600px]:min-h-0 ${
               idx > 0 ? `max-[599px]:border-t-[0.5px] ${partnerBorderClass}` : ""
             }`.trim()}
           >
@@ -911,9 +898,9 @@ export default function HeroSection({
     ? `${activePortrait.focalPush.x}% ${activePortrait.focalPush.y}%`
     : activeFocalPushDesktop;
   const activeRevealMode = activeMotion?.reveal ?? "cutout-exit";
-  const coverActive = storyActive && activeMotion?.cover !== false;
-  const useVarDriver = storyActive && (devProgressP !== null || !supportsNativeTimeline);
-  const mobileScrollDriver = mobileCoverActive
+  const coverActive = runwayActive && (!isDesktopBreakpoint || activeMotion?.cover !== false);
+  const useVarDriver = runwayActive && (devProgressP !== null || !supportsNativeTimeline);
+  const mobileScrollDriver = mobileStoryActive
     ? devProgressP !== null || !supportsNativeTimeline
       ? "var"
       : "native"
@@ -945,9 +932,9 @@ export default function HeroSection({
       ref={sectionRef}
       id={isDark ? undefined : "beranda"}
       data-hero-mode={isCardSilhouette ? "formasi-card" : "formasi-cutout"}
-      data-mobile-mode={isLandscapeShort ? "landscape-static" : "lembar-sheet"}
+      data-mobile-mode={isLandscapeShort ? "landscape-static" : "poster-formasi"}
       data-portrait-fallback={disablePortraitFallback || !activePortrait ? "true" : undefined}
-      data-scroll-story={storyActive ? "on" : "off"}
+      data-scroll-story={runwayActive ? "on" : "off"}
       data-motion-lite={effectiveMotionLite ? "true" : undefined}
       data-reduced-motion={effectiveReducedMotion ? "true" : undefined}
       data-short-screen={forceShortScreen ? "true" : undefined}
@@ -960,11 +947,11 @@ export default function HeroSection({
       aria-labelledby={headingId}
       className={`${upperSurfaceClass} w-full max-w-full`}
     >
-      {/* Scroll Story Runway (0 height overhead when disabled/mobile/reduced/motion-lite) */}
+      {/* Scroll Story Runway (0 height overhead when disabled/landscape-short/reduced/motion-lite) */}
       <div
         ref={runwayRef}
         data-scroll-driver={
-          storyActive ? (useVarDriver ? "var" : "native") : "none"
+          runwayActive ? (useVarDriver ? "var" : "native") : "none"
         }
         style={
           storyActive
@@ -972,24 +959,22 @@ export default function HeroSection({
                 "--runway": activeMotion?.runway || "80svh",
                 "--cover-overlap": "24svh",
               } as React.CSSProperties)
-            : undefined
+            : mobileStoryActive
+              ? ({
+                  "--runway": forceShortScreen ? "52svh" : "62svh",
+                  "--cover-overlap": "18svh",
+                } as React.CSSProperties)
+              : undefined
         }
-        className={`hero-runway ${storyActive ? "hero-runway-active" : ""}`.trim()}
+        className={`hero-runway ${runwayActive ? "hero-runway-active" : ""}`.trim()}
       >
-        {/* Sticky Pinned Container (desktop >=900px only; <900px starts full-bleed at y=0 behind floating navbar) */}
+        {/* Sticky Pinned Stage: full 100svh "Poster Formasi" on <900px, "Formasi Cutout" on >=900px */}
         <div
           ref={pinRef}
-          className="hero-pin pt-0 min-[900px]:pt-[calc(var(--hero-nav-bottom)+var(--hero-gap))]"
+          className="hero-pin pt-[calc(var(--hero-nav-bottom)+clamp(10px,1.8svh,20px))] min-[900px]:pt-[calc(var(--hero-nav-bottom)+var(--hero-gap))]"
         >
           {/* DOM Reading Order: eyebrow -> H1 -> subtitle -> CTA -> video link -> <figure> (img + figcaption) -> stats -> partner line */}
           <div className="hero-formasi-grid">
-            {/* 0. MOBILE/TABLET SHEET BACKDROP (<900px, rounded 32px top overlapping -36px over sticky photo) */}
-            <div
-              aria-hidden="true"
-              data-hero-sheet-backdrop
-              className="hero-body hero-body-backdrop min-[900px]:hidden"
-            />
-
             {/* 1. TEXT BLOCK & INDEPENDENT OVERLAY CUTOUT */}
             <div
               className={
@@ -1042,7 +1027,7 @@ export default function HeroSection({
 
                     <h1
                       id={headingId}
-                      className={`hero-text-item hero-text-exit-3 hero-m-h1 font-display font-semibold text-[clamp(36px,10.4vw,48px)] min-[900px]:text-[clamp(44px,min(5.2vw,8vh),76px)] leading-[1.05] min-[900px]:leading-[1.04] tracking-[-0.03em] [text-wrap:balance] ${h1ColorClass}`}
+                      className={`hero-text-item hero-text-exit-3 hero-m-h1 font-display font-semibold text-[clamp(30px,min(8.8vw,4.7svh),44px)] min-[600px]:text-[clamp(38px,5.8vw,52px)] min-[900px]:text-[clamp(44px,min(5.2vw,8vh),76px)] leading-[1.04] tracking-[-0.03em] [text-wrap:balance] ${h1ColorClass}`}
                     >
                       <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
                         <span className="block hero-h1-line hero-h1-line-1">SMK Negeri 3{" "}</span>
@@ -1054,7 +1039,7 @@ export default function HeroSection({
 
                     <p
                       data-hero-subtitle
-                      className={`hero-text-item hero-text-exit-2 hero-m-sub text-[17px] min-[900px]:text-[19px] leading-[1.45] max-w-[34ch] min-[600px]:max-w-[560px] min-[900px]:max-w-[40ch] font-normal ${subtitleColorClass}`}
+                      className={`hero-text-item hero-text-exit-2 hero-m-sub text-[15px] min-[390px]:text-[16px] min-[900px]:text-[19px] leading-[1.42] min-[900px]:leading-[1.45] max-w-[34ch] min-[600px]:max-w-[38ch] min-[900px]:max-w-[40ch] font-normal ${subtitleColorClass}`}
                     >
                       <span className="block hero-sub-intro">
                         Sekolah berbasis ketarunaan, kewirausahaan, teknologi &amp; budaya.
@@ -1063,14 +1048,16 @@ export default function HeroSection({
 
                     <div
                       data-hero-cta-wrap
-                      className="hero-text-item hero-text-exit-1 hero-m-cta"
+                      className={`hero-text-item hero-text-exit-1 hero-m-cta ${
+                        !isDesktopBreakpoint && isCtaExited ? "pointer-events-none" : ""
+                      }`}
                     >
-                      <span className="block min-[600px]:inline-block hero-cta-intro">
+                      <span className="inline-block hero-cta-intro">
                         <Link
                           href="/kabar?category=SPMB"
                           data-hero-primary-cta
                           tabIndex={isCtaExited ? -1 : undefined}
-                          className="hero-cta-pill inline-flex items-center justify-center h-[52px] min-h-[44px] w-full min-[600px]:w-auto px-7 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-[var(--brand-on-fill)] text-[17px] min-[900px]:text-[15px] font-semibold shadow-[var(--shadow-brand)] transition-[background-color,transform,box-shadow] duration-200 ease-apple active:scale-[0.98] whitespace-nowrap"
+                          className="hero-cta-pill inline-flex items-center justify-center h-[46px] min-[900px]:h-[52px] min-h-[44px] w-auto px-5 min-[600px]:px-6 min-[900px]:px-7 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-[var(--brand-on-fill)] text-[14.5px] min-[600px]:text-[15px] font-semibold shadow-[var(--shadow-brand)] transition-[background-color,transform,box-shadow] duration-200 ease-apple active:scale-[0.98] whitespace-nowrap"
                         >
                           Info SPMB 2026
                         </Link>
@@ -1095,29 +1082,34 @@ export default function HeroSection({
               </div>
             </div>
 
-            {/* 2. VIDEO CONTROL (right after CTA in DOM/focus order; centered text link on phone, colophon right on desktop) */}
+            {/* 2. VIDEO CONTROL (right after CTA in DOM/focus order; inline row on mobile/tablet, colophon right on desktop) */}
             <div
               data-hero-video-control
-              className="hero-colophon-fade hero-video-intro hero-m-video min-[900px]:col-start-2 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:pt-[22px] min-[900px]:justify-self-end min-[900px]:self-start"
+              className={`hero-colophon-fade hero-m-video min-[900px]:col-start-2 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:pt-[22px] min-[900px]:justify-self-end min-[900px]:self-start ${
+                !isDesktopBreakpoint && isCtaExited ? "pointer-events-none" : ""
+              }`}
             >
-              <button
-                ref={heroTriggerRef}
-                type="button"
-                aria-label="Putar video profil"
-                onFocus={ensureColophonControlVisible}
-                onClick={() => openVideoModal(heroTriggerRef.current)}
-                className={`hero-video-btn group inline-flex items-center justify-center gap-2.5 min-h-[44px] w-full min-[600px]:w-auto py-1 text-[16px] font-semibold transition-colors duration-200 whitespace-nowrap ${videoLabelColorClass}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="hero-video-glyph inline-flex items-center justify-center min-[900px]:w-10 min-[900px]:h-10 min-[900px]:rounded-full min-[900px]:bg-[var(--brand-600)] min-[900px]:text-white transition-transform duration-200 ease-apple group-hover:scale-[1.06] motion-reduce:transform-none"
+              <span className="inline-block hero-video-intro">
+                <button
+                  ref={heroTriggerRef}
+                  type="button"
+                  aria-label="Putar video profil"
+                  tabIndex={!isDesktopBreakpoint && isCtaExited ? -1 : undefined}
+                  onFocus={ensureColophonControlVisible}
+                  onClick={() => openVideoModal(heroTriggerRef.current)}
+                  className={`hero-video-btn group inline-flex items-center justify-start min-[900px]:justify-center gap-2 min-[900px]:gap-2.5 min-h-[44px] w-auto py-1 text-[14px] min-[600px]:text-[15px] min-[900px]:text-[16px] font-semibold transition-colors duration-200 whitespace-nowrap ${videoLabelColorClass}`}
                 >
-                  <Play className="w-5 h-5 min-[900px]:w-4 min-[900px]:h-4 fill-current shrink-0 min-[900px]:ml-0.5" strokeWidth={1.5} />
-                </span>
-                <span className="hero-video-label group-hover:underline underline-offset-4">
-                  Putar video profil
-                </span>
-              </button>
+                  <span
+                    aria-hidden="true"
+                    className="hero-video-glyph inline-flex items-center justify-center w-9 h-9 min-[900px]:w-10 min-[900px]:h-10 rounded-full bg-[var(--sage-100)] dark:bg-[#15241C] min-[900px]:bg-[var(--brand-600)] text-[var(--brand-700)] dark:text-[var(--brand-400-dark)] min-[900px]:text-white transition-transform duration-200 ease-apple group-hover:scale-[1.06] motion-reduce:transform-none"
+                  >
+                    <Play className="w-3.5 h-3.5 min-[900px]:w-4 min-[900px]:h-4 fill-current shrink-0 ml-0.5" strokeWidth={1.5} />
+                  </span>
+                  <span className="hero-video-label group-hover:underline underline-offset-4">
+                    Putar video profil
+                  </span>
+                </button>
+              </span>
             </div>
 
             {/* 3. PHOTO STAGE & CAPTION (<figure>) */}
@@ -1191,8 +1183,7 @@ export default function HeroSection({
                 <figcaption
                   data-hero-caption
                   className={[
-                    "hero-colophon-fade hero-m-caption text-[13px] leading-[1.4] border-t-[0.5px] pt-4",
-                    isDark ? "border-[var(--hairline-dark)]" : "border-[var(--hairline)] dark:border-[var(--hairline-dark)]",
+                    "sr-only min-[900px]:not-sr-only hero-colophon-fade hero-m-caption text-[13px] leading-[1.4]",
                     "min-[900px]:col-start-2 min-[900px]:col-span-1 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:border-t-0 min-[900px]:pt-[28px] min-[900px]:pr-[215px] min-[900px]:text-[14px] min-[900px]:max-w-[48ch] line-clamp-2",
                     subtitleColorClass,
                   ].join(" ")}
@@ -1202,7 +1193,7 @@ export default function HeroSection({
               )}
             </figure>
 
-            {/* 4. STATS LEDGER (mobile rows <600px -> 3-col tablet 600-899px -> desktop colophon >=900px) */}
+            {/* 4. STATS LEDGER (compact 3-col strip at bottom of <900px Viewport 1; colophon >=900px) */}
             <div
               data-hero-stats
               className="hero-m-stats min-[900px]:col-span-1 min-[900px]:col-start-1 min-[900px]:row-start-2 min-[900px]:mt-0"
@@ -1222,18 +1213,21 @@ export default function HeroSection({
         </div>
       </div>
 
-      {/* Section F: Cover Sheet rising cleanly over pinned hero (normal flow on mobile/reduced/lite) */}
+      {/* Section F: Cover Sheet rising cleanly over pinned hero */}
       <div
         ref={coverSheetRef}
         data-cover-sheet={coverActive ? "active" : "static"}
-        style={
-          coverActive
-            ? ({ "--cover-overlap": "24svh" } as React.CSSProperties)
-            : undefined
-        }
         className={`hero-cover-sheet ${coverActive ? "hero-cover-sheet-active" : ""}`.trim()}
       >
-        <div className="w-full max-[899px]:px-[var(--hero-pad-x)] min-[900px]:w-[var(--hero-width,min(var(--nav-max),calc(100%-32px)))] mx-auto pt-[56px] pb-6 min-[600px]:pt-12 min-[900px]:pt-[clamp(48px,6vw,72px)] min-[900px]:pb-[var(--hero-pb)]">
+        <div className="w-full max-[899px]:px-[var(--hero-pad-x)] min-[900px]:w-[var(--hero-width,min(var(--nav-max),calc(100%-32px)))] mx-auto pt-6 pb-5 min-[600px]:pt-9 min-[900px]:pt-[clamp(48px,6vw,72px)] min-[900px]:pb-[var(--hero-pb)]">
+          {activePhoto.caption && (
+            <p
+              aria-hidden="true"
+              className={`min-[900px]:hidden text-[13px] leading-[1.45] pb-4 mb-4 border-b-[0.5px] ${partnerBorderClass} ${subtitleColorClass}`}
+            >
+              {activePhoto.caption}
+            </p>
+          )}
           {renderPartnerLine()}
         </div>
         {children}

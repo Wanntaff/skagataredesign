@@ -24,8 +24,12 @@ export default function SkagataPetCompanion({
   const [isBlinking, setIsBlinking] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);
   const [stickyBarActive, setStickyBarActive] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState(false);
-  const [heroCtaInView, setHeroCtaInView] = useState(true);
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 900
+  );
+  const [heroCtaInView, setHeroCtaInView] = useState(
+    () => (pathname === "/" || pathname === "/preview-hero") && typeof window !== "undefined" && window.scrollY < 120
+  );
   const [hasHeroCtaTarget, setHasHeroCtaTarget] = useState(
     pathname === "/" || pathname === "/preview-hero"
   );
@@ -57,21 +61,25 @@ export default function SkagataPetCompanion({
     setHasHeroCtaTarget(true);
     const checkInitial = () => {
       const r = ctaEl.getBoundingClientRect();
-      const visible = r.bottom > 0 && r.top < window.innerHeight;
+      const wrapEl = ctaEl.closest<HTMLElement>("[data-hero-cta-wrap]") || ctaEl;
+      const op = parseFloat(window.getComputedStyle(wrapEl).opacity);
+      const visible = r.bottom > 0 && r.top < window.innerHeight && op > 0.15;
       setHeroCtaInView(visible);
     };
     checkInitial();
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        setHeroCtaInView(entry.isIntersecting);
+      () => {
+        checkInitial();
       },
       { threshold: 0.01 }
     );
     observer.observe(ctaEl);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", checkInitial, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", checkInitial);
+    };
   }, [pathname, isMobileOrTablet]);
 
   // Mascot collision avoidance: rAF-throttled rect check on scroll & resize keeping >=12px clearance using transform only

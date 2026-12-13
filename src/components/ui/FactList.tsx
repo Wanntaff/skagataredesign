@@ -170,7 +170,7 @@ export default function FactList({
   const usesMobileLedger = isLedger || (isColophon && mobileLedger);
   const desktopColsClass = isColophon
     ? usesMobileLedger
-      ? "grid-cols-1 min-[600px]:grid-cols-3"
+      ? "grid-cols-[1.16fr_1.04fr_0.92fr] min-[600px]:grid-cols-3"
       : "grid-cols-3"
     : isLedger
       ? "grid-cols-1 min-[600px]:grid-cols-3"
@@ -216,10 +216,12 @@ export default function FactList({
           const paddingClass = usesMobileLedger
             ? isColophon
               ? [
-                  "py-[18px] min-[600px]:py-0 min-[600px]:pt-7 min-[900px]:pt-[28px]",
+                  "py-2.5 min-[400px]:py-3 min-[600px]:py-3.5 min-[900px]:py-0 min-[900px]:pt-[28px]",
                   idx === 0
-                    ? "px-0 min-[600px]:pl-0 min-[600px]:pr-5 min-[900px]:pl-[var(--hero-pad-x)] min-[900px]:pr-6"
-                    : "px-0 min-[600px]:px-5 min-[900px]:px-6",
+                    ? "pl-0 pr-2 min-[600px]:pl-0 min-[600px]:pr-5 min-[900px]:pl-[var(--hero-pad-x)] min-[900px]:pr-6"
+                    : idx === items.length - 1
+                      ? "pl-2.5 pr-0 min-[600px]:px-5 min-[900px]:px-6"
+                      : "px-2.5 min-[600px]:px-5 min-[900px]:px-6",
                 ].join(" ")
               : [
                   "py-[18px] min-[600px]:py-0 min-[600px]:pt-7",
@@ -243,9 +245,13 @@ export default function FactList({
                 ].join(" ");
 
           const cellDividerClass = usesMobileLedger
-            ? idx > 0
-              ? `border-t-[0.5px] min-[600px]:border-t-0 min-[600px]:border-l-[0.5px] ${borderClass}`
-              : ""
+            ? isColophon
+              ? idx > 0
+                ? `border-l-[0.5px] ${borderClass}`
+                : ""
+              : idx > 0
+                ? `border-t-[0.5px] min-[600px]:border-t-0 min-[600px]:border-l-[0.5px] ${borderClass}`
+                : ""
             : isColophon
               ? idx > 0
                 ? `border-l-[0.5px] ${borderClass}`
@@ -282,7 +288,7 @@ export default function FactList({
           const valueSizeClass = spec
             ? usesMobileLedger
               ? isColophon
-                ? "text-[clamp(30px,9.2vw,40px)] min-[360px]:text-[clamp(32px,9.4vw,40px)] min-[600px]:text-[clamp(28px,3.6vw,38px)] min-[900px]:text-[clamp(28px,2.7vw,40px)] leading-[1.1] whitespace-nowrap min-h-[1.1em]"
+                ? "text-[clamp(20px,5.6vw,27px)] min-[600px]:text-[clamp(26px,3.6vw,36px)] min-[900px]:text-[clamp(28px,2.7vw,40px)] leading-[1.08] min-[900px]:leading-[1.1] whitespace-nowrap min-h-[1.08em]"
                 : "text-[clamp(30px,9.2vw,40px)] min-[360px]:text-[clamp(32px,9.4vw,40px)] min-[600px]:text-[clamp(28px,3.6vw,38px)] leading-[1.1] whitespace-nowrap min-h-[1.1em]"
               : isColophon
                 ? "text-[clamp(28px,2.7vw,40px)] leading-[1.1] whitespace-nowrap min-h-[1.1em]"
@@ -291,7 +297,7 @@ export default function FactList({
                   : "text-[clamp(26px,3vw,36px)] leading-[1.12] whitespace-nowrap min-h-[1.1em]"
             : usesMobileLedger
               ? isColophon
-                ? "text-[clamp(30px,9.2vw,40px)] min-[360px]:text-[clamp(32px,9.4vw,40px)] min-[600px]:text-[clamp(28px,3.6vw,38px)] min-[900px]:text-[clamp(28px,2.7vw,40px)] leading-[1.1] whitespace-nowrap min-h-[1.1em]"
+                ? "text-[clamp(20px,5.6vw,27px)] min-[600px]:text-[clamp(26px,3.6vw,36px)] min-[900px]:text-[clamp(28px,2.7vw,40px)] leading-[1.08] min-[900px]:leading-[1.1] whitespace-nowrap min-h-[1.08em]"
                 : "text-[clamp(30px,9.2vw,40px)] min-[360px]:text-[clamp(32px,9.4vw,40px)] min-[600px]:text-[clamp(28px,3.6vw,38px)] leading-[1.1] whitespace-nowrap min-h-[1.1em]"
               : isColophon
                 ? "text-[clamp(28px,2.7vw,40px)] leading-[1.1] whitespace-nowrap min-h-[1.1em]"
@@ -299,7 +305,7 @@ export default function FactList({
 
           const labelSizeClass = usesMobileLedger
             ? isColophon
-              ? "text-[16px] min-[600px]:text-[14px] min-[900px]:text-[15px] leading-[1.35] mt-0 min-[600px]:mt-2 whitespace-nowrap"
+              ? "text-[11.5px] min-[390px]:text-[12.5px] min-[600px]:text-[14px] min-[900px]:text-[15px] leading-[1.3] min-[600px]:leading-[1.35] mt-1 min-[600px]:mt-2 min-[390px]:whitespace-nowrap"
               : "text-[16px] min-[600px]:text-[14px] leading-[1.35] mt-0 min-[600px]:mt-2 whitespace-nowrap"
             : isColophon
               ? "text-[13px] min-[900px]:text-[15px] leading-[1.35] mt-1.5 min-[900px]:mt-2"
@@ -320,13 +326,15 @@ export default function FactList({
               style={motionStyle}
               className={`${
                 usesMobileLedger
-                  ? "hero-stat-cell hero-ledger-row grid grid-cols-[minmax(112px,41%)_minmax(0,1fr)] items-baseline gap-x-3 min-[600px]:flex min-[600px]:flex-col-reverse min-[600px]:justify-end min-[600px]:items-start min-w-0"
+                  ? isColophon
+                    ? "hero-stat-cell hero-ledger-row flex flex-col-reverse justify-end items-start min-w-0"
+                    : "hero-stat-cell hero-ledger-row grid grid-cols-[minmax(112px,41%)_minmax(0,1fr)] items-baseline gap-x-3 min-[600px]:flex min-[600px]:flex-col-reverse min-[600px]:justify-end min-[600px]:items-start min-w-0"
                   : "hero-stat-cell flex flex-col-reverse justify-end items-start min-w-0"
               } ${paddingClass} ${cellDividerClass} ${revealClass}`.trim()}
             >
               <dt
                 className={`${
-                  usesMobileLedger
+                  usesMobileLedger && !isColophon
                     ? "col-start-2 row-start-1 justify-self-start text-left min-[600px]:col-auto min-[600px]:row-auto"
                     : ""
                 } hero-stat-label-rise ${labelSizeClass} ${labelColorClass}`.trim()}
@@ -337,7 +345,7 @@ export default function FactList({
               <dd
                 aria-label={odometer && spec ? item.value : undefined}
                 className={`${
-                  usesMobileLedger
+                  usesMobileLedger && !isColophon
                     ? "col-start-1 row-start-1 min-[600px]:col-auto min-[600px]:row-auto"
                     : ""
                 } m-0 w-full font-semibold tracking-[-0.02em] tabular-nums [text-wrap:balance] ${valueSizeClass} ${valueColorClass} ${
