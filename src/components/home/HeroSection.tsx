@@ -9,7 +9,7 @@ import React, {
   useMemo,
 } from "react";
 import Link from "next/link";
-import { Play, X, ExternalLink } from "lucide-react";
+import { Play, Pause, X, ExternalLink } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import Eyebrow from "@/components/ui/Eyebrow";
 import FactList, { FactItem } from "@/components/ui/FactList";
@@ -80,6 +80,12 @@ export default function HeroSection({
   const [isCtaExited, setIsCtaExited] = useState(false);
   const [devProgressP, setDevProgressP] = useState<number | null>(null);
   const [partnerEntered, setPartnerEntered] = useState(false);
+  const [isClientMounted, setIsClientMounted] = useState(false);
+  const [isGuardSettled, setIsGuardSettled] = useState(false);
+  const [isAmbientReady, setIsAmbientReady] = useState(false);
+  const [isAmbientPausedByUser, setIsAmbientPausedByUser] = useState(false);
+  const [isStageInView, setIsStageInView] = useState(true);
+  const [isStageCovered, setIsStageCovered] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const runwayRef = useRef<HTMLDivElement>(null);
@@ -88,6 +94,7 @@ export default function HeroSection({
   const partnerBlockRef = useRef<HTMLDivElement>(null);
   const stageMediaRef = useRef<HTMLDivElement>(null);
   const stageImgRef = useRef<HTMLImageElement>(null);
+  const stageVideoRef = useRef<HTMLVideoElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const heroTriggerRef = useRef<HTMLButtonElement>(null);
@@ -128,6 +135,57 @@ export default function HeroSection({
     !effectiveMotionLite;
   const mobileStoryActive = mobileCoverActive;
   const runwayActive = storyActive || mobileStoryActive;
+  const isClipActive = Boolean(
+    isClientMounted &&
+      isGuardSettled &&
+      activePhoto?.clip?.enabled &&
+      activePhoto?.clip?.src &&
+      !effectiveReducedMotion &&
+      !saveDataEnabled &&
+      !effectiveMotionLite
+  );
+
+  useEffect(() => {
+    setIsClientMounted(true);
+  }, []);
+
+  // Pause hero ambient video when offscreen, covered by cover sheet, tab hidden, modal open, or paused by user
+  useEffect(() => {
+    const stageEl = stageMediaRef.current;
+    if (!isClipActive || !stageEl) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsStageInView(entry.isIntersecting);
+      },
+      { threshold: 0.04 }
+    );
+    obs.observe(stageEl);
+    return () => obs.disconnect();
+  }, [isClipActive]);
+
+  useEffect(() => {
+    const videoEl = stageVideoRef.current;
+    if (!videoEl || !isClipActive) return;
+
+    const syncPlayback = () => {
+      const shouldPlay =
+        isStageInView && !isStageCovered && !document.hidden && !isModalOpen && !isAmbientPausedByUser;
+      if (shouldPlay) {
+        videoEl.play().catch(() => {});
+      } else {
+        videoEl.pause();
+      }
+    };
+
+    if (videoEl.readyState >= 3) {
+      setIsAmbientReady(true);
+    }
+    syncPlayback();
+    document.addEventListener("visibilitychange", syncPlayback);
+    return () => document.removeEventListener("visibilitychange", syncPlayback);
+  }, [isClipActive, isStageInView, isStageCovered, isModalOpen, isAmbientPausedByUser]);
 
   // Dev-time validator & dev-only ?p=0..1 state freeze param (stripped in production builds)
   useEffect(() => {
@@ -232,14 +290,16 @@ export default function HeroSection({
     return () => obs.disconnect();
   }, [effectiveReducedMotion]);
 
-  // Idle Frame Guard (Section I & Mobile Guard): sample ~780ms idle rAF frame times at scrollY=0
+  // Idle Frame Guard (Section I & Mobile Guard): sample ~780ms idle rAF frame times at scrollY=0 before loading heavy ambient video
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (forceMotionLite || document.documentElement.classList.contains("motion-lite")) {
       setMotionLite(true);
+      setIsGuardSettled(true);
       return;
     }
     if (effectiveReducedMotion || saveDataEnabled || devProgressP !== null) {
+      setIsGuardSettled(true);
       return;
     }
 
@@ -252,6 +312,7 @@ export default function HeroSection({
       if (settled) return;
       settled = true;
       window.cancelAnimationFrame(rafId);
+      setIsGuardSettled(true);
       if (deltas.length >= 6) {
         const sorted = [...deltas].sort((a, b) => a - b);
         const median = sorted[Math.floor(sorted.length / 2)];
@@ -267,6 +328,7 @@ export default function HeroSection({
       if (window.scrollY > 0) {
         // Freeze decision immediately before page height could shift mid-scroll
         settled = true;
+        setIsGuardSettled(true);
         return;
       }
       deltas.push(now - lastTs);
@@ -539,11 +601,20 @@ export default function HeroSection({
           ctaExitedRef.current = exited;
           setIsCtaExited(exited);
         }
-      } else if (effectiveMotionLite && isDesktopBreakpoint) {
-        if (!supportsNativeTimeline) {
-          const limit = Math.max(1, (window.innerHeight || 800) * 0.6);
-          const mp = Math.max(0, Math.min(1, window.scrollY / limit));
-          sectionEl.style.setProperty("--mobile-p", mp.toFixed(4));
+        const coverRect = coverSheetRef.current?.getBoundingClientRect();
+        const stageRect = stageMediaRef.current?.getBoundingClientRect();
+        const covered =
+          p >= 0.94 ||
+          Boolean(coverRect && stageRect && coverRect.top <= stageRect.top + 48);
+        setIsStageCovered((prev) => (prev === covered ? prev : covered));
+      } else {
+        setIsStageCovered((prev) => (prev ? false : prev));
+        if (effectiveMotionLite && isDesktopBreakpoint) {
+          if (!supportsNativeTimeline) {
+            const limit = Math.max(1, (window.innerHeight || 800) * 0.6);
+            const mp = Math.max(0, Math.min(1, window.scrollY / limit));
+            sectionEl.style.setProperty("--mobile-p", mp.toFixed(4));
+          }
         }
       }
     };
@@ -1137,7 +1208,7 @@ export default function HeroSection({
                   }
                   className="hero-photo w-full h-full"
                 >
-                  <div className="hero-photo-intro w-full h-full">
+                  <div className="hero-photo-intro relative w-full h-full">
                     <picture className="block w-full h-full">
                       {activePortrait && !forceLandscapeStack && (
                         <>
@@ -1175,8 +1246,44 @@ export default function HeroSection({
                         className="hero-lcp-base w-full h-full object-cover"
                       />
                     </picture>
+                    {isClipActive && activePhoto.clip && (
+                      <video
+                        ref={stageVideoRef}
+                        src={activePhoto.clip.src}
+                        poster={activePhoto.clip.poster}
+                        width={activePhoto.clip.width}
+                        height={activePhoto.clip.height}
+                        muted
+                        loop
+                        playsInline
+                        autoPlay
+                        preload="auto"
+                        disablePictureInPicture
+                        aria-hidden="true"
+                        onCanPlay={() => setIsAmbientReady(true)}
+                        onPlaying={() => setIsAmbientReady(true)}
+                        className={`hero-lcp-video absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-500 ease-apple ${
+                          isAmbientReady ? "opacity-100" : "opacity-0"
+                        }`}
+                      />
+                    )}
                   </div>
                 </div>
+                {isClipActive && isAmbientReady && (
+                  <button
+                    type="button"
+                    aria-pressed={isAmbientPausedByUser}
+                    aria-label={isAmbientPausedByUser ? "Putar kembali video latar" : "Jeda video latar"}
+                    onClick={() => setIsAmbientPausedByUser((prev) => !prev)}
+                    className="hero-glass-pill absolute bottom-3.5 right-3.5 min-[900px]:bottom-5 min-[900px]:right-5 z-[5] w-11 h-11 rounded-full text-[var(--brand-900)] flex items-center justify-center shadow-[var(--shadow-sm)] transition-[transform,opacity] duration-200 ease-apple hover:scale-105 active:scale-95"
+                  >
+                    {isAmbientPausedByUser ? (
+                      <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} aria-hidden="true" />
+                    ) : (
+                      <Pause className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                  </button>
+                )}
               </div>
 
               {activePhoto.caption && (

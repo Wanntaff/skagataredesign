@@ -364,8 +364,9 @@
     transform-origin: var(--hero-push-origin-m, 50% 54%);
   }
 
-  .hero-photo img.hero-lcp-base {
-    object-position: var(--hero-img-pos-m, 50% 62%);
+  .hero-photo img.hero-lcp-base,
+  .hero-photo video.hero-lcp-video {
+    object-position: var(--hero-img-pos-m, 50% 45%);
   }
 
   .hero-m-eyebrow {
@@ -491,8 +492,9 @@
     transform-origin: var(--hero-push-origin-d, 54% 48%);
   }
 
-  .hero-photo img.hero-lcp-base {
-    object-position: var(--hero-img-pos-t, 64% 58%);
+  .hero-photo img.hero-lcp-base,
+  .hero-photo video.hero-lcp-video {
+    object-position: var(--hero-img-pos-t, 50% 45%);
   }
 
   .hero-m-eyebrow {
@@ -623,8 +625,9 @@
     animation: none !important;
   }
 
-  .hero-photo img.hero-lcp-base {
-    object-position: var(--hero-img-pos-t, 64% 58%);
+  .hero-photo img.hero-lcp-base,
+  .hero-photo video.hero-lcp-video {
+    object-position: var(--hero-img-pos-t, 50% 45%);
   }
 }
 
@@ -704,8 +707,9 @@
     transform-origin: var(--hero-push-origin-d, 54% 48%);
   }
 
-  .hero-photo img.hero-lcp-base {
-    object-position: var(--hero-img-pos-d, 66% 56%);
+  .hero-photo img.hero-lcp-base,
+  .hero-photo video.hero-lcp-video {
+    object-position: var(--hero-img-pos-d, 50% 45%);
   }
 }
 

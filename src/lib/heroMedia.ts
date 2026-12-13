@@ -31,6 +31,14 @@ export interface HeroPortraitPhotoConfig {
   motion: HeroMobileMotionConfig;
 }
 
+export interface HeroClipConfig {
+  src: string;
+  poster: string;
+  width: number;
+  height: number;
+  enabled: boolean;
+}
+
 export interface HeroPhotoConfig {
   src: string;
   srcset?: string;
@@ -47,14 +55,13 @@ export interface HeroPhotoConfig {
   scrollScale?: boolean;
   motion: HeroMotionConfig;
   portrait?: HeroPortraitPhotoConfig | null;
+  clip?: HeroClipConfig | null;
 }
 
 /**
- * Konfigurasi utama foto Hero konsep "FORMASI" SMK Negeri 3 Yogyakarta.
- * Sumber foto: `public/media/hero/hero-a.webp` (`1918x1069` px -> dioptimalkan menjadi varian
- * 828w `79.6 KB`, 1280w `157.3 KB`, 1918w `215.8 KB`).
- * Catatan dev validator: foto asli berukuran 1918px (< 2400px), sehingga validator dev
- * mencatat `console.warn` non-blocking sebagai pengingat peningkatan foto beresolusi lebih tinggi nanti.
+ * Konfigurasi utama media Hero konsep "FORMASI" SMK Negeri 3 Yogyakarta.
+ * Video ambient 9,7 detik terkompresi (`1280x720`, silent H.264 `faststart`, ~2,24 MB)
+ * dipasangkan dengan poster Frame-0 AVIF/WebP untuk LCP instan tanpa flicker.
  */
 export const heroMobileMotion: HeroMobileMotionConfig = {
   intro: true,
@@ -64,31 +71,31 @@ export const heroMobileMotion: HeroMobileMotionConfig = {
 };
 
 export const heroPhotoPortrait: HeroPortraitPhotoConfig = {
-  src: "/media/hero/hero-formasi-portrait-828.webp",
+  src: "/media/hero/hero-video-poster-portrait-828.webp",
   srcset:
-    "/media/hero/hero-formasi-portrait-640.webp 640w, /media/hero/hero-formasi-portrait-828.webp 828w, /media/hero/hero-formasi-portrait-1080.webp 1080w, /media/hero/hero-formasi-portrait-1280.webp 1280w",
+    "/media/hero/hero-video-poster-portrait-640.webp 640w, /media/hero/hero-video-poster-portrait-828.webp 828w, /media/hero/hero-video-poster-portrait-1080.webp 1080w",
   avifSrcset:
-    "/media/hero/hero-formasi-portrait-640.avif 640w, /media/hero/hero-formasi-portrait-828.avif 828w, /media/hero/hero-formasi-portrait-1080.avif 1080w, /media/hero/hero-formasi-portrait-1280.avif 1280w",
+    "/media/hero/hero-video-poster-portrait-640.avif 640w, /media/hero/hero-video-poster-portrait-828.avif 828w, /media/hero/hero-video-poster-portrait-1080.avif 1080w",
   width: 828,
   height: 1035,
-  opticalWidth: 480,
-  alt: "Pandangan udara barisan taruna berseragam hijau pada upacara pelantikan di lapangan SMK Negeri 3 Yogyakarta",
-  focal: { x: 50, y: 62 },
-  focalPush: { x: 50, y: 54 },
+  opticalWidth: 576,
+  alt: "Cuplikan udara lingkungan kampus, gerbang utama, dan kegiatan taruna SMK Negeri 3 Yogyakarta",
+  focal: { x: 50, y: 45 },
+  focalPush: { x: 50, y: 46 },
   motion: heroMobileMotion,
 };
 
 export const heroPhoto: HeroPhotoConfig = {
-  src: "/media/hero/hero-formasi-1918.webp",
+  src: "/media/hero/hero-video-poster-1280.webp",
   srcset:
-    "/media/hero/hero-formasi-828.webp 828w, /media/hero/hero-formasi-1280.webp 1280w, /media/hero/hero-formasi-1918.webp 1918w",
-  width: 1918,
-  height: 1069,
-  alt: "Pandangan udara barisan taruna berseragam hijau pada upacara pelantikan di lapangan SMK Negeri 3 Yogyakarta",
-  focal: { x: 66, y: 56 },
-  focalMobile: { x: 64, y: 58 },
-  focalPush: { x: 54, y: 48 },
-  caption: "Upacara pelantikan taruna angkatan II, 2024",
+    "/media/hero/hero-video-poster-828.webp 828w, /media/hero/hero-video-poster-1280.webp 1280w",
+  width: 1280,
+  height: 720,
+  alt: "Cuplikan udara lingkungan kampus, gerbang utama, dan kegiatan taruna SMK Negeri 3 Yogyakarta",
+  focal: { x: 50, y: 45 },
+  focalMobile: { x: 50, y: 45 },
+  focalPush: { x: 50, y: 46 },
+  caption: "Cuplikan video profil SMK Negeri 3 Yogyakarta",
   silhouette: "cutout",
   intro: false,
   scrollScale: true,
@@ -102,6 +109,13 @@ export const heroPhoto: HeroPhotoConfig = {
     odometer: true,
   },
   portrait: heroPhotoPortrait,
+  clip: {
+    src: "/media/hero/hero-profil-ambient.mp4",
+    poster: "/media/hero/hero-video-poster-1280.webp",
+    width: 1280,
+    height: 720,
+    enabled: true,
+  },
 };
 
 export function hasValidHeroPhoto(photo?: HeroPhotoConfig | null): photo is HeroPhotoConfig {
