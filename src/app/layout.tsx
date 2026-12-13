@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { VisitorTracker } from "@/components/analytics/VisitorTracker";
 import { isIpBlocked } from "@/lib/security";
 import { extractSmartIp } from "@/lib/ip-detector";
-import { resolveHeroMedia } from "@/lib/heroMedia.server";
+import { resolveHeroPhoto } from "@/lib/heroMedia.server";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -101,7 +101,7 @@ export default function RootLayout({
     }
   } catch {}
 
-  const resolvedHero = resolveHeroMedia();
+  const heroPhoto = resolveHeroPhoto();
 
   return (
     <html
@@ -110,13 +110,13 @@ export default function RootLayout({
       className={`scroll-smooth w-full max-w-full ${inter.variable} ${sourceSerif4.variable} ${notoJavanese.variable}`}
     >
       <head>
-        {resolvedHero.tiles.a?.src && (
+        {heroPhoto?.src && (
           <link
             rel="preload"
             as="image"
-            href={resolvedHero.tiles.a.src}
-            imageSrcSet={resolvedHero.tiles.a.srcset}
-            imageSizes="(min-width: 768px) 58vw, 100vw"
+            href={heroPhoto.src}
+            imageSrcSet={heroPhoto.srcset}
+            imageSizes="(min-width: 900px) calc(100vw - 48px), calc(100vw - 32px)"
             fetchPriority="high"
           />
         )}
@@ -128,6 +128,14 @@ export default function RootLayout({
                   document.documentElement.classList.remove('dark');
                   document.documentElement.style.colorScheme = 'light';
                   localStorage.removeItem('skagata_theme');
+                  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation');
+                  var isBF = nav && nav[0] && nav[0].type === 'back_forward';
+                  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                  var seen = sessionStorage.getItem('skagata_hero_barisan_seen') === '1';
+                  var hasPhoto = ${heroPhoto?.intro ? "true" : "false"};
+                  if (hasPhoto && !isBF && !reduced && !seen) {
+                    document.documentElement.classList.add('hero-barisan-pending');
+                  }
                 } catch(e) {}
               })();
             `,

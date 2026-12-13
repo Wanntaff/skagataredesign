@@ -1,33 +1,35 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
 import Link from "next/link";
 import { Play, X, ExternalLink } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import Eyebrow from "@/components/ui/Eyebrow";
 import FactList, { FactItem } from "@/components/ui/FactList";
 import {
-  heroMedia,
-  HeroMediaConfig,
-  HeroTileAsset,
-  HeroTileSlot,
-  hasCompleteBentoTiles,
-  validateHeroMedia,
+  heroPhoto,
+  HeroPhotoConfig,
+  HeroSilhouetteMode,
+  hasValidHeroPhoto,
+  validateHeroPhoto,
 } from "@/lib/heroMedia";
 
 export interface HeroSectionProps {
   surface?: "light" | "dark";
   headingId?: string;
-  mediaConfig?: HeroMediaConfig;
+  photoConfig?: HeroPhotoConfig | null;
+  silhouetteOverride?: HeroSilhouetteMode;
+  forceTypographic?: boolean;
+  /** Optional replay counter for dev preview story */
+  introTriggerKey?: number;
 }
-
-const IS_DEV = process.env.NODE_ENV !== "production";
-
-/**
- * Optional copy variant behind flag (OFF by default, pending school confirmation).
- * When false: Eyebrow = "Pusat Keunggulan", H1 = "SMK Negeri 3 Yogyakarta".
- */
-const HERO_COPY_VARIANT_MOTTO_FIRST = false;
 
 const DUDIKA_PARTNERS = [
   "MODENA Technical School",
@@ -35,17 +37,46 @@ const DUDIKA_PARTNERS = [
   "LSP P1 BNSP",
 ] as const;
 
-const DEV_SLOT_LABELS: Record<HeroTileSlot, string> = {
-  a: "Slot A · Foto utama (>= 2400px, 4:3)",
-  b: "Slot B · Bengkel & praktik (>= 1600px)",
-  c: "Slot C · Aktivitas taruna (>= 1600px)",
-  d: "Slot D · Potret siswa (>= 1600px)",
-};
+const BARISAN_OFFSETS_DESKTOP = [28, 16, 36, 22, 32, 12, 26, 18] as const;
+const BARISAN_OFFSETS_MOBILE = [28, 16, 36, 22, 32] as const;
+const BARISAN_STORAGE_KEY = "skagata_hero_barisan_seen";
+
+function buildCutoutPhotoPath(
+  w: number,
+  h: number,
+  cw: number,
+  ch: number,
+  rOut: number,
+  rIn: number
+): string {
+  const safeCW = Math.max(rOut + rIn + 8, Math.min(cw, w - rOut - 8));
+  const safeCH = Math.max(rIn + 16, Math.min(ch, h - rOut - 8));
+  const yTop = h - safeCH;
+  return [
+    `M ${rOut},0`,
+    `L ${w - rOut},0`,
+    `A ${rOut},${rOut} 0 0 1 ${w},${rOut}`,
+    `L ${w},${h - rOut}`,
+    `A ${rOut},${rOut} 0 0 1 ${w - rOut},${h}`,
+    `L ${safeCW + rIn},${h}`,
+    `A ${rIn},${rIn} 0 0 1 ${safeCW},${h - rIn}`,
+    `L ${safeCW},${yTop + rIn}`,
+    `A ${rIn},${rIn} 0 0 0 ${safeCW - rIn},${yTop}`,
+    `L ${rOut},${yTop}`,
+    `A ${rOut},${rOut} 0 0 1 0,${yTop - rOut}`,
+    `L 0,${rOut}`,
+    `A ${rOut},${rOut} 0 0 1 ${rOut},0`,
+    "Z",
+  ].join(" ");
+}
 
 export default function HeroSection({
   surface = "light",
   headingId = "hero-heading",
-  mediaConfig = heroMedia,
+  photoConfig = heroPhoto,
+  silhouetteOverride,
+  forceTypographic = false,
+  introTriggerKey,
 }: HeroSectionProps) {
   const { activeVideoId, schoolInfo, majors } = useCMS();
   const videoId = activeVideoId || "tJhzVg7Nq4g";
@@ -53,148 +84,254 @@ export default function HeroSection({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalEmbedLoaded, setModalEmbedLoaded] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [bentoRevealed, setBentoRevealed] = useState(false);
-  const [clipInView, setClipInView] = useState(true);
-  const [tabVisible, setTabVisible] = useState(true);
+  const [isDesktopBreakpoint, setIsDesktopBreakpoint] = useState(false);
+  const [isMobileNarrow, setIsMobileNarrow] = useState(false);
 
-  const [isDevSlotPreview, setIsDevSlotPreview] = useState(
-    () =>
-      IS_DEV &&
-      process.env.NEXT_PUBLIC_HERO_SLOT_PREVIEW === "true"
-  );
+  const [cutoutClipPath, setCutoutClipPath] = useState<string | null>(null);
+  const [cutoutPathSvg, setCutoutPathSvg] = useState<{
+    w: number;
+    h: number;
+    d: string;
+  } | null>(null);
 
-  const bentoWrapRef = useRef<HTMLDivElement>(null);
-  const clipVideoRef = useRef<HTMLVideoElement>(null);
+  const [showBarisan, setShowBarisan] = useState(false);
+  const barisanStartedRef = useRef(false);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageMediaRef = useRef<HTMLDivElement>(null);
+  const stageImgRef = useRef<HTMLImageElement>(null);
+  const cutoutBlockRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const heroTriggerRef = useRef<HTMLButtonElement>(null);
-  const tileTriggerRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const isDark = surface === "dark";
-  const hasRealBento = hasCompleteBentoTiles(mediaConfig);
-  const showDevPlaceholders = IS_DEV && isDevSlotPreview && !hasRealBento;
-  const isBentoMode = hasRealBento || showDevPlaceholders;
+  const isValidPhoto = !forceTypographic && hasValidHeroPhoto(photoConfig);
+  const activePhoto = isValidPhoto ? photoConfig : null;
+  const activeSilhouette: HeroSilhouetteMode =
+    silhouetteOverride || activePhoto?.silhouette || "cutout";
 
-  // Dev-time validator & dev slot preview query activation (strictly inert in production)
+  // Dev-time validator (console.warn only, never throws, inert in production)
   useEffect(() => {
-    if (!IS_DEV) return;
-    validateHeroMedia(mediaConfig);
-    const params = new URLSearchParams(window.location.search);
-    if (
-      params.get("heroPreview") === "bento" ||
-      process.env.NEXT_PUBLIC_HERO_SLOT_PREVIEW === "true"
-    ) {
-      setIsDevSlotPreview(true);
+    if (process.env.NODE_ENV !== "production" && !forceTypographic) {
+      validateHeroPhoto(photoConfig);
     }
-  }, [mediaConfig]);
+  }, [photoConfig, forceTypographic]);
 
-  // Reduced motion & page visibility listeners
+  // Motion & responsive listeners
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(motionQuery.matches);
+    const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mqDesktop = window.matchMedia("(min-width: 900px)");
+    const mqMobile = window.matchMedia("(max-width: 599px)");
 
-    const onMotionChange = (e: MediaQueryListEvent) =>
-      setPrefersReducedMotion(e.matches);
-    const onVisibilityChange = () =>
-      setTabVisible(!document.hidden);
+    const syncFlags = () => {
+      setPrefersReducedMotion(mqReduced.matches);
+      setIsDesktopBreakpoint(mqDesktop.matches);
+      setIsMobileNarrow(mqMobile.matches);
+    };
+    syncFlags();
 
-    motionQuery.addEventListener("change", onMotionChange);
-    document.addEventListener("visibilitychange", onVisibilityChange);
+    mqReduced.addEventListener("change", syncFlags);
+    mqDesktop.addEventListener("change", syncFlags);
+    mqMobile.addEventListener("change", syncFlags);
     return () => {
-      motionQuery.removeEventListener("change", onMotionChange);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
+      mqReduced.removeEventListener("change", syncFlags);
+      mqDesktop.removeEventListener("change", syncFlags);
+      mqMobile.removeEventListener("change", syncFlags);
     };
   }, []);
 
-  // Bento reveal once & scroll-scale fallback when CSS animation-timeline: view() is unsupported
-  useEffect(() => {
-    if (!isBentoMode) return;
-    const el = bentoWrapRef.current;
-    if (!el) return;
+  // Measure actual Navbar edges + logo mark X so --hero-edge & text align <= 0.5px
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
 
-    if (prefersReducedMotion || typeof IntersectionObserver === "undefined") {
-      setBentoRevealed(true);
-      el.style.transform = "";
+    const syncNavGeometry = () => {
+      const pill = document.querySelector<HTMLElement>(".nav-bar-pill");
+      if (!pill) return;
+      const pillRect = pill.getBoundingClientRect();
+      const logoImg =
+        pill.querySelector<HTMLElement>('a[href="/"] img') ||
+        pill.querySelector<HTMLElement>(".nav-brand-col");
+      const logoRect = logoImg?.getBoundingClientRect();
+
+      sectionEl.style.setProperty("--hero-edge", `${pillRect.left}px`);
+      sectionEl.style.setProperty("--hero-width", `${pillRect.width}px`);
+      sectionEl.style.setProperty("--hero-nav-bottom", `${pillRect.bottom}px`);
+      if (logoRect) {
+        const offset = Math.max(8, Math.round(logoRect.left - pillRect.left));
+        sectionEl.style.setProperty("--hero-logo-offset", `${offset}px`);
+      }
+    };
+
+    syncNavGeometry();
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(syncNavGeometry);
+      const pill = document.querySelector<HTMLElement>(".nav-bar-pill");
+      if (pill) ro.observe(pill);
+      ro.observe(document.documentElement);
+    }
+    window.addEventListener("resize", syncNavGeometry, { passive: true });
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(syncNavGeometry).catch(() => {});
+    }
+
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", syncNavGeometry);
+    };
+  }, []);
+
+  // Pixel-clean Cutout vector clipPath synchronized with Stage & Cutout ResizeObserver
+  useLayoutEffect(() => {
+    if (!activePhoto || activeSilhouette !== "cutout" || !isDesktopBreakpoint) {
+      setCutoutClipPath(null);
+      setCutoutPathSvg(null);
       return;
     }
 
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setBentoRevealed(true);
-          setClipInView(true);
-          revealObserver.disconnect();
-        }
-      },
-      { threshold: 0.08 }
-    );
-    revealObserver.observe(el);
+    const stageEl = stageMediaRef.current;
+    const cutoutEl = cutoutBlockRef.current;
+    if (!stageEl || !cutoutEl) return;
 
-    const clipObserver = new IntersectionObserver(
-      ([entry]) => setClipInView(entry.isIntersecting),
-      { threshold: 0.08 }
-    );
-    clipObserver.observe(el);
+    const computeCutout = () => {
+      const stageRect = stageEl.getBoundingClientRect();
+      const cutRect = cutoutEl.getBoundingClientRect();
+      const w = stageRect.width;
+      const h = stageRect.height;
+      const cw = cutRect.width;
+      const ch = cutRect.height;
+      if (w < 100 || h < 100 || cw < 100 || ch < 40) return;
 
-    const supportsViewTimeline =
+      const d = buildCutoutPhotoPath(w, h, cw, ch, 36, 28);
+      setCutoutClipPath(`path('${d}')`);
+      setCutoutPathSvg({ w, h, d });
+    };
+
+    computeCutout();
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(computeCutout);
+      ro.observe(stageEl);
+      ro.observe(cutoutEl);
+    }
+    window.addEventListener("resize", computeCutout, { passive: true });
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(computeCutout).catch(() => {});
+    }
+
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", computeCutout);
+    };
+  }, [activePhoto, activeSilhouette, isDesktopBreakpoint]);
+
+  // Signature "Barisan" Intro: runs once per session (or on explicit dev preview replay)
+  useEffect(() => {
+    if (!activePhoto || activePhoto.intro === false) {
+      document.documentElement.classList.remove("hero-barisan-pending");
+      setShowBarisan(false);
+      return;
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      document.documentElement.classList.remove("hero-barisan-pending");
+      setShowBarisan(false);
+      return;
+    }
+
+    const isForcedReplay = typeof introTriggerKey === "number" && introTriggerKey > 0;
+    const hasPendingHeadFlag = document.documentElement.classList.contains(
+      "hero-barisan-pending"
+    );
+
+    let navIsBF = false;
+    try {
+      const navEntries = performance.getEntriesByType?.("navigation") as
+        | PerformanceNavigationTiming[]
+        | undefined;
+      navIsBF = navEntries?.[0]?.type === "back_forward";
+    } catch {}
+
+    let alreadySeen = false;
+    try {
+      alreadySeen = sessionStorage.getItem(BARISAN_STORAGE_KEY) === "1";
+    } catch {}
+
+    if (isForcedReplay) {
+      document.documentElement.classList.add("hero-barisan-pending");
+    } else if (barisanStartedRef.current || navIsBF || (alreadySeen && !hasPendingHeadFlag)) {
+      document.documentElement.classList.remove("hero-barisan-pending");
+      setShowBarisan(false);
+      return;
+    }
+
+    barisanStartedRef.current = true;
+    setShowBarisan(true);
+
+    try {
+      sessionStorage.setItem(BARISAN_STORAGE_KEY, "1");
+    } catch {}
+
+    const cleanupTimer = window.setTimeout(() => {
+      document.documentElement.classList.remove("hero-barisan-pending");
+      setShowBarisan(false);
+    }, 1020);
+
+    return () => {
+      window.clearTimeout(cleanupTimer);
+    };
+  }, [activePhoto, introTriggerKey]);
+
+  // Fallback scrollScale 1.00 -> 1.05 over first 70vh if CSS scroll() timeline is unsupported
+  useEffect(() => {
+    const imgEl = stageImgRef.current;
+    if (!imgEl || !activePhoto || activePhoto.scrollScale === false || prefersReducedMotion) {
+      if (imgEl) imgEl.style.transform = "";
+      return;
+    }
+
+    const supportsScrollTimeline =
       typeof CSS !== "undefined" &&
       typeof CSS.supports === "function" &&
-      CSS.supports("animation-timeline", "view()");
+      CSS.supports("animation-timeline", "scroll()");
 
-    if (supportsViewTimeline) {
-      el.style.transform = "";
-      return () => {
-        revealObserver.disconnect();
-        clipObserver.disconnect();
-      };
+    if (supportsScrollTimeline) {
+      imgEl.style.transform = "";
+      return;
     }
 
     let rafId: number | null = null;
-    const updateScale = () => {
+    const updateScrollScale = () => {
       rafId = null;
-      if (!bentoWrapRef.current) return;
-      const rect = bentoWrapRef.current.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.55)));
-      const scale = 0.94 + progress * 0.06;
-      bentoWrapRef.current.style.transform = `scale(${scale.toFixed(4)})`;
+      if (!stageImgRef.current) return;
+      const limit = Math.max(1, (window.innerHeight || 800) * 0.7);
+      const progress = Math.max(0, Math.min(1, window.scrollY / limit));
+      const scale = 1 + progress * 0.05;
+      stageImgRef.current.style.transform = `scale(${scale.toFixed(4)})`;
     };
 
     const onScroll = () => {
       if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(updateScale);
+      rafId = window.requestAnimationFrame(updateScrollScale);
     };
 
-    updateScale();
+    updateScrollScale();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      revealObserver.disconnect();
-      clipObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [isBentoMode, prefersReducedMotion]);
+  }, [activePhoto, prefersReducedMotion]);
 
-  // Manage Tile A ambient clip only when explicitly enabled
-  const clipEnabled = Boolean(
-    hasRealBento && mediaConfig.clip?.enabled && mediaConfig.clip?.src
-  );
-
-  useEffect(() => {
-    const vid = clipVideoRef.current;
-    if (!vid) return;
-    vid.muted = true;
-    vid.defaultMuted = true;
-    if (clipEnabled && clipInView && tabVisible && !prefersReducedMotion) {
-      vid.play().catch(() => {});
-    } else {
-      vid.pause();
-    }
-  }, [clipEnabled, clipInView, tabVisible, prefersReducedMotion]);
-
-  // Build traceable stats (exclude unverified hard-coded "120+" partner counts)
+  // Build traceable stats (3 items max unless real Partner DB exists)
   const heroFacts: FactItem[] = useMemo(() => {
     const cmsStats = schoolInfo?.stats || [];
     const pickValue = (keyword: string, fallback: string) => {
@@ -276,17 +413,6 @@ export default function HeroSection({
     };
   }, [isModalOpen, closeVideoModal]);
 
-  const eyebrowLabel = HERO_COPY_VARIANT_MOTTO_FIRST
-    ? "SMK Negeri 3 Yogyakarta"
-    : "Pusat Keunggulan";
-  const heroHeadline = HERO_COPY_VARIANT_MOTTO_FIRST
-    ? "Terampil, berkarakter, berbudaya."
-    : "SMK Negeri 3 Yogyakarta";
-
-  const surfaceClass = isDark
-    ? "hero-surface-dark text-[var(--text-dark)]"
-    : "hero-surface-light text-[var(--text)] dark:text-[var(--text-dark)]";
-
   const h1ColorClass = isDark
     ? "text-[var(--text-dark)]"
     : "text-[var(--brand-900)] dark:text-[var(--text-dark)]";
@@ -299,9 +425,9 @@ export default function HeroSection({
     ? "text-[var(--brand-400-dark)]"
     : "text-[var(--brand-700)] dark:text-[var(--brand-400-dark)]";
 
-  const secondaryLinkColorClass = isDark
-    ? "text-[var(--brand-400-dark)] hover:text-[var(--text-dark)]"
-    : "text-[var(--brand-700)] hover:text-[var(--brand-600)] dark:text-[var(--brand-400-dark)]";
+  const videoLabelColorClass = isDark
+    ? "text-[var(--brand-400-dark)]"
+    : "text-[var(--brand-700)] dark:text-[var(--brand-400-dark)]";
 
   const partnerTextColorClass = isDark
     ? "text-[var(--text-dark)]"
@@ -311,139 +437,425 @@ export default function HeroSection({
     ? "bg-[var(--hairline-dark)]"
     : "bg-[var(--hairline)] dark:bg-[var(--hairline-dark)]";
 
-  const hairlineTileClass = isDark
-    ? "border-[var(--hairline-dark)]"
-    : "border-[var(--hairline)] dark:border-[var(--hairline-dark)]";
+  // Renders Video Modal Shared Across Both Fallbacks and Formasi
+  const renderVideoModal = () =>
+    isModalOpen && (
+      <div
+        className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+        onClick={closeVideoModal}
+      >
+        <div
+          ref={modalRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="hero-video-title"
+          className="w-full max-w-5xl bg-[var(--surface)] text-[var(--text)] rounded-[28px] overflow-hidden shadow-[var(--shadow-float)] border-[0.5px] border-[var(--hairline)] animate-fadeIn"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="px-5 sm:px-6 py-4 border-b-[0.5px] border-[var(--hairline)] flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <span className="text-[13px] font-semibold text-[var(--brand-700)] block">
+                Profil sekolah
+              </span>
+              <h2
+                id="hero-video-title"
+                className="font-semibold text-[16px] sm:text-[18px] text-[var(--brand-900)] truncate"
+              >
+                Profil Resmi SMK Negeri 3 Yogyakarta
+              </h2>
+            </div>
+            <button
+              ref={modalCloseRef}
+              type="button"
+              onClick={closeVideoModal}
+              className="w-11 h-11 rounded-full hover:bg-[var(--surface-secondary)] text-[var(--text-2)] hover:text-[var(--brand-900)] flex items-center justify-center transition-colors shrink-0"
+              aria-label="Tutup pemutar video"
+            >
+              <X className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </div>
 
-  const tileRevealStyle = (delayIndex: number): React.CSSProperties | undefined =>
-    prefersReducedMotion ? undefined : { transitionDelay: `${delayIndex * 60}ms` };
+          <div className="aspect-video w-full bg-[var(--brand-900)] relative overflow-hidden">
+            {modalEmbedLoaded ? (
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`}
+                title="Profil Resmi SMK Negeri 3 Yogyakarta"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setModalEmbedLoaded(true)}
+                aria-label="Muat dan putar video profil resmi SMK Negeri 3 Yogyakarta di YouTube"
+                className="group relative w-full h-full flex flex-col items-center justify-center p-6 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+              >
+                <span
+                  aria-hidden="true"
+                  className="hero-glass-pill relative z-10 w-[72px] h-[72px] rounded-full shadow-[var(--shadow-float)] flex items-center justify-center text-[var(--brand-900)] transition-transform duration-200 ease-apple group-hover:scale-105 group-active:scale-95"
+                >
+                  <Play className="w-7 h-7 fill-current ml-0.5" strokeWidth={1.5} />
+                </span>
+                <span className="relative z-10 mt-4 text-[15px] font-medium text-[var(--text-dark)]">
+                  Putar video profil resmi (YouTube)
+                </span>
+              </button>
+            )}
+          </div>
 
-  const tileRevealClass = prefersReducedMotion
-    ? "opacity-100 translate-y-0"
-    : bentoRevealed
-      ? "opacity-100 translate-y-0 transition-[opacity,transform,box-shadow] duration-[600ms] ease-apple"
-      : "opacity-0 translate-y-6 transition-[opacity,transform,box-shadow] duration-[600ms] ease-apple";
+          <div className="px-5 sm:px-6 py-3.5 border-t-[0.5px] border-[var(--hairline)] flex flex-wrap items-center justify-between gap-3 text-[13px] text-[var(--text-2)]">
+            <span>Pusat Keunggulan Ketarunaan &amp; Teknologi D.I. Yogyakarta</span>
+            <a
+              href={`https://www.youtube.com/watch?v=${videoId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-semibold text-[var(--brand-700)] hover:underline underline-offset-4 min-h-[36px]"
+            >
+              <span>Buka di YouTube</span>
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    );
 
-  const tileDAsset = mediaConfig.tiles.d;
-  const hasTileD = Boolean(tileDAsset?.src) || showDevPlaceholders;
+  // Renders Shared Partner Line Footer Block
+  const renderPartnerLine = (extraClass = "") => (
+    <div
+      data-hero-partners
+      className={`text-center ${extraClass}`.trim()}
+    >
+      <Eyebrow as="p" surface={surface} className="text-center mb-3">
+        Jejaring kemitraan DUDIKA
+      </Eyebrow>
 
-  const modalPosterSharp = Boolean(
-    mediaConfig.clip?.poster &&
-      (mediaConfig.clip.posterWidth ?? 0) >= 1280 &&
-      mediaConfig.clip.logoFree
+      <ul
+        role="list"
+        className={`flex flex-col sm:flex-row flex-wrap items-center justify-center gap-y-2 text-[17px] font-medium leading-[1.4] ${partnerTextColorClass}`}
+      >
+        {DUDIKA_PARTNERS.map((partner, idx) => (
+          <li key={partner} className="flex items-center justify-center">
+            {idx > 0 && (
+              <span
+                aria-hidden="true"
+                className={`hidden sm:inline-block w-[0.5px] h-4 mx-5 ${partnerDividerClass}`}
+              />
+            )}
+            <span>{partner}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 
-  const renderTileContent = (
-    slot: HeroTileSlot,
-    asset: HeroTileAsset | undefined,
-    sizes: string,
-    isLeadTile: boolean
-  ) => {
-    if (showDevPlaceholders || !asset?.src) {
-      return (
-        <div
-          data-dev-slot={slot}
-          className="w-full h-full bg-[var(--sage-100)] dark:bg-[#15241C] flex items-center justify-center p-5 text-center"
-        >
-          <span className="text-[13px] font-medium text-[var(--text-2)] dark:text-[var(--text-2-dark)]">
-            {DEV_SLOT_LABELS[slot]}
-          </span>
-        </div>
-      );
-    }
+  // ---------------------------------------------------------------------------
+  // AUTOMATIC FALLBACK 2: TYPOGRAPHIC HERO (when heroPhoto is missing/invalid)
+  // ---------------------------------------------------------------------------
+  if (!activePhoto) {
+    const surfaceClass = isDark
+      ? "hero-surface-dark text-[var(--text-dark)]"
+      : "hero-surface-light text-[var(--text)] dark:text-[var(--text-dark)]";
 
     return (
-      <>
-        <img
-          src={asset.src}
-          srcSet={asset.srcset}
-          sizes={sizes}
-          alt={asset.alt}
-          width={asset.width}
-          height={asset.height}
-          fetchPriority={isLeadTile ? "high" : undefined}
-          loading={isLeadTile ? "eager" : "lazy"}
-          decoding={isLeadTile ? "sync" : "async"}
-          style={{ objectPosition: asset.focal || "50% 45%" }}
-          className={`w-full h-full object-cover ${
-            isLeadTile || prefersReducedMotion
-              ? ""
-              : "transition-transform duration-[600ms] ease-apple group-hover:scale-[1.03]"
-          }`}
-        />
+      <section
+        ref={sectionRef}
+        id={isDark ? undefined : "beranda"}
+        data-hero-mode="typographic"
+        aria-labelledby={headingId}
+        className={`${surfaceClass} pt-[calc(var(--hero-nav-bottom)+clamp(32px,3.6vw,52px))] pb-[var(--hero-pb)] w-full max-w-full`}
+      >
+        <div className="max-w-[1040px] mx-auto px-5 sm:px-6 text-center">
+          <div data-hero-eyebrow className="inline-flex flex-col items-center gap-2">
+            <span className={`text-[15px] font-semibold leading-[1.35] ${eyebrowColorClass}`}>
+              Pusat Keunggulan
+            </span>
+            <span aria-hidden="true" className="w-6 h-[2px] rounded-full bg-[var(--gold-500)]" />
+          </div>
 
-        {isLeadTile && clipEnabled && mediaConfig.clip && !prefersReducedMotion && (
-          <video
-            ref={clipVideoRef}
-            src={mediaConfig.clip.src}
-            poster={mediaConfig.clip.poster}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="none"
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-          />
-        )}
-      </>
+          <h1
+            id={headingId}
+            className={`mt-4 font-display font-semibold text-[clamp(40px,5.6vw,72px)] leading-[1.05] tracking-[-0.03em] [text-wrap:balance] mx-auto ${h1ColorClass}`}
+          >
+            SMK Negeri 3 Yogyakarta
+          </h1>
+
+          <p className={`mt-4 text-[clamp(19px,1.55vw,21px)] leading-[1.45] max-w-[52ch] mx-auto font-normal ${subtitleColorClass}`}>
+            Sekolah berbasis ketarunaan, kewirausahaan, teknologi &amp; budaya.
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+            <Link
+              href="/kabar?category=SPMB"
+              className="inline-flex items-center justify-center h-[52px] min-h-[44px] px-7 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-[var(--brand-on-fill)] text-[15px] font-semibold shadow-[var(--shadow-brand)] transition-[background-color,transform,box-shadow] duration-200 ease-apple active:scale-[0.98]"
+            >
+              Info SPMB 2026
+            </Link>
+
+            <button
+              ref={heroTriggerRef}
+              type="button"
+              onClick={() => openVideoModal(heroTriggerRef.current)}
+              className={`group inline-flex items-center gap-2 min-h-[44px] px-2 text-[15px] font-semibold transition-colors duration-200 ${videoLabelColorClass}`}
+            >
+              <Play className="w-4 h-4 fill-current shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <span className="group-hover:underline underline-offset-4">Putar video profil</span>
+            </button>
+          </div>
+        </div>
+
+        <div data-hero-stats className="w-[min(1200px,calc(100%-48px))] mx-auto mt-10 sm:mt-11">
+          <FactList items={heroFacts} surface={surface} size="lg" reveal={false} />
+          {renderPartnerLine("mt-[clamp(48px,6vw,72px)]")}
+        </div>
+
+        {renderVideoModal()}
+      </section>
     );
-  };
+  }
+
+  // ---------------------------------------------------------------------------
+  // CONCEPT "FORMASI": Cutout Silhouette (default) + Card Fallback + Mobile
+  // ---------------------------------------------------------------------------
+  const isCardSilhouette = activeSilhouette === "card";
+  const focalDesktop = `${activePhoto.focal.x}% ${activePhoto.focal.y}%`;
+  const focalMobile = activePhoto.focalMobile
+    ? `${activePhoto.focalMobile.x}% ${activePhoto.focalMobile.y}%`
+    : focalDesktop;
+  const activeFocal = isDesktopBreakpoint ? focalDesktop : focalMobile;
+
+  const ranks = isMobileNarrow ? BARISAN_OFFSETS_MOBILE : BARISAN_OFFSETS_DESKTOP;
+  const rankCount = ranks.length;
+
+  const upperSurfaceClass = isDark
+    ? "hero-formasi-upper hero-formasi-dark text-[var(--text-dark)]"
+    : "hero-formasi-upper text-[var(--text)] dark:text-[var(--text-dark)]";
 
   return (
     <section
+      ref={sectionRef}
       id={isDark ? undefined : "beranda"}
-      data-hero-mode={isBentoMode ? "bento" : "typographic"}
-      data-dev-preview={showDevPlaceholders ? "true" : undefined}
+      data-hero-mode={isCardSilhouette ? "formasi-card" : "formasi-cutout"}
+      data-clip-ready={
+        !isCardSilhouette && cutoutClipPath ? "true" : undefined
+      }
       aria-labelledby={headingId}
-      className={`${surfaceClass} pt-[calc(var(--nav-top)+var(--nav-h)+clamp(32px,3.6vw,52px))] pb-[var(--hero-pb)] w-full max-w-full`}
+      className={`${upperSurfaceClass} pt-[calc(var(--hero-nav-bottom)+var(--hero-gap))] w-full max-w-full`}
     >
-      {/* 1. Centered Editorial Content Stack */}
-      <div className="max-w-[1040px] mx-auto px-5 sm:px-6 text-center">
+      {/* Flat Hero Band (Navbar -> Colophon bottom) */}
+      <div className="hero-formasi-grid">
+        {/* 1. TEXT BLOCK (DOM first -> Eyebrow, 2-line H1, Subtitle, CTA) */}
         <div
-          data-hero-eyebrow
-          className="inline-flex flex-col items-center gap-2"
+          ref={cutoutBlockRef}
+          data-hero-cutout
+          className={
+            isCardSilhouette
+              ? [
+                  "contents",
+                  "min-[900px]:flex min-[900px]:flex-col min-[900px]:items-start",
+                  "min-[900px]:col-span-1 min-[900px]:col-start-1 min-[900px]:row-start-1 min-[900px]:self-end min-[900px]:z-10",
+                  "min-[900px]:m-6 min-[900px]:p-8 min-[900px]:rounded-[28px] min-[900px]:bg-[var(--hero-bg)] min-[900px]:border-[0.5px] min-[900px]:border-[var(--hairline)] min-[900px]:shadow-[var(--shadow-card)]",
+                ].join(" ")
+              : [
+                  "contents",
+                  "min-[900px]:flex min-[900px]:flex-col min-[900px]:items-start",
+                  "min-[900px]:col-start-1 min-[900px]:row-start-1 min-[900px]:self-end min-[900px]:z-10",
+                  "min-[900px]:relative min-[900px]:pl-[var(--hero-logo-offset)] min-[900px]:pr-8 min-[900px]:pt-10 min-[900px]:pb-8",
+                  cutoutClipPath
+                    ? "min-[900px]:bg-transparent"
+                    : "hero-cutout-corner-tl hero-cutout-corner-br min-[900px]:bg-[var(--hero-bg)] min-[900px]:rounded-tr-[var(--hero-r-in)]",
+                ].join(" ")
+          }
         >
-          <span
-            className={`text-[15px] font-semibold leading-[1.35] tracking-normal ${eyebrowColorClass}`}
+          {/* Eyebrow + Gold accent bar */}
+          <div
+            data-hero-eyebrow
+            style={{ animationDelay: "0ms" }}
+            className="hero-barisan-text-item col-span-2 row-start-3 pt-7 min-[900px]:pt-0 inline-flex flex-col items-start gap-2"
           >
-            {eyebrowLabel}
-          </span>
-          <span
-            aria-hidden="true"
-            className="w-6 h-[2px] rounded-full bg-[var(--gold-500)]"
+            <span className={`text-[15px] font-semibold leading-[1.35] ${eyebrowColorClass}`}>
+              Pusat Keunggulan
+            </span>
+            <span aria-hidden="true" className="w-6 h-[2px] rounded-full bg-[var(--gold-500)]" />
+          </div>
+
+          {/* Two-line H1 broken cleanly after "3" */}
+          <h1
+            id={headingId}
+            style={{ animationDelay: "60ms" }}
+            className={`hero-barisan-text-item col-span-2 row-start-4 mt-4 font-display font-semibold text-[clamp(40px,7.2vw,56px)] min-[900px]:text-[clamp(44px,min(5.2vw,8vh),76px)] leading-[1.04] tracking-[-0.03em] [text-wrap:balance] ${h1ColorClass}`}
+          >
+            SMK Negeri 3 <br aria-hidden="true" />
+            Yogyakarta
+          </h1>
+
+          {/* Subtitle */}
+          <p
+            style={{ animationDelay: "120ms" }}
+            className={`hero-barisan-text-item col-span-2 row-start-5 mt-4 text-[19px] leading-[1.45] max-w-[40ch] font-normal ${subtitleColorClass}`}
+          >
+            Sekolah berbasis ketarunaan, kewirausahaan, teknologi &amp; budaya.
+          </p>
+
+          {/* Primary Pill CTA ("Info SPMB 2026") */}
+          <div
+            style={{ animationDelay: "180ms" }}
+            className="hero-barisan-text-item col-start-1 row-start-6 mt-7 min-[900px]:mt-7"
+          >
+            <Link
+              href="/kabar?category=SPMB"
+              className="inline-flex items-center justify-center h-[52px] min-h-[44px] px-7 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-[var(--brand-on-fill)] text-[15px] font-semibold shadow-[var(--shadow-brand)] transition-[background-color,transform,box-shadow] duration-200 ease-apple active:scale-[0.98] whitespace-nowrap"
+            >
+              Info SPMB 2026
+            </Link>
+          </div>
+        </div>
+
+        {/* 2. PHOTO STAGE & CAPTION (<figure>) */}
+        <figure className="contents">
+          <div
+            ref={stageMediaRef}
+            data-hero-stage
+            style={
+              !isCardSilhouette && cutoutClipPath
+                ? { clipPath: cutoutClipPath }
+                : undefined
+            }
+            className={[
+              "hero-stage-media relative overflow-hidden bg-[var(--sage-100)] dark:bg-[#15241C]",
+              "col-span-2 row-start-1 w-full aspect-square min-[601px]:aspect-[16/10] rounded-[28px] border-[0.5px] border-[var(--hairline)]",
+              "min-[900px]:col-span-full min-[900px]:row-start-1 min-[900px]:h-full min-[900px]:aspect-auto min-[900px]:rounded-[36px] min-[900px]:border-0",
+            ].join(" ")}
+          >
+            {/* Primary LCP Photo (zero overlay/tint/badge) */}
+            <img
+              ref={stageImgRef}
+              src={activePhoto.src}
+              srcSet={activePhoto.srcset}
+              sizes="(min-width: 900px) calc(100vw - 48px), calc(100vw - 32px)"
+              alt={activePhoto.alt}
+              width={activePhoto.width}
+              height={activePhoto.height}
+              fetchPriority="high"
+              loading="eager"
+              decoding="sync"
+              style={{
+                objectPosition: activeFocal,
+                transformOrigin: activeFocal,
+              }}
+              className={`hero-lcp-base w-full h-full object-cover ${
+                activePhoto.scrollScale !== false && !prefersReducedMotion
+                  ? "hero-formasi-scroll-scale"
+                  : ""
+              }`}
+            />
+
+            {/* Signature "Barisan" Intro Ranks (DOM removed once animation completes) */}
+            {showBarisan && (
+              <div
+                aria-hidden="true"
+                data-barisan-intro
+                style={{
+                  gridTemplateColumns: `repeat(${rankCount}, minmax(0, 1fr))`,
+                }}
+                className="hero-barisan-stage absolute inset-0 z-10 grid bg-[var(--sage-100)] dark:bg-[#15241C] pointer-events-none"
+              >
+                {ranks.map((offsetPx, idx) => (
+                  <div
+                    key={idx}
+                    style={
+                      {
+                        "--rank-offset": `${offsetPx}px`,
+                        animationDelay: `${idx * 55}ms`,
+                      } as React.CSSProperties
+                    }
+                    className="hero-barisan-rank relative h-full overflow-hidden"
+                  >
+                    <img
+                      src={activePhoto.src}
+                      srcSet={activePhoto.srcset}
+                      sizes="(min-width: 900px) calc(100vw - 48px), calc(100vw - 32px)"
+                      alt=""
+                      width={activePhoto.width}
+                      height={activePhoto.height}
+                      decoding="sync"
+                      style={{
+                        width: `${rankCount * 100}%`,
+                        left: `-${idx * 100}%`,
+                        objectPosition: activeFocal,
+                      }}
+                      className="absolute top-0 h-full max-w-none object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Forced-colors outline helper so Stage boundary remains sharp in Windows High Contrast */}
+            {cutoutPathSvg && (
+              <svg
+                aria-hidden="true"
+                viewBox={`0 0 ${cutoutPathSvg.w} ${cutoutPathSvg.h}`}
+                preserveAspectRatio="none"
+                className="hero-forced-outline hidden absolute inset-0 w-full h-full pointer-events-none z-20"
+              >
+                <path
+                  d={cutoutPathSvg.d}
+                  fill="none"
+                  stroke="CanvasText"
+                  strokeWidth="2"
+                />
+              </svg>
+            )}
+          </div>
+
+          {/* Caption (Mobile: below photo row 2 | Desktop: Colophon Right left-aligned to cutout right edge) */}
+          {activePhoto.caption && (
+            <figcaption
+              data-hero-caption
+              className={[
+                "col-span-2 row-start-2 mt-3 text-[13px] leading-[1.4]",
+                "min-[900px]:col-start-2 min-[900px]:col-span-1 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:pt-[28px] min-[900px]:pr-[215px] min-[900px]:text-[14px] min-[900px]:max-w-[48ch] line-clamp-2",
+                subtitleColorClass,
+              ].join(" ")}
+            >
+              {activePhoto.caption}
+            </figcaption>
+          )}
+        </figure>
+
+        {/* 3. STATS ROW (Mobile row 7 -> Desktop Colophon Left directly beneath Cutout) */}
+        <div
+          data-hero-stats
+          className="col-span-2 row-start-7 mt-9 min-[900px]:col-span-1 min-[900px]:col-start-1 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:pr-7"
+        >
+          <FactList
+            items={heroFacts}
+            surface={surface}
+            size="md"
+            layout="colophon"
+            reveal={false}
           />
         </div>
 
-        <h1
-          id={headingId}
-          className={`mt-4 font-display font-semibold text-[clamp(40px,5.6vw,72px)] leading-[1.05] tracking-[-0.03em] [text-wrap:balance] mx-auto ${h1ColorClass}`}
+        {/* 4. VIDEO CONTROL (Mobile: inline beside Info SPMB in row 6 | Desktop: right edge of Colophon Right) */}
+        <div
+          data-hero-video-control
+          className="col-start-2 row-start-6 mt-7 justify-self-start min-[900px]:col-start-2 min-[900px]:row-start-2 min-[900px]:mt-0 min-[900px]:pt-[22px] min-[900px]:justify-self-end min-[900px]:self-start"
         >
-          {heroHeadline}
-        </h1>
-
-        <p
-          className={`mt-4 text-[clamp(19px,1.55vw,21px)] leading-[1.45] max-w-[52ch] mx-auto font-normal ${subtitleColorClass}`}
-        >
-          Sekolah berbasis ketarunaan, kewirausahaan, teknologi &amp; budaya.
-        </p>
-
-        {/* Exactly Two Hero Actions */}
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-          <Link
-            href="/kabar?category=SPMB"
-            className="inline-flex items-center justify-center h-[52px] min-h-[44px] px-7 rounded-full bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-[var(--brand-on-fill)] text-[15px] font-semibold shadow-[var(--shadow-brand)] transition-[background-color,transform,box-shadow] duration-200 ease-apple active:scale-[0.98]"
-          >
-            Info SPMB 2026
-          </Link>
-
           <button
             ref={heroTriggerRef}
             type="button"
             onClick={() => openVideoModal(heroTriggerRef.current)}
-            className={`group inline-flex items-center gap-2 min-h-[44px] px-2 text-[15px] font-semibold transition-colors duration-200 ${secondaryLinkColorClass}`}
+            className={`group inline-flex items-center gap-2.5 min-h-[44px] py-1 text-[15px] min-[900px]:text-[16px] font-semibold transition-colors duration-200 whitespace-nowrap ${videoLabelColorClass}`}
           >
-            <Play className="w-4 h-4 fill-current shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="inline-flex items-center justify-center min-[900px]:w-10 min-[900px]:h-10 min-[900px]:rounded-full min-[900px]:bg-[var(--brand-600)] min-[900px]:text-white transition-transform duration-200 ease-apple group-hover:scale-[1.06] motion-reduce:transform-none"
+            >
+              <Play className="w-4 h-4 fill-current shrink-0 min-[900px]:ml-0.5" strokeWidth={1.5} />
+            </span>
             <span className="group-hover:underline underline-offset-4">
               Putar video profil
             </span>
@@ -451,231 +863,14 @@ export default function HeroSection({
         </div>
       </div>
 
-      {/* 2. Mode BENTO (rendered ONLY when real photos exist, or in dev with slot preview flag) */}
-      {isBentoMode && (
-        <div
-          data-hero-bento
-          className="mt-10 w-[min(1200px,calc(100%-48px))] mx-auto"
-        >
-          <div
-            ref={bentoWrapRef}
-            className="hero-bento-scroll md:grid md:grid-cols-12 md:gap-[14px] md:[grid-template-rows:repeat(2,clamp(200px,22vw,300px))]"
-          >
-            {/* Tile A: Columns 1-7, Rows 1-2 */}
-            <div
-              style={tileRevealStyle(0)}
-              className={`relative w-full aspect-[16/10] md:aspect-auto md:col-span-7 md:row-span-2 rounded-[20px] md:rounded-[28px] border-[0.5px] ${hairlineTileClass} hero-bento-shadow overflow-hidden ${tileRevealClass}`}
-            >
-              {renderTileContent(
-                "a",
-                mediaConfig.tiles.a,
-                "(min-width: 768px) 58vw, 100vw",
-                true
-              )}
-
-              {/* Sole allowed control on Tile A (bottom-left 16px inset glass pill) */}
-              <button
-                ref={tileTriggerRef}
-                type="button"
-                onClick={() => openVideoModal(tileTriggerRef.current)}
-                className="hero-glass-pill absolute bottom-4 left-4 inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full text-[13px] sm:text-[14px] font-semibold text-[var(--brand-900)] shadow-[var(--shadow-sm)] transition-[transform,background-color] duration-200 ease-apple active:scale-[0.98]"
-              >
-                <Play className="w-3.5 h-3.5 fill-current shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                <span>Putar video profil</span>
-              </button>
-            </div>
-
-            {/* Tiles B, C, D: Horizontal scroll-snap on mobile, grid slots on >=768px */}
-            <div className="mt-3.5 flex gap-3 overflow-x-auto snap-x snap-mandatory hide-scrollbar md:contents">
-              {/* Tile B: Columns 8-12, Row 1 */}
-              <div
-                style={tileRevealStyle(1)}
-                className={`group shrink-0 w-[72%] aspect-[4/3] snap-start md:w-auto md:aspect-auto md:col-span-5 md:row-span-1 rounded-[20px] md:rounded-[28px] border-[0.5px] ${hairlineTileClass} hero-bento-shadow overflow-hidden md:hover:-translate-y-1 md:hover:shadow-[var(--shadow-float)] motion-reduce:transform-none ${tileRevealClass}`}
-              >
-                {renderTileContent(
-                  "b",
-                  mediaConfig.tiles.b,
-                  "(min-width: 768px) 40vw, 72vw",
-                  false
-                )}
-              </div>
-
-              {/* Tile C: Columns 8-10 (or 8-12 when Tile D absent), Row 2 */}
-              <div
-                style={tileRevealStyle(2)}
-                className={`group shrink-0 w-[72%] aspect-[4/3] snap-start md:w-auto md:aspect-auto ${
-                  hasTileD ? "md:col-span-3" : "md:col-span-5"
-                } md:row-span-1 rounded-[20px] md:rounded-[28px] border-[0.5px] ${hairlineTileClass} hero-bento-shadow overflow-hidden md:hover:-translate-y-1 md:hover:shadow-[var(--shadow-float)] motion-reduce:transform-none ${tileRevealClass}`}
-              >
-                {renderTileContent(
-                  "c",
-                  mediaConfig.tiles.c,
-                  hasTileD
-                    ? "(min-width: 768px) 25vw, 72vw"
-                    : "(min-width: 768px) 40vw, 72vw",
-                  false
-                )}
-              </div>
-
-              {/* Tile D (optional portrait crop): Columns 11-12, Row 2 */}
-              {hasTileD && (
-                <div
-                  style={tileRevealStyle(3)}
-                  className={`group shrink-0 w-[72%] aspect-[4/3] snap-start md:w-auto md:aspect-auto md:col-span-2 md:row-span-1 rounded-[20px] md:rounded-[28px] border-[0.5px] ${hairlineTileClass} hero-bento-shadow overflow-hidden md:hover:-translate-y-1 md:hover:shadow-[var(--shadow-float)] motion-reduce:transform-none ${tileRevealClass}`}
-                >
-                  {renderTileContent(
-                    "d",
-                    tileDAsset,
-                    "(min-width: 768px) 18vw, 72vw",
-                    false
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Stats Row (<FactList size="lg">) + Centered DUDIKA Partner Line */}
-      <div
-        data-hero-stats
-        className={`w-[min(1200px,calc(100%-48px))] mx-auto ${
-          isBentoMode ? "mt-12 sm:mt-14" : "mt-10 sm:mt-11"
-        }`}
-      >
-        <FactList
-          items={heroFacts}
-          surface={surface}
-          size="lg"
-          reveal={isBentoMode}
-        />
-
-        {/* Calm Centered DUDIKA Partner Line */}
-        <div
-          data-hero-partners
-          className="mt-[clamp(48px,6vw,72px)] text-center"
-        >
-          <Eyebrow
-            as="p"
-            surface={surface}
-            className="text-center mb-3"
-          >
-            Jejaring kemitraan DUDIKA
-          </Eyebrow>
-
-          <ul
-            role="list"
-            className={`flex flex-col sm:flex-row flex-wrap items-center justify-center gap-y-2 text-[17px] font-medium leading-[1.4] ${partnerTextColorClass}`}
-          >
-            {DUDIKA_PARTNERS.map((partner, idx) => (
-              <li
-                key={partner}
-                className="flex items-center justify-center"
-              >
-                {idx > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className={`hidden sm:inline-block w-[0.5px] h-4 mx-5 ${partnerDividerClass}`}
-                  />
-                )}
-                <span>{partner}</span>
-              </li>
-            ))}
-          </ul>
+      {/* Gradient Band strictly BELOW Colophon through Partner Line */}
+      <div className="hero-formasi-partner-grad pt-[clamp(56px,6vw,88px)] pb-[var(--hero-pb)]">
+        <div className="w-[var(--hero-width,min(var(--nav-max),calc(100%-32px)))] mx-auto">
+          {renderPartnerLine()}
         </div>
       </div>
 
-      {/* 4. Accessible Video Modal Sheet (Radius 28, Solid/Sharp Click-to-Load YouTube-NoCookie Facade) */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
-          onClick={closeVideoModal}
-        >
-          <div
-            ref={modalRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="hero-video-title"
-            className="w-full max-w-5xl bg-[var(--surface)] text-[var(--text)] rounded-[28px] overflow-hidden shadow-[var(--shadow-float)] border-[0.5px] border-[var(--hairline)] animate-fadeIn"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-5 sm:px-6 py-4 border-b-[0.5px] border-[var(--hairline)] flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <span className="text-[13px] font-semibold text-[var(--brand-700)] block">
-                  Profil sekolah
-                </span>
-                <h2
-                  id="hero-video-title"
-                  className="font-semibold text-[16px] sm:text-[18px] text-[var(--brand-900)] truncate"
-                >
-                  Profil Resmi SMK Negeri 3 Yogyakarta
-                </h2>
-              </div>
-              <button
-                ref={modalCloseRef}
-                type="button"
-                onClick={closeVideoModal}
-                className="w-11 h-11 rounded-full hover:bg-[var(--surface-secondary)] text-[var(--text-2)] hover:text-[var(--brand-900)] flex items-center justify-center transition-colors shrink-0"
-                aria-label="Tutup pemutar video"
-              >
-                <X className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="aspect-video w-full bg-[var(--brand-900)] relative overflow-hidden">
-              {modalEmbedLoaded ? (
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`}
-                  title="Profil Resmi SMK Negeri 3 Yogyakarta"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                  className="w-full h-full border-0"
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setModalEmbedLoaded(true)}
-                  aria-label="Muat dan putar video profil resmi SMK Negeri 3 Yogyakarta di YouTube"
-                  className="group relative w-full h-full flex flex-col items-center justify-center p-6 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
-                >
-                  {modalPosterSharp && mediaConfig.clip && (
-                    <img
-                      src={mediaConfig.clip.poster}
-                      alt="Cuplikan Video Profil Resmi SMK Negeri 3 Yogyakarta"
-                      width={1280}
-                      height={720}
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
-                  )}
-                  <span
-                    aria-hidden="true"
-                    className="hero-glass-pill relative z-10 w-[72px] h-[72px] rounded-full shadow-[var(--shadow-float)] flex items-center justify-center text-[var(--brand-900)] transition-transform duration-200 ease-apple group-hover:scale-105 group-active:scale-95"
-                  >
-                    <Play className="w-7 h-7 fill-current ml-0.5" strokeWidth={1.5} />
-                  </span>
-                  <span className="relative z-10 mt-4 text-[15px] font-medium text-[var(--text-dark)]">
-                    Putar video profil resmi (YouTube)
-                  </span>
-                </button>
-              )}
-            </div>
-
-            <div className="px-5 sm:px-6 py-3.5 border-t-[0.5px] border-[var(--hairline)] flex flex-wrap items-center justify-between gap-3 text-[13px] text-[var(--text-2)]">
-              <span>Pusat Keunggulan Ketarunaan &amp; Teknologi D.I. Yogyakarta</span>
-              <a
-                href={`https://www.youtube.com/watch?v=${videoId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold text-[var(--brand-700)] hover:underline underline-offset-4 min-h-[36px]"
-              >
-                <span>Buka di YouTube</span>
-                <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {renderVideoModal()}
     </section>
   );
 }

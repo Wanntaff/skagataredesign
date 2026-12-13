@@ -72,11 +72,23 @@
   --shadow-float: 0 2px 8px rgba(4, 52, 36, 0.08), 0 12px 32px rgba(4, 52, 36, 0.11), 0 28px 64px rgba(4, 52, 36, 0.09);
   --shadow-brand: 0 4px 14px rgba(15, 46, 34, 0.14), 0 12px 28px rgba(0, 114, 73, 0.16);
 
+  /* Hero "Formasi" Geometry & Theme Tokens */
+  --hero-edge: max(16px, calc((100vw - var(--nav-max)) / 2));
+  --hero-width: min(var(--nav-max), calc(100vw - 32px));
+  --hero-nav-bottom: 80px;
+  --hero-logo-offset: 13px;
+  --hero-gap: 12px;
+  --hero-r: 36px;
+  --hero-r-in: 28px;
+  --cut-w: clamp(440px, 40vw, 600px);
+  --colophon-h: 144px;
+  --hero-bg: var(--mint-50);
+
   /* Scale & Measure */
   --container-max: 1200px;
   --section-py: clamp(96px, 12vw, 160px);
-  --hero-pb: clamp(36px, 3vw, 44px);
-  --hero-next-pt: clamp(48px, 3.8vw, 56px);
+  --hero-pb: clamp(32px, 2.8vw, 40px);
+  --hero-next-pt: clamp(44px, 3.4vw, 52px);
   --measure-prose: 64ch;
 
   /* Typography */
@@ -85,7 +97,7 @@
   --font-quote-serif: var(--font-serif), Georgia, serif;
   --font-javanese: var(--font-aksara), "Noto Sans Javanese", var(--font-system-sans);
 
-  /* Scale & Measure (hero gradient layer definitions below in CSS rules) */
+/* Scale & Measure tokens defined above */
 
   /* Shape */
   --radius-control: 12px;
@@ -207,7 +219,13 @@
   border-color: var(--hairline);
 }
 
-/* Subtle Hero Vertical Surface Transition (zero blobs/mesh/glow) */
+@media (max-width: 1223px) {
+  :root {
+    --hero-nav-bottom: 72px;
+    --hero-logo-offset: 9px;
+  }
+}
+
 .hero-surface-light {
   background-color: var(--mint-50);
   background-image: linear-gradient(180deg, var(--mint-50) 0%, var(--ivory-50) 100%);
@@ -217,6 +235,148 @@
 .dark .hero-surface-light {
   background-color: var(--surface-dark);
   background-image: linear-gradient(180deg, var(--surface-dark) 0%, var(--elevated-dark) 100%);
+}
+
+/* Flat Formasi upper band -> Partner gradient strictly below Colophon */
+.hero-formasi-upper {
+  background-color: var(--hero-bg);
+}
+
+.hero-formasi-dark,
+.dark .hero-formasi-upper {
+  --hero-bg: var(--surface-dark);
+  background-color: var(--surface-dark);
+}
+
+.hero-formasi-partner-grad {
+  background-color: var(--mint-50);
+  background-image: linear-gradient(180deg, var(--mint-50) 0%, var(--ivory-50) 100%);
+}
+
+.hero-formasi-dark .hero-formasi-partner-grad,
+.dark .hero-formasi-partner-grad {
+  background-color: var(--surface-dark);
+  background-image: none;
+}
+
+/* Formasi Responsive Grid (<900px stacked stack -> >=900px carved Cutout + Colophon) */
+.hero-formasi-grid {
+  width: var(--hero-width, min(var(--nav-max), calc(100% - 32px)));
+  margin-left: auto;
+  margin-right: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 0;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .hero-formasi-grid {
+    grid-template-columns: var(--cut-w) minmax(0, 1fr);
+    grid-template-rows: clamp(480px, calc(100svh - var(--hero-nav-bottom) - var(--hero-gap) - var(--colophon-h)), 780px) auto;
+    column-gap: 0;
+    row-gap: 0;
+    align-items: stretch;
+  }
+}
+
+/* Inverted-radius CSS progressive cutout corners before JS clip-path mounts */
+.hero-cutout-corner-tl::before,
+.hero-cutout-corner-br::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .hero-cutout-corner-tl::before {
+    left: 0;
+    bottom: calc(100% - 1px);
+    width: var(--hero-r);
+    height: calc(var(--hero-r) + 1px);
+    background-image: radial-gradient(circle at 100% 0, transparent calc(var(--hero-r) - 0.5px), var(--hero-bg) calc(var(--hero-r) + 0.25px));
+  }
+
+  .hero-cutout-corner-br::after {
+    left: calc(100% - 1px);
+    bottom: 0;
+    width: calc(var(--hero-r-in) + 1px);
+    height: var(--hero-r-in);
+    background-image: radial-gradient(circle at 100% 0, transparent calc(var(--hero-r-in) - 0.5px), var(--hero-bg) calc(var(--hero-r-in) + 0.25px));
+  }
+
+  [data-clip-ready="true"] .hero-cutout-corner-tl::before,
+  [data-clip-ready="true"] .hero-cutout-corner-br::after {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .hero-stage-media {
+    outline: 1px solid CanvasText;
+  }
+  .hero-forced-outline {
+    display: block !important;
+  }
+}
+
+/* Signature Barisan Intro (<= 1.0s total, pure transform + opacity) */
+@keyframes barisanRankSettle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, var(--rank-offset, 24px), 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-barisan-rank {
+  animation: barisanRankSettle 615ms var(--ease-apple) both;
+  will-change: transform, opacity;
+}
+
+html.hero-barisan-pending .hero-lcp-base {
+  opacity: 0;
+}
+
+@keyframes barisanTextSettle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.hero-barisan-pending .hero-barisan-text-item {
+  animation: barisanTextSettle 600ms var(--ease-apple) both;
+  will-change: transform, opacity;
+}
+
+/* Scroll Scale 1.00 -> 1.05 over first 70vh anchored to focal point */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes heroFormasiScrollScale {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: scale(1.05);
+      }
+    }
+
+    .hero-formasi-scroll-scale {
+      animation: heroFormasiScrollScale linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0vh 70vh;
+      will-change: transform;
+    }
+  }
 }
 
 .hero-bento-shadow {

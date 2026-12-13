@@ -1,136 +1,84 @@
-export type HeroTileSlot = "a" | "b" | "c" | "d";
+export type HeroSilhouetteMode = "cutout" | "card";
 
-export interface HeroTileAsset {
+export interface HeroPhotoConfig {
   src: string;
-  alt: string;
+  srcset?: string;
   width: number;
   height: number;
-  focal?: string;
-  srcset?: string;
-}
-
-export interface HeroClipConfig {
-  src: string;
-  poster: string;
-  enabled: boolean;
-  posterWidth?: number;
-  logoFree?: boolean;
-}
-
-export interface HeroMediaConfig {
-  tiles: {
-    a?: HeroTileAsset;
-    b?: HeroTileAsset;
-    c?: HeroTileAsset;
-    d?: HeroTileAsset;
-  };
-  clip?: HeroClipConfig;
+  alt: string;
+  focal: { x: number; y: number };
+  focalMobile?: { x: number; y: number };
+  caption?: string;
+  credit?: string;
+  silhouette?: HeroSilhouetteMode;
+  intro?: boolean;
+  scrollScale?: boolean;
 }
 
 /**
- * Konfigurasi foto Hero & video klip ambient beranda SMKN 3 Yogyakarta.
- * - Mode TYPOGRAPHIC aktif otomatis jika `a`, `b`, atau `c` belum diisi.
- * - Mode BENTO aktif otomatis begitu `a`, `b`, dan `c` terisi (`d` opsional).
- * - `clip.enabled` wajib tetap `false` sampai tersedia klip >=1080p yang terang,
- *   stabil, bebas logo bawaan, dan memiliki poster tajam.
+ * Konfigurasi utama foto Hero konsep "FORMASI" SMK Negeri 3 Yogyakarta.
+ * Sumber foto: `public/media/hero/hero-a.webp` (`1918x1069` px -> dioptimalkan menjadi varian
+ * 828w `79.6 KB`, 1280w `157.3 KB`, 1918w `215.8 KB`).
+ * Catatan dev validator: foto asli berukuran 1918px (< 2400px), sehingga validator dev
+ * mencatat `console.warn` non-blocking sebagai pengingat peningkatan foto beresolusi lebih tinggi nanti.
  */
-export const heroMedia: HeroMediaConfig = {
-  tiles: {},
-  clip: {
-    src: "/media/school/hero-bg.mp4",
-    poster: "/media/school/video-profil.webp",
-    enabled: false,
-    posterWidth: 480,
-    logoFree: false,
-  },
+export const heroPhoto: HeroPhotoConfig = {
+  src: "/media/hero/hero-formasi-1918.webp",
+  srcset:
+    "/media/hero/hero-formasi-828.webp 828w, /media/hero/hero-formasi-1280.webp 1280w, /media/hero/hero-formasi-1918.webp 1918w",
+  width: 1918,
+  height: 1069,
+  alt: "Pandangan udara barisan taruna berseragam hijau pada upacara pelantikan di lapangan SMK Negeri 3 Yogyakarta",
+  focal: { x: 66, y: 56 },
+  focalMobile: { x: 64, y: 58 },
+  caption: "Upacara pelantikan taruna angkatan II, 2024",
+  silhouette: "cutout",
+  // LCP guard: disabled in production because 4G intro added +476ms to hero-lcp-base LCP (4296ms vs 3820ms static)
+  intro: false,
+  scrollScale: true,
 };
 
-export function hasCompleteBentoTiles(config: HeroMediaConfig): boolean {
-  return Boolean(config.tiles.a?.src && config.tiles.b?.src && config.tiles.c?.src);
+export function hasValidHeroPhoto(photo?: HeroPhotoConfig | null): photo is HeroPhotoConfig {
+  return Boolean(
+    photo &&
+      typeof photo.src === "string" &&
+      photo.src.trim().length > 0 &&
+      typeof photo.alt === "string" &&
+      photo.alt.trim().length > 0 &&
+      Number.isFinite(photo.width) &&
+      photo.width > 0 &&
+      Number.isFinite(photo.height) &&
+      photo.height > 0
+  );
 }
 
 /**
- * Dev-time non-blocking validator for Hero photography and ambient clip specs.
- * Never throws in any environment and runs no warnings in production.
+ * Dev-time non-blocking validator for Hero Formasi photography specs.
+ * Never throws in any environment and produces zero output in production.
  */
-export function validateHeroMedia(config: HeroMediaConfig): void {
+export function validateHeroPhoto(photo?: HeroPhotoConfig | null): void {
   if (process.env.NODE_ENV === "production") return;
 
-  const { tiles, clip } = config;
-  const hasD = Boolean(tiles.d?.src);
-
-  const slotChecks: {
-    key: HeroTileSlot;
-    asset?: HeroTileAsset;
-    minWidth: number;
-    minRatio: number;
-    maxRatio: number;
-    label: string;
-  }[] = [
-    {
-      key: "a",
-      asset: tiles.a,
-      minWidth: 2400,
-      minRatio: 0.95,
-      maxRatio: 2.1,
-      label: "landscape utama (~4:3)",
-    },
-    {
-      key: "b",
-      asset: tiles.b,
-      minWidth: 1600,
-      minRatio: 1.1,
-      maxRatio: 2.5,
-      label: "landscape lebar (~5:3)",
-    },
-    {
-      key: "c",
-      asset: tiles.c,
-      minWidth: 1600,
-      minRatio: hasD ? 0.7 : 1.15,
-      maxRatio: hasD ? 1.6 : 2.5,
-      label: hasD ? "kotak/lanskap sedang" : "landscape lebar (span 8-12)",
-    },
-    {
-      key: "d",
-      asset: tiles.d,
-      minWidth: 1600,
-      minRatio: 0.45,
-      maxRatio: 0.95,
-      label: "potret vertikal (crop portrait)",
-    },
-  ];
-
-  for (const check of slotChecks) {
-    const asset = check.asset;
-    if (!asset?.src) continue;
-
-    if (!asset.alt || !asset.alt.trim()) {
-      console.warn(`[heroMedia] Tile "${check.key}" tidak memiliki teks alt deskriptif.`);
-    }
-
-    if (!Number.isFinite(asset.width) || asset.width < check.minWidth) {
-      console.warn(
-        `[heroMedia] Tile "${check.key}" terlalu sempit (${asset.width}px < minimum ${check.minWidth}px).`
-      );
-    }
-
-    if (Number.isFinite(asset.width) && Number.isFinite(asset.height) && asset.height > 0) {
-      const ratio = asset.width / asset.height;
-      if (ratio < check.minRatio || ratio > check.maxRatio) {
-        console.warn(
-          `[heroMedia] Tile "${check.key}" memiliki rasio aspek ${ratio.toFixed(
-            2
-          )} di luar rentang ideal slot (${check.label}: ${check.minRatio}–${check.maxRatio}).`
-        );
-      }
-    }
+  if (!photo || !photo.src) {
+    console.warn("[heroPhoto] Konfigurasi heroPhoto kosong; Hero otomatis jatuh ke Mode Typographic.");
+    return;
   }
 
-  if (clip?.enabled) {
-    if (!clip.poster || (clip.posterWidth ?? 0) < 1280 || clip.logoFree === false) {
+  if (!photo.alt || !photo.alt.trim()) {
+    console.warn("[heroPhoto] Properti alt deskriptif wajib diisi.");
+  }
+
+  if (!Number.isFinite(photo.width) || photo.width < 2400) {
+    console.warn(
+      `[heroPhoto] Lebar foto (${photo.width}px) berada di bawah rekomendasi minimum 2400px.`
+    );
+  }
+
+  if (Number.isFinite(photo.width) && Number.isFinite(photo.height) && photo.height > 0) {
+    const ratio = photo.width / photo.height;
+    if (ratio < 1.45 || ratio > 2.15) {
       console.warn(
-        "[heroMedia] clip.enabled aktif, tetapi poster belum >=1280px atau masih memiliki logo bawaan."
+        `[heroPhoto] Rasio aspek foto ${ratio.toFixed(2)} terlalu jauh dari proporsi editorial 16:9 (~1.78).`
       );
     }
   }

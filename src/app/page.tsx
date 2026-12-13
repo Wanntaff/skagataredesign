@@ -1,5 +1,5 @@
 import HeroSection from "@/components/home/HeroSection";
-import { resolveHeroMedia } from "@/lib/heroMedia.server";
+import { resolveHeroPhoto } from "@/lib/heroMedia.server";
 import KetarunaanCards from "@/components/home/KetarunaanCards";
 import PillarStack from "@/components/home/PillarStack";
 import MajorsGrid from "@/components/home/MajorsGrid";
@@ -10,12 +10,12 @@ import CareerBanner from "@/components/home/CareerBanner";
 import TokohQuotes from "@/components/home/TokohQuotes";
 
 export default function HomePage() {
-  const resolvedHeroMedia = resolveHeroMedia();
+  const heroPhotoConfig = resolveHeroPhoto();
 
   return (
     <>
-      {/* 1. Hero & Tabular Stats Row (--bg) */}
-      <HeroSection mediaConfig={resolvedHeroMedia} />
+      {/* 1. Hero "Formasi" & Colophon Stats (--hero-bg -> Partner gradient) */}
+      <HeroSection photoConfig={heroPhotoConfig} />
 
       {/* 2. Quick Links Bento Grid (--bg-alt) */}
       <KetarunaanCards />
