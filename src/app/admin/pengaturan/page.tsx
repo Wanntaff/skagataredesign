@@ -3,18 +3,12 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Settings,
   Check,
   RotateCcw,
   Video,
-  Phone,
-  Mail,
-  MapPin,
-  Sparkles,
   Bot,
   ArrowRight,
   Globe,
-  Sliders,
   Image as ImageIcon,
   Menu,
   Eye,
@@ -23,8 +17,9 @@ import {
 } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import { VideoData } from "@/lib/data-initial";
-import { FacebookIcon, TwitterIcon, InstagramIcon, YoutubeIcon, MailIcon } from "@/components/ui/SocialIcons";
+import { FacebookIcon, TwitterIcon, InstagramIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 import ImageUploadInput from "@/components/admin/ImageUploadInput";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 interface NavMenuItem {
   id: string;
@@ -239,81 +234,69 @@ export default function AdminPengaturanPage() {
   };
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Header */}
-      <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-sm relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-            <Settings className="w-4 h-4" />
-            <span>Konfigurasi & Identitas Sistem</span>
-          </div>
-          <h1 className="font-display font-black text-2xl sm:text-3xl text-white">
-            Pengaturan Situs & Konten Global
-          </h1>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl font-light">
-            Konfigurasi identitas sekolah, branding logo, SEO meta tags, navigasi menu, media sosial resmi, dan video cinema aktif.
-          </p>
-        </div>
-
-        <button
-          onClick={handleReset}
-          className="px-4 py-2 bg-slate-800 hover:bg-rose-900/50 text-slate-300 hover:text-rose-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-700"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset Data Default</span>
-        </button>
-      </div>
+    <div className="admin-page space-y-6">
+      <AdminPageHeader
+        eyebrow="Konfigurasi & identitas sistem"
+        title="Pengaturan Situs & Konten Global"
+        description="Konfigurasi identitas sekolah, branding logo, SEO meta tags, navigasi menu, media sosial resmi, dan video cinema aktif."
+        actions={
+          <button type="button" onClick={handleReset} className="admin-btn-danger">
+            <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+            <span>Reset Data Default</span>
+          </button>
+        }
+      />
 
       {savedMessage && (
-        <div className="p-4 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center gap-2 shadow-sm animate-in fade-in">
-          <Check className="w-4 h-4 text-emerald-700" />
-          <span>Pengaturan situs dan navigasi berhasil disimpan ke database produksi!</span>
+        <div className="p-4 rounded-2xl bg-[var(--brand-50)] border border-[var(--brand-600)]/25 text-[var(--brand-900)] text-[13px] font-medium flex items-center gap-2.5">
+          <Check className="w-4 h-4 text-[var(--brand-ink)] shrink-0" strokeWidth={1.75} />
+          <span>Pengaturan situs dan navigasi berhasil disimpan ke database produksi.</span>
         </div>
       )}
 
-      <div className="grid lg:grid-cols-12 gap-6">
+      <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Main Settings Form */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 min-w-0 space-y-6">
           <form onSubmit={handleSave} className="space-y-6">
             {/* Section 1: Identitas & Logo */}
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 text-xs">
-              <h2 className="font-display font-bold text-base text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
-                <Globe className="w-4 h-4 text-emerald-600" />
-                <span>Identitas Sekolah & Branding</span>
+            <div className="admin-card p-6 sm:p-8 space-y-5">
+              <h2 className="text-[17px] font-semibold text-[var(--brand-900)] pb-3 border-b border-[var(--hairline)] flex items-center gap-2.5">
+                <Globe className="w-4 h-4 text-[var(--brand-ink)]" strokeWidth={1.5} />
+                <span>Identitas Sekolah &amp; Branding</span>
               </h2>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Nama Resmi Sekolah</label>
+                  <label className="admin-label">Nama Resmi Sekolah</label>
                   <input
                     type="text"
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Nama Kepala Sekolah</label>
+                  <label className="admin-label">Nama Kepala Sekolah</label>
                   <input
                     type="text"
                     required
                     value={form.headmaster}
                     onChange={(e) => setForm({ ...form, headmaster: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Tagline & Motto Sekolah</label>
+                <label className="admin-label">Tagline &amp; Motto Sekolah</label>
                 <input
                   type="text"
                   required
                   value={form.motto}
                   onChange={(e) => setForm({ ...form, motto: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
 
@@ -344,61 +327,62 @@ export default function AdminPengaturanPage() {
 
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Nomor Telepon</label>
+                  <label className="admin-label">Nomor Telepon</label>
                   <input
                     type="text"
                     required
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Nomor Fax</label>
+                  <label className="admin-label">Nomor Fax</label>
                   <input
                     type="text"
                     value={form.fax}
                     onChange={(e) => setForm({ ...form, fax: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Alamat Email Resmi</label>
+                  <label className="admin-label">Alamat Email Resmi</label>
                   <input
                     type="email"
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Alamat Kampus</label>
+                <label className="admin-label">Alamat Kampus</label>
                 <textarea
                   rows={2}
                   required
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
 
-              <div className="pt-3 border-t border-slate-100">
-                <div className="flex items-center justify-between mb-1">
-                  <label className="font-semibold text-slate-700 block">
-                    URL Tautan "Skagata Mendengar" (WBS / Saluran Aspirasi & Pengaduan)
+              <div className="pt-4 border-t border-[var(--hairline)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label className="admin-label mb-0">
+                    URL Tautan &quot;Skagata Mendengar&quot; (WBS / Saluran Aspirasi &amp; Pengaduan)
                   </label>
                   <a
                     href={form.mendengarUrl || "https://kamimendengar.skagata.sch.id/"}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] text-emerald-600 hover:text-emerald-700 font-bold hover:underline flex items-center gap-1"
+                    className="text-[12px] text-[var(--brand-ink)] hover:underline font-semibold inline-flex items-center gap-1"
                   >
-                    <span>Uji Buka Tautan &rarr;</span>
+                    <span>Uji Buka Tautan</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </a>
                 </div>
                 <input
@@ -407,88 +391,96 @@ export default function AdminPengaturanPage() {
                   value={form.mendengarUrl || ""}
                   onChange={(e) => setForm({ ...form, mendengarUrl: e.target.value })}
                   placeholder="https://kamimendengar.skagata.sch.id/"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono text-xs"
+                  className="admin-input"
                 />
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[12px] text-[var(--text-secondary)] mt-1.5">
                   Tautan ini otomatis tersinkronisasi ke tombol oranye di Hero Beranda, Topbar, Navbar, Drawer HP, Footer, dan Layanan Publik.
                 </p>
               </div>
             </div>
 
             {/* Section 2: SEO Meta Defaults */}
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 text-xs">
-              <h2 className="font-display font-bold text-base text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
-                <Search className="w-4 h-4 text-emerald-600" />
-                <span>SEO & Meta Tags Penelusuran Mesin Pencari</span>
+            <div className="admin-card p-6 sm:p-8 space-y-5">
+              <h2 className="text-[17px] font-semibold text-[var(--brand-900)] pb-3 border-b border-[var(--hairline)] flex items-center gap-2.5">
+                <Search className="w-4 h-4 text-[var(--brand-ink)]" strokeWidth={1.5} />
+                <span>SEO &amp; Meta Tags Penelusuran Mesin Pencari</span>
               </h2>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Default Meta Title</label>
+                <label className="admin-label">Default Meta Title</label>
                 <input
                   type="text"
                   required
                   value={form.metaTitle}
                   onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Default Meta Description</label>
+                <label className="admin-label">Default Meta Description</label>
                 <textarea
                   rows={2}
                   required
                   value={form.metaDescription}
                   onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Kata Kunci Penelusuran (Keywords)</label>
+                <label className="admin-label">Kata Kunci Penelusuran (Keywords)</label>
                 <input
                   type="text"
                   required
                   value={form.metaKeywords}
                   onChange={(e) => setForm({ ...form, metaKeywords: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
             </div>
 
             {/* Section 3: Navigation Menu Visibility */}
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 text-xs">
-              <h2 className="font-display font-bold text-base text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
-                <Menu className="w-4 h-4 text-emerald-600" />
+            <div className="admin-card p-6 sm:p-8 space-y-5">
+              <h2 className="text-[17px] font-semibold text-[var(--brand-900)] pb-3 border-b border-[var(--hairline)] flex items-center gap-2.5">
+                <Menu className="w-4 h-4 text-[var(--brand-ink)]" strokeWidth={1.5} />
                 <span>Visibilitas Menu Navigasi Website</span>
               </h2>
 
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {navMenus.map((item, index) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200"
+                    className="admin-subcard flex items-center justify-between gap-3 p-3.5"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-[10px]">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-7 h-7 rounded-lg bg-[var(--surface)] border border-[var(--hairline)] text-[var(--brand-900)] font-semibold tabular-nums flex items-center justify-center text-[12px] shrink-0">
                         {index + 1}
                       </span>
-                      <div>
-                        <span className="font-bold text-slate-800 block">{item.label}</span>
-                        <span className="text-[10px] text-slate-400 font-mono">{item.href}</span>
+                      <div className="min-w-0">
+                        <span className="font-semibold text-[14px] text-[var(--brand-900)] block truncate">
+                          {item.label}
+                        </span>
+                        <span className="text-[12px] text-[var(--text-secondary)] block truncate">
+                          {item.href}
+                        </span>
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => toggleNavVisibility(item.id)}
-                      className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-semibold text-[11px] transition ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 min-h-[34px] rounded-full font-semibold text-[12px] transition shrink-0 ${
                         item.isVisible
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-slate-200 text-slate-500"
+                          ? "bg-[var(--brand-50)] text-[var(--brand-ink)] border border-[var(--brand-600)]/25"
+                          : "bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--hairline-strong)]"
                       }`}
                     >
-                      {item.isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                      {item.isVisible ? (
+                        <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      ) : (
+                        <EyeOff className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      )}
                       <span>{item.isVisible ? "Aktif di Navbar" : "Disembunyikan"}</span>
                     </button>
                   </div>
@@ -497,77 +489,74 @@ export default function AdminPengaturanPage() {
             </div>
 
             {/* Section 4: 5 Official Social Media Links */}
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <h2 className="font-display font-bold text-base text-slate-900">
+            <div className="admin-card p-6 sm:p-8 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--hairline)]">
+                <h2 className="text-[17px] font-semibold text-[var(--brand-900)]">
                   5 Kanal Media Sosial Resmi Sekolah
                 </h2>
-                <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-mono font-semibold">
-                  Tampil di Topbar & Footer
+                <span className="text-[12px] font-medium text-[var(--text-secondary)]">
+                  Tampil di footer &amp; portal layanan
                 </span>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1 flex items-center gap-1.5">
-                    <FacebookIcon className="w-3.5 h-3.5 text-blue-600" />
+                  <label className="admin-label flex items-center gap-1.5">
+                    <FacebookIcon className="w-3.5 h-3.5 text-[var(--brand-ink)]" />
                     <span>Facebook URL</span>
                   </label>
                   <input
                     type="url"
                     value={socials.facebook}
                     onChange={(e) => setSocials({ ...socials, facebook: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px]"
+                    className="admin-input"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1 flex items-center gap-1.5">
-                    <TwitterIcon className="w-3.5 h-3.5 text-sky-500" />
+                  <label className="admin-label flex items-center gap-1.5">
+                    <TwitterIcon className="w-3.5 h-3.5 text-[var(--brand-ink)]" />
                     <span>Twitter / X URL</span>
                   </label>
                   <input
                     type="url"
                     value={socials.twitter}
                     onChange={(e) => setSocials({ ...socials, twitter: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px]"
+                    className="admin-input"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1 flex items-center gap-1.5">
-                    <InstagramIcon className="w-3.5 h-3.5 text-pink-600" />
+                  <label className="admin-label flex items-center gap-1.5">
+                    <InstagramIcon className="w-3.5 h-3.5 text-[var(--brand-ink)]" />
                     <span>Instagram URL</span>
                   </label>
                   <input
                     type="url"
                     value={socials.instagram}
                     onChange={(e) => setSocials({ ...socials, instagram: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px]"
+                    className="admin-input"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1 flex items-center gap-1.5">
-                    <YoutubeIcon className="w-3.5 h-3.5 text-red-600" />
+                  <label className="admin-label flex items-center gap-1.5">
+                    <YoutubeIcon className="w-3.5 h-3.5 text-[var(--brand-ink)]" />
                     <span>YouTube Channel URL</span>
                   </label>
                   <input
                     type="url"
                     value={socials.youtube}
                     onChange={(e) => setSocials({ ...socials, youtube: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px]"
+                    className="admin-input"
                   />
                 </div>
               </div>
             </div>
 
             <div className="flex justify-end">
-              <button
-                type="submit"
-                className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center gap-2 shadow-lg shadow-emerald-950/40 text-xs"
-              >
-                <Check className="w-4 h-4" />
+              <button type="submit" className="admin-btn-primary">
+                <Check className="w-4 h-4" strokeWidth={1.75} />
                 <span>Simpan Seluruh Pengaturan Situs</span>
               </button>
             </div>
@@ -575,100 +564,108 @@ export default function AdminPengaturanPage() {
         </div>
 
         {/* Right Column: AI Assistant & Cinema Controller */}
-        <div className="lg:col-span-4 space-y-5">
+        <div className="lg:col-span-4 min-w-0 space-y-6">
           {/* AI Chatbot Card */}
-          <div className="bg-gradient-to-br from-slate-900 via-skagata-950 to-emerald-950 text-white p-6 rounded-3xl border border-emerald-500/30 shadow-sm space-y-3">
-            <div className="flex items-center gap-2.5 text-emerald-400">
-              <Bot className="w-5 h-5 text-emerald-400" />
-              <h3 className="font-display font-bold text-base text-white">
+          <div className="bg-[var(--surface-dark)] text-[var(--text-dark)] p-6 rounded-[24px] border border-[var(--hairline-dark)] shadow-sm space-y-4">
+            <div className="flex items-center gap-2.5 text-[var(--brand-400)]">
+              <Bot className="w-5 h-5" strokeWidth={1.5} />
+              <h3 className="text-[16px] font-semibold text-white">
                 AI Assistant (Skagata Bot)
               </h3>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-[13px] text-[var(--text-secondary-dark)] leading-relaxed">
               Konfigurasi API Key Google AI Studio (Gemini), model AI, kepribadian bot, dan kuis rekomendasi jurusan.
             </p>
             <Link
               href="/admin/ai-chatbot"
-              className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-between shadow"
+              className="admin-btn-primary w-full justify-between"
             >
-              <span>Kelola AI & Kuis Jurusan</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Kelola AI &amp; Kuis Jurusan</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </Link>
           </div>
 
           {/* Media Management Quick Link Card */}
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3 text-xs">
-            <div className="flex items-center gap-2 text-emerald-700 font-bold">
-              <ImageIcon className="w-4 h-4" />
-              <span>Media & Galeri Storage</span>
+          <div className="admin-card p-6 space-y-3">
+            <div className="flex items-center gap-2 text-[var(--brand-900)] font-semibold text-[15px]">
+              <ImageIcon className="w-4 h-4 text-[var(--brand-ink)]" strokeWidth={1.5} />
+              <span>Media &amp; Galeri Storage</span>
             </div>
-            <p className="text-slate-500 leading-relaxed">
+            <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
               Kelola dan unggah gambar logo, kepala sekolah, fasilitas, dan banner dengan kompresi WebP otomatis.
             </p>
             <Link
               href="/admin/media"
-              className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--brand-ink)] hover:underline pt-1"
             >
-              <span>Buka Galeri Media &rarr;</span>
+              <span>Buka Galeri Media</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
           </div>
 
           {/* Video Cinema Controller */}
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 text-skagata-700">
-              <Video className="w-5 h-5 text-emerald-600" />
-              <h3 className="font-display font-bold text-base text-slate-900">
+          <div className="admin-card p-6 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <Video className="w-4 h-4 text-[var(--brand-ink)]" strokeWidth={1.5} />
+              <h3 className="text-[16px] font-semibold text-[var(--brand-900)]">
                 Pemutar Skagata Cinema
               </h3>
             </div>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
               Pilih video default yang langsung dimainkan saat pengunjung membuka halaman beranda:
             </p>
 
-            <div className="space-y-2 text-xs">
-              {videos.map((vid) => (
-                <button
-                  key={vid.id}
-                  onClick={() => setActiveVideoId(vid.id)}
-                  className={`w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between ${
-                    activeVideoId === vid.id
-                      ? "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold"
-                      : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                  }`}
-                >
-                  <span className="truncate">{vid.title}</span>
-                  {activeVideoId === vid.id && (
-                    <span className="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full">
-                      Aktif
-                    </span>
-                  )}
-                </button>
-              ))}
+            <div className="space-y-2">
+              {videos.map((vid) => {
+                const isActive = activeVideoId === vid.id;
+                return (
+                  <button
+                    key={vid.id}
+                    type="button"
+                    onClick={() => setActiveVideoId(vid.id)}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-2xl border transition flex items-center justify-between gap-2 text-[13px] ${
+                      isActive
+                        ? "bg-[var(--brand-50)] border-[var(--brand-600)] text-[var(--brand-900)] font-semibold"
+                        : "bg-[var(--surface-secondary)] border-[var(--hairline)] text-[var(--text)] hover:border-[var(--hairline-strong)]"
+                    }`}
+                  >
+                    <span className="truncate">{vid.title}</span>
+                    {isActive && (
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--brand-ink)] shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-600)]" />
+                        Aktif
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            <form onSubmit={saveVideo} className="border-t border-slate-100 pt-3 space-y-2.5 text-xs">
-              <p className="font-bold text-slate-800">{editingVideoId ? "Edit video" : "Tambah video"}</p>
+            <form onSubmit={saveVideo} className="border-t border-[var(--hairline)] pt-4 space-y-3">
+              <p className="font-semibold text-[14px] text-[var(--brand-900)]">
+                {editingVideoId ? "Edit video" : "Tambah video"}
+              </p>
               <input
                 required
                 value={videoForm.id}
                 disabled={!!editingVideoId}
                 onChange={(e) => setVideoForm({ ...videoForm, id: e.target.value })}
                 placeholder="ID YouTube (contoh: tJhzVg7Nq4g)"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                className="admin-input disabled:opacity-60"
               />
               <input
                 required
                 value={videoForm.title}
                 onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
                 placeholder="Judul video"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                className="admin-input"
               />
               <input
                 value={videoForm.subtitle}
                 onChange={(e) => setVideoForm({ ...videoForm, subtitle: e.target.value })}
                 placeholder="Subjudul"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                className="admin-input"
               />
               <textarea
                 required
@@ -676,20 +673,17 @@ export default function AdminPengaturanPage() {
                 value={videoForm.description}
                 onChange={(e) => setVideoForm({ ...videoForm, description: e.target.value })}
                 placeholder="Deskripsi video"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                className="admin-input"
               />
               <div className="flex gap-2">
-                <button
-                  type="submit"
-                  className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold"
-                >
+                <button type="submit" className="admin-btn-primary flex-1">
                   {editingVideoId ? "Simpan Video" : "Tambah Video"}
                 </button>
                 {editingVideoId && (
                   <button
                     type="button"
                     onClick={resetVideoForm}
-                    className="px-3 py-2 bg-slate-100 rounded-xl font-bold"
+                    className="admin-btn-secondary"
                   >
                     Batal
                   </button>
@@ -697,17 +691,20 @@ export default function AdminPengaturanPage() {
               </div>
             </form>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 pt-2 border-t border-[var(--hairline)]">
               {videos.map((video) => (
-                <div key={`${video.id}-actions`} className="flex items-center gap-1.5 text-[10px]">
-                  <span className="truncate flex-1 text-slate-500">{video.id}</span>
+                <div
+                  key={`${video.id}-actions`}
+                  className="flex items-center gap-2 py-1 text-[12px]"
+                >
+                  <span className="truncate flex-1 text-[var(--text-secondary)]">{video.id}</span>
                   <button
                     type="button"
                     onClick={() => {
                       setEditingVideoId(video.id);
                       setVideoForm(video);
                     }}
-                    className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600"
+                    className="px-2.5 py-1 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--sage-100)] text-[var(--brand-900)] font-medium transition"
                   >
                     Edit
                   </button>
@@ -721,7 +718,7 @@ export default function AdminPengaturanPage() {
                         }
                       }
                     }}
-                    className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600"
+                    className="px-2.5 py-1 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] font-medium transition"
                   >
                     Hapus
                   </button>

@@ -17,9 +17,9 @@ import {
   AlertCircle,
   Cpu,
   Compass,
-  ArrowRight,
 } from "lucide-react";
 import { useCMS } from "@/lib/store";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export default function AdminAiChatbotPage() {
   const { chatbotSettings, updateChatbotSettings, quizQuestions } = useCMS();
@@ -218,144 +218,147 @@ export default function AdminAiChatbotPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shadow-lg shadow-emerald-950/10 shrink-0">
-            <img
-              src="/media/school/logo.webp"
-              alt="Logo SMKN 3 Yogyakarta"
-              className="w-full h-full object-contain"
-            />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-display font-black text-xl sm:text-2xl text-slate-900">
-                AI Assistant (Skagata Bot) & Kuis Jurusan
-              </h1>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono">
-                Google Gemini API
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Pengelolaan kunci Google AI Studio gratis, model bahasa, kepribadian AI, pesan sambutan, dan monitoring kuis jurusan.
-            </p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => handleSave()}
-          className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center gap-2 shadow self-start sm:self-auto text-xs"
-        >
-          <Check className="w-4 h-4" />
-          <span>Simpan Perubahan</span>
-        </button>
-      </div>
+    <div className="admin-page space-y-6">
+      <AdminPageHeader
+        eyebrow="Kecerdasan buatan &middot; Google Gemini API"
+        title="AI Assistant (Skagata Bot) & Kuis Jurusan"
+        description="Pengelolaan kunci Google AI Studio gratis, model bahasa, kepribadian AI, pesan sambutan, dan monitoring kuis jurusan."
+        actions={
+          <button
+            type="button"
+            onClick={() => handleSave()}
+            className="admin-btn-primary"
+          >
+            <Check className="w-4 h-4" strokeWidth={1.75} />
+            <span>Simpan Perubahan</span>
+          </button>
+        }
+      />
 
       {savedMessage && (
-        <div className="p-4 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center gap-2 animate-fade-in-up">
-          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-          <span>Pengaturan AI Chatbot berhasil disimpan dan langsung aktif di seluruh website!</span>
+        <div className="p-4 rounded-2xl bg-[var(--brand-50)] border border-[var(--brand-600)]/25 text-[var(--brand-900)] text-[13px] font-medium flex items-center gap-2.5">
+          <CheckCircle2 className="w-4 h-4 text-[var(--brand-ink)] shrink-0" strokeWidth={1.75} />
+          <span>Pengaturan AI Chatbot berhasil disimpan dan langsung aktif di seluruh website.</span>
         </div>
       )}
 
       {/* Guide Banner for Active AI Provider */}
-      <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-skagata-950 to-emerald-950 text-white rounded-3xl border border-emerald-500/30 shadow space-y-3">
-        <div className="flex items-center gap-2 text-emerald-300 font-bold text-xs">
-          <Sparkles className="w-4 h-4 text-amber-300" />
+      <div className="p-6 sm:p-7 bg-[var(--surface-dark)] text-[var(--text-dark)] rounded-[24px] border border-[var(--hairline-dark)] shadow-sm space-y-3.5">
+        <div className="flex items-center gap-2 text-[var(--brand-400)] font-semibold text-[13px]">
+          <Sparkles className="w-4 h-4" strokeWidth={1.5} />
           <span>
-            Panduan Mendapatkan API Key Gratis ({form.provider === "gemini" ? "Google AI Studio" : form.provider === "groq" ? "Groq Cloud" : "OpenRouter"}):
+            Panduan Mendapatkan API Key Gratis (
+            {form.provider === "gemini"
+              ? "Google AI Studio"
+              : form.provider === "groq"
+              ? "Groq Cloud"
+              : "OpenRouter"}
+            ):
           </span>
         </div>
 
         {form.provider === "gemini" && (
-          <ol className="text-xs text-slate-300 space-y-1.5 list-decimal pl-4 leading-relaxed">
+          <ol className="text-[13px] text-[var(--text-secondary-dark)] space-y-1.5 list-decimal pl-5 leading-relaxed">
             <li>
               Kunjungi portal Google AI Studio:{" "}
               <a
                 href="https://aistudio.google.com/app/apikey"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-emerald-400 font-semibold underline hover:text-emerald-300 inline-flex items-center gap-1"
+                className="text-[var(--brand-400)] font-semibold underline hover:opacity-90 inline-flex items-center gap-1"
               >
                 <span>https://aistudio.google.com/app/apikey</span>
-                <ExternalLink className="w-3 h-3" />
+                <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
               </a>
             </li>
-            <li>Masuk dengan akun Google / Gmail Anda lalu klik <strong>&quot;Create API key&quot;</strong>.</li>
-            <li>Salin kode API Key yang didapat (diawali dengan <code>AIzaSy...</code>) dan tempelkan pada kolom di bawah.</li>
+            <li>
+              Masuk dengan akun Google / Gmail Anda lalu klik{" "}
+              <strong className="text-white">&quot;Create API key&quot;</strong>.
+            </li>
+            <li>
+              Salin kode API Key yang didapat (diawali dengan <code className="text-white">AIzaSy...</code>) dan tempelkan pada kolom di bawah.
+            </li>
           </ol>
         )}
 
         {form.provider === "groq" && (
-          <ol className="text-xs text-slate-300 space-y-1.5 list-decimal pl-4 leading-relaxed">
+          <ol className="text-[13px] text-[var(--text-secondary-dark)] space-y-1.5 list-decimal pl-5 leading-relaxed">
             <li>
               Kunjungi portal resmi Groq Console:{" "}
               <a
                 href="https://console.groq.com/keys"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-emerald-400 font-semibold underline hover:text-emerald-300 inline-flex items-center gap-1"
+                className="text-[var(--brand-400)] font-semibold underline hover:opacity-90 inline-flex items-center gap-1"
               >
                 <span>https://console.groq.com/keys</span>
-                <ExternalLink className="w-3 h-3" />
+                <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
               </a>
             </li>
-            <li>Masuk dengan akun Google/GitHub Anda, lalu klik tombol <strong>&quot;Create API Key&quot;</strong>.</li>
-            <li>Salin kode API Key yang didapat (diawali dengan <code>gsk_...</code>) dan tempelkan pada kolom di bawah.</li>
+            <li>
+              Masuk dengan akun Google/GitHub Anda, lalu klik tombol{" "}
+              <strong className="text-white">&quot;Create API Key&quot;</strong>.
+            </li>
+            <li>
+              Salin kode API Key yang didapat (diawali dengan <code className="text-white">gsk_...</code>) dan tempelkan pada kolom di bawah.
+            </li>
           </ol>
         )}
 
         {form.provider === "openrouter" && (
-          <ol className="text-xs text-slate-300 space-y-1.5 list-decimal pl-4 leading-relaxed">
+          <ol className="text-[13px] text-[var(--text-secondary-dark)] space-y-1.5 list-decimal pl-5 leading-relaxed">
             <li>
               Kunjungi portal OpenRouter:{" "}
               <a
                 href="https://openrouter.ai/keys"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-emerald-400 font-semibold underline hover:text-emerald-300 inline-flex items-center gap-1"
+                className="text-[var(--brand-400)] font-semibold underline hover:opacity-90 inline-flex items-center gap-1"
               >
                 <span>https://openrouter.ai/keys</span>
-                <ExternalLink className="w-3 h-3" />
+                <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
               </a>
             </li>
-            <li>Daftar/Masuk lalu klik <strong>&quot;Create Key&quot;</strong>.</li>
-            <li>Salin kode API Key yang didapat (diawali dengan <code>sk-or-...</code>) dan tempelkan pada formulir di bawah. Model berakhiran <code>:free</code> 100% gratis digunakan.</li>
+            <li>
+              Daftar/Masuk lalu klik <strong className="text-white">&quot;Create Key&quot;</strong>.
+            </li>
+            <li>
+              Salin kode API Key yang didapat (diawali dengan <code className="text-white">sk-or-...</code>) dan tempelkan pada formulir di bawah. Model berakhiran <code className="text-white">:free</code> 100% gratis digunakan.
+            </li>
           </ol>
         )}
 
-        <p className="text-[11px] text-emerald-200/80 bg-white/5 p-2.5 rounded-xl border border-white/10">
-          <strong>Keandalan Sistem:</strong> Jika API Key belum diisi atau kuota habis, website <strong>tetap berfungsi lancar</strong> karena otomatis beralih ke Knowledge Engine internal otentik SMKN 3 Yogyakarta.
+        <p className="text-[12px] text-[var(--text-secondary-dark)] bg-white/5 p-3 rounded-xl border border-white/10 leading-relaxed">
+          <strong className="text-white">Keandalan Sistem:</strong> Jika API Key belum diisi atau kuota habis, website{" "}
+          <strong className="text-white">tetap berfungsi lancar</strong> karena otomatis beralih ke Knowledge Engine internal otentik SMKN 3 Yogyakarta.
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6">
+      <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Settings Form */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h2 className="font-display font-bold text-base text-slate-900">
+        <div className="lg:col-span-7 min-w-0 space-y-6">
+          <div className="admin-card p-6 sm:p-8 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--hairline)]">
+              <h2 className="text-[17px] font-semibold text-[var(--brand-900)]">
                 Penyedia Kecerdasan Buatan (AI Engine)
               </h2>
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+              <label className="flex items-center gap-2 cursor-pointer text-[13px] font-medium text-[var(--brand-900)]">
                 <input
                   type="checkbox"
                   checked={form.enabled}
                   onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-                  className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4"
+                  className="rounded border-[var(--hairline-strong)] text-[var(--brand-600)] focus:ring-[var(--brand-600)] w-4 h-4"
                 />
                 <span>Aktifkan Chatbot di Web</span>
               </label>
             </div>
 
             {/* Provider Selector Tabs */}
-            <div className="space-y-1.5">
-              <label className="font-semibold text-slate-700 block text-xs">
+            <div className="space-y-2">
+              <label className="admin-label">
                 Pilih Engine AI yang Digunakan di Chatbot:
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid sm:grid-cols-3 gap-2.5">
                 {[
                   {
                     id: "gemini",
@@ -375,37 +378,40 @@ export default function AdminAiChatbotPage() {
                     desc: "Multi-Model Hub",
                     badge: "Model Gratis",
                   },
-                ].map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => handleProviderChange(p.id as any)}
-                    className={`p-3 rounded-2xl border text-left transition relative ${
-                      form.provider === p.id
-                        ? "bg-emerald-50/80 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-500/20"
-                        : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold">{p.name}</span>
-                      {form.provider === p.id && (
-                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      )}
-                    </div>
-                    <span className="text-[10px] text-slate-500 block mt-0.5">{p.desc}</span>
-                    <span className="inline-block mt-1.5 text-[9px] px-1.5 py-0.2 rounded bg-white border border-slate-200 text-slate-600 font-mono">
-                      {p.badge}
-                    </span>
-                  </button>
-                ))}
+                ].map((p) => {
+                  const selected = form.provider === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => handleProviderChange(p.id as "gemini" | "groq" | "openrouter")}
+                      className={`p-3.5 rounded-2xl border text-left transition ${
+                        selected
+                          ? "bg-[var(--brand-50)] border-[var(--brand-600)] text-[var(--brand-900)] shadow-sm"
+                          : "bg-[var(--surface-secondary)] border-[var(--hairline)] text-[var(--text)] hover:border-[var(--hairline-strong)]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13px] font-semibold text-[var(--brand-900)]">{p.name}</span>
+                        {selected && (
+                          <Check className="w-3.5 h-3.5 text-[var(--brand-ink)] shrink-0" strokeWidth={1.75} />
+                        )}
+                      </div>
+                      <span className="text-[12px] text-[var(--text-secondary)] block mt-0.5">{p.desc}</span>
+                      <span className="inline-block mt-2 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--hairline)] text-[var(--text-secondary)]">
+                        {p.badge}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* API Key Input based on selected provider */}
-            <div className="space-y-1.5 pt-1">
-              <label className="font-semibold text-slate-700 block text-xs flex items-center justify-between">
-                <span className="flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="space-y-2 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="admin-label mb-0 flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5 text-[var(--brand-ink)]" strokeWidth={1.5} />
                   <span>
                     {form.provider === "gemini"
                       ? "Google AI Studio API Key"
@@ -413,9 +419,9 @@ export default function AdminAiChatbotPage() {
                       ? "Groq Cloud API Key"
                       : "OpenRouter API Key"}
                   </span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono">Tersimpan di Database CMS</span>
-              </label>
+                </label>
+                <span className="text-[12px] text-[var(--text-secondary)]">Tersimpan di database CMS</span>
+              </div>
 
               <div className="relative">
                 <input
@@ -439,26 +445,31 @@ export default function AdminAiChatbotPage() {
                       ? "Contoh: gsk_..."
                       : "Contoh: sk-or-v1-..."
                   }
-                  className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowApiKey(!showApiKey)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                  aria-label={showApiKey ? "Sembunyikan API Key" : "Tampilkan API Key"}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[var(--text-secondary)] hover:text-[var(--brand-900)]"
                 >
-                  {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showApiKey ? (
+                    <EyeOff className="w-4 h-4" strokeWidth={1.5} />
+                  ) : (
+                    <Eye className="w-4 h-4" strokeWidth={1.5} />
+                  )}
                 </button>
               </div>
 
               {/* Test Button & Result */}
-              <div className="pt-2 flex items-center gap-2">
+              <div className="pt-2 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleTestConnection}
                   disabled={testStatus === "testing"}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 border border-slate-200 disabled:opacity-50"
+                  className="admin-btn-secondary"
                 >
-                  <Cpu className="w-3.5 h-3.5 text-emerald-600" />
+                  <Cpu className="w-4 h-4 text-[var(--brand-ink)]" strokeWidth={1.5} />
                   <span>
                     {testStatus === "testing"
                       ? "Menguji Koneksi..."
@@ -476,7 +487,7 @@ export default function AdminAiChatbotPage() {
                       else if (form.provider === "groq") setForm({ ...form, groqApiKey: "" });
                       else setForm({ ...form, openRouterApiKey: "" });
                     }}
-                    className="px-3 py-2 text-slate-400 hover:text-red-600 text-xs font-medium"
+                    className="admin-btn-danger"
                   >
                     Hapus Kunci
                   </button>
@@ -485,16 +496,16 @@ export default function AdminAiChatbotPage() {
 
               {testResult && (
                 <div
-                  className={`p-3 rounded-xl text-xs mt-2 flex items-start gap-2 ${
+                  className={`p-3.5 rounded-2xl text-[13px] mt-2 flex items-start gap-2.5 ${
                     testStatus === "success"
-                      ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                      : "bg-amber-50 text-amber-900 border border-amber-200"
+                      ? "bg-[var(--brand-50)] text-[var(--brand-900)] border border-[var(--brand-600)]/25"
+                      : "bg-[#FEF3C7] text-[#78350F] border border-[#F59E0B]/35"
                   }`}
                 >
                   {testStatus === "success" ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[var(--brand-ink)] shrink-0 mt-0.5" strokeWidth={1.5} />
                   ) : (
-                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" strokeWidth={1.5} />
                   )}
                   <span className="leading-relaxed">{testResult}</span>
                 </div>
@@ -502,102 +513,111 @@ export default function AdminAiChatbotPage() {
             </div>
 
             {/* Model Selector Adapts to Provider */}
-            <div className="space-y-1.5 pt-1">
-              <label className="font-semibold text-slate-700 block text-xs">
+            <div className="space-y-2 pt-1">
+              <label className="admin-label">
                 Pilihan Model ({form.provider.toUpperCase()})
               </label>
 
               {form.provider === "gemini" && (
-                <div className="grid sm:grid-cols-3 gap-2 text-xs">
+                <div className="grid sm:grid-cols-3 gap-2.5">
                   {[
                     { id: "gemini-1.5-flash", name: "Gemini 1.5 Flash", desc: "Cepat & Ringan (Rekomendasi)" },
                     { id: "gemini-2.0-flash", name: "Gemini 2.0 Flash", desc: "Generasi Terbaru Google" },
                     { id: "gemini-1.5-pro", name: "Gemini 1.5 Pro", desc: "Penalaran Lengkap" },
-                  ].map((mod) => (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => setForm({ ...form, model: mod.id })}
-                      className={`p-3 rounded-xl border text-left transition ${
-                        form.model === mod.id
-                          ? "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-500/20"
-                          : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-xs">{mod.name}</span>
-                        {form.model === mod.id && <Check className="w-3.5 h-3.5 text-emerald-600" />}
-                      </div>
-                      <span className="text-[10px] text-slate-500 font-normal block mt-1">{mod.desc}</span>
-                    </button>
-                  ))}
+                  ].map((mod) => {
+                    const selected = form.model === mod.id;
+                    return (
+                      <button
+                        key={mod.id}
+                        type="button"
+                        onClick={() => setForm({ ...form, model: mod.id })}
+                        className={`p-3 rounded-2xl border text-left transition ${
+                          selected
+                            ? "bg-[var(--brand-50)] border-[var(--brand-600)] text-[var(--brand-900)] shadow-sm"
+                            : "bg-[var(--surface-secondary)] border-[var(--hairline)] text-[var(--text)] hover:border-[var(--hairline-strong)]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="font-semibold text-[13px]">{mod.name}</span>
+                          {selected && <Check className="w-3.5 h-3.5 text-[var(--brand-ink)] shrink-0" strokeWidth={1.75} />}
+                        </div>
+                        <span className="text-[12px] text-[var(--text-secondary)] font-normal block mt-1">{mod.desc}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
               {form.provider === "groq" && (
-                <div className="grid sm:grid-cols-2 gap-2 text-xs">
+                <div className="grid sm:grid-cols-2 gap-2.5">
                   {[
                     { id: "llama-3.3-70b-versatile", name: "Llama 3.3 70B", desc: "Sangat Cerdas & Cepat (Paling Disukai)" },
                     { id: "llama-3.1-8b-instant", name: "Llama 3.1 8B Instant", desc: "Kecepatan Respon Tertinggi" },
                     { id: "mixtral-8x7b-32768", name: "Mixtral 8x7B", desc: "Model MoE Konteks 32k" },
                     { id: "gemma2-9b-it", name: "Gemma 2 9B", desc: "Model Google di Server Groq" },
-                  ].map((mod) => (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => setForm({ ...form, model: mod.id })}
-                      className={`p-3 rounded-xl border text-left transition ${
-                        form.model === mod.id
-                          ? "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-500/20"
-                          : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-xs">{mod.name}</span>
-                        {form.model === mod.id && <Check className="w-3.5 h-3.5 text-emerald-600" />}
-                      </div>
-                      <span className="text-[10px] text-slate-500 font-normal block mt-1">{mod.desc}</span>
-                    </button>
-                  ))}
+                  ].map((mod) => {
+                    const selected = form.model === mod.id;
+                    return (
+                      <button
+                        key={mod.id}
+                        type="button"
+                        onClick={() => setForm({ ...form, model: mod.id })}
+                        className={`p-3 rounded-2xl border text-left transition ${
+                          selected
+                            ? "bg-[var(--brand-50)] border-[var(--brand-600)] text-[var(--brand-900)] shadow-sm"
+                            : "bg-[var(--surface-secondary)] border-[var(--hairline)] text-[var(--text)] hover:border-[var(--hairline-strong)]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="font-semibold text-[13px]">{mod.name}</span>
+                          {selected && <Check className="w-3.5 h-3.5 text-[var(--brand-ink)] shrink-0" strokeWidth={1.75} />}
+                        </div>
+                        <span className="text-[12px] text-[var(--text-secondary)] font-normal block mt-1">{mod.desc}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
               {form.provider === "openrouter" && (
-                <div className="space-y-2 text-xs">
-                  <div className="grid sm:grid-cols-2 gap-2">
+                <div className="space-y-2.5">
+                  <div className="grid sm:grid-cols-2 gap-2.5">
                     {[
                       { id: "google/gemini-2.0-flash-exp:free", name: "Gemini 2.0 Flash Exp", desc: "100% Gratis di OpenRouter" },
                       { id: "meta-llama/llama-3.3-70b-instruct:free", name: "Llama 3.3 70B Instruct", desc: "100% Gratis di OpenRouter" },
                       { id: "deepseek/deepseek-chat", name: "DeepSeek V3", desc: "Sangat Terjangkau & Cerdas" },
                       { id: "mistralai/mistral-7b-instruct:free", name: "Mistral 7B Instruct", desc: "Model Cepat Gratis" },
-                    ].map((mod) => (
-                      <button
-                        key={mod.id}
-                        type="button"
-                        onClick={() => setForm({ ...form, model: mod.id })}
-                        className={`p-3 rounded-xl border text-left transition ${
-                          form.model === mod.id
-                            ? "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-500/20"
-                            : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-xs">{mod.name}</span>
-                          {form.model === mod.id && <Check className="w-3.5 h-3.5 text-emerald-600" />}
-                        </div>
-                        <span className="text-[10px] text-slate-500 font-normal block mt-1">{mod.desc}</span>
-                      </button>
-                    ))}
+                    ].map((mod) => {
+                      const selected = form.model === mod.id;
+                      return (
+                        <button
+                          key={mod.id}
+                          type="button"
+                          onClick={() => setForm({ ...form, model: mod.id })}
+                          className={`p-3 rounded-2xl border text-left transition ${
+                            selected
+                              ? "bg-[var(--brand-50)] border-[var(--brand-600)] text-[var(--brand-900)] shadow-sm"
+                              : "bg-[var(--surface-secondary)] border-[var(--hairline)] text-[var(--text)] hover:border-[var(--hairline-strong)]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="font-semibold text-[13px]">{mod.name}</span>
+                            {selected && <Check className="w-3.5 h-3.5 text-[var(--brand-ink)] shrink-0" strokeWidth={1.75} />}
+                          </div>
+                          <span className="text-[12px] text-[var(--text-secondary)] font-normal block mt-1">{mod.desc}</span>
+                        </button>
+                      );
+                    })}
                   </div>
 
                   {/* Custom OpenRouter model input */}
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="pt-1">
                     <input
                       type="text"
                       value={form.model}
                       onChange={(e) => setForm({ ...form, model: e.target.value })}
                       placeholder="Atau ketik model OpenRouter kustom (contoh: qwen/qwen-2.5-72b-instruct)..."
-                      className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input"
                     />
                   </div>
                 </div>
@@ -605,51 +625,45 @@ export default function AdminAiChatbotPage() {
             </div>
 
             {/* Bot Name & Greeting */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-4 pt-2">
               <div>
-                <label className="font-semibold text-slate-700 block text-xs mb-1">
-                  Nama Tampilan Bot
-                </label>
+                <label className="admin-label">Nama Tampilan Bot</label>
                 <input
                   type="text"
                   value={form.botName}
                   onChange={(e) => setForm({ ...form, botName: e.target.value })}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block text-xs mb-1">
-                  Pesan Pembuka (Greeting Sambutan)
-                </label>
+                <label className="admin-label">Pesan Pembuka (Greeting Sambutan)</label>
                 <textarea
                   rows={2}
                   value={form.greeting}
                   onChange={(e) => setForm({ ...form, greeting: e.target.value })}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"
+                  className="admin-input leading-relaxed"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block text-xs mb-1">
-                  System Prompt (Instruksi & Persona Bot)
-                </label>
+                <label className="admin-label">System Prompt (Instruksi &amp; Persona Bot)</label>
                 <textarea
                   rows={4}
                   value={form.systemPrompt}
                   onChange={(e) => setForm({ ...form, systemPrompt: e.target.value })}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono text-[11px] leading-relaxed"
+                  className="admin-input leading-relaxed"
                 />
               </div>
             </div>
 
             {/* Quick Prompts Chips Management */}
-            <div className="pt-3 border-t border-slate-100 space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="font-semibold text-slate-800 text-xs">
+            <div className="pt-4 border-t border-[var(--hairline)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="admin-label mb-0">
                   Pilihan Tombol Pintas Pertanyaan Cepat (Quick Chips)
                 </label>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[12px] font-medium text-[var(--text-secondary)] tabular-nums">
                   {form.quickPrompts.length} Aktif
                 </span>
               </div>
@@ -658,16 +672,16 @@ export default function AdminAiChatbotPage() {
                 {form.quickPrompts.map((prompt, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                    className="admin-subcard flex items-center justify-between gap-2 px-3.5 py-2.5 text-[13px]"
                   >
-                    <span className="truncate text-slate-800 font-medium">{prompt}</span>
+                    <span className="truncate text-[var(--brand-900)] font-medium">{prompt}</span>
                     <button
                       type="button"
                       onClick={() => handleRemovePrompt(idx)}
-                      className="text-slate-400 hover:text-red-600 transition p-1"
+                      className="text-[var(--text-secondary)] hover:text-[#B91C1C] transition p-1 rounded-lg"
                       title="Hapus"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   </div>
                 ))}
@@ -679,7 +693,7 @@ export default function AdminAiChatbotPage() {
                   value={newPrompt}
                   onChange={(e) => setNewPrompt(e.target.value)}
                   placeholder="Tambah prompt cepat baru (contoh: Beasiswa Prestasi Skagata)..."
-                  className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input flex-1"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
@@ -690,9 +704,9 @@ export default function AdminAiChatbotPage() {
                 <button
                   type="button"
                   onClick={handleAddPrompt}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0"
+                  className="admin-btn-primary shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4 h-4" strokeWidth={1.75} />
                   <span>Tambah</span>
                 </button>
               </div>
@@ -702,9 +716,9 @@ export default function AdminAiChatbotPage() {
               <button
                 type="button"
                 onClick={() => handleSave()}
-                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center gap-2 shadow text-xs"
+                className="admin-btn-primary"
               >
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4" strokeWidth={1.75} />
                 <span>Simpan Pengaturan AI</span>
               </button>
             </div>
@@ -712,19 +726,19 @@ export default function AdminAiChatbotPage() {
         </div>
 
         {/* Right Column: Live Chatbot Simulator & Kuis Quick Access */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5 min-w-0 space-y-6">
           {/* Live Simulator */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-md overflow-hidden shrink-0">
+          <div className="admin-card p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-6 h-6 rounded-lg overflow-hidden shrink-0">
                   <img
                     src="/media/school/logo.webp"
                     alt="SMKN 3 Yogyakarta"
                     className="w-full h-full object-contain"
                   />
                 </div>
-                <h3 className="font-display font-bold text-sm text-slate-900">
+                <h3 className="font-semibold text-[15px] text-[var(--brand-900)]">
                   Live Preview Chat Simulator
                 </h3>
               </div>
@@ -735,22 +749,22 @@ export default function AdminAiChatbotPage() {
                     { sender: "bot", text: form.greeting, source: "preview" },
                   ])
                 }
-                className="text-[11px] text-slate-400 hover:text-slate-600 flex items-center gap-1"
+                className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--brand-900)] flex items-center gap-1 transition"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Reset</span>
               </button>
             </div>
 
             {/* Chat Box */}
-            <div className="h-[340px] bg-slate-50 rounded-2xl border border-slate-200 p-3 overflow-y-auto space-y-2.5 text-xs">
+            <div className="h-[340px] bg-[var(--surface-secondary)] rounded-2xl border border-[var(--hairline)] p-3.5 overflow-y-auto space-y-3">
               {previewMessages.map((m, idx) => (
                 <div
                   key={idx}
                   className={`flex gap-2 ${m.sender === "user" ? "justify-end" : "justify-start"}`}
                 >
                   {m.sender === "bot" && (
-                    <div className="w-6 h-6 rounded-md bg-white p-0.5 border border-emerald-300/40 shadow-xs flex items-center justify-center shrink-0 mt-0.5 overflow-hidden">
+                    <div className="w-6 h-6 rounded-lg bg-[var(--surface)] p-0.5 border border-[var(--hairline)] flex items-center justify-center shrink-0 mt-0.5 overflow-hidden">
                       <img
                         src="/media/school/logo.webp"
                         alt="SMKN 3"
@@ -759,17 +773,21 @@ export default function AdminAiChatbotPage() {
                     </div>
                   )}
                   <div
-                    className={`max-w-[85%] p-2.5 rounded-xl ${
+                    className={`max-w-[85%] p-3 rounded-2xl ${
                       m.sender === "user"
-                        ? "bg-emerald-600 text-white"
-                        : "bg-white text-slate-800 border border-slate-200 shadow-xs"
+                        ? "bg-[var(--brand-600)] text-white"
+                        : "bg-[var(--surface)] text-[var(--text)] border border-[var(--hairline)]"
                     }`}
                   >
-                    <p className="text-[11px] leading-relaxed whitespace-pre-wrap">
+                    <p className="text-[13px] leading-relaxed whitespace-pre-wrap">
                       {m.text}
                     </p>
                     {m.source && (
-                      <span className="text-[9px] text-slate-400 block mt-1 font-mono">
+                      <span
+                        className={`text-[11px] block mt-1 ${
+                          m.sender === "user" ? "text-white/75" : "text-[var(--text-secondary)]"
+                        }`}
+                      >
                         Sumber: {m.source}
                       </span>
                     )}
@@ -779,15 +797,15 @@ export default function AdminAiChatbotPage() {
 
               {previewLoading && (
                 <div className="flex gap-2 justify-start">
-                  <div className="w-6 h-6 rounded-md bg-white p-0.5 border border-emerald-300/40 shadow-xs flex items-center justify-center shrink-0 mt-0.5 overflow-hidden">
+                  <div className="w-6 h-6 rounded-lg bg-[var(--surface)] p-0.5 border border-[var(--hairline)] flex items-center justify-center shrink-0 mt-0.5 overflow-hidden">
                     <img
                       src="/media/school/logo.webp"
                       alt="SMKN 3"
                       className="w-full h-full object-contain"
                     />
                   </div>
-                  <div className="bg-white p-2.5 rounded-xl border border-slate-200 text-slate-400 text-xs flex items-center gap-1.5 animate-pulse">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce" />
+                  <div className="bg-[var(--surface)] p-3 rounded-2xl border border-[var(--hairline)] text-[var(--text-secondary)] text-[12px] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-600)] animate-pulse" />
                     <span>AI sedang berpikir...</span>
                   </div>
                 </div>
@@ -802,7 +820,7 @@ export default function AdminAiChatbotPage() {
                 onChange={(e) => setPreviewInput(e.target.value)}
                 placeholder="Ketik pertanyaan untuk uji bot..."
                 disabled={previewLoading}
-                className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input flex-1"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
@@ -814,38 +832,39 @@ export default function AdminAiChatbotPage() {
                 type="button"
                 onClick={handleLivePreviewSend}
                 disabled={!previewInput.trim() || previewLoading}
-                className="p-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl transition shrink-0"
+                aria-label="Kirim pesan uji"
+                className="admin-btn-primary px-3.5 shrink-0"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           </div>
 
           {/* Kuis Jurusan Summary Card */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-2 text-slate-900">
-                <Compass className="w-4 h-4 text-emerald-600" />
-                <h3 className="font-display font-bold text-sm">
+          <div className="admin-card p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
+              <div className="flex items-center gap-2 text-[var(--brand-900)]">
+                <Compass className="w-4 h-4 text-[var(--brand-ink)]" strokeWidth={1.5} />
+                <h3 className="font-semibold text-[15px]">
                   Kuis Rekomendasi Jurusan
                 </h3>
               </div>
-              <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-bold">
+              <span className="text-[12px] font-medium text-[var(--brand-ink)] tabular-nums">
                 5 Pertanyaan
               </span>
             </div>
 
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
               Kuis Smart Major Matcher membantu calon taruna baru menemukan 1 dari 8 jurusan terbaik berdasarkan minat dan kepribadiannya.
             </p>
 
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2">
               {quizQuestions?.slice(0, 3).map((q, idx) => (
-                <div key={q.id} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-                  <span className="font-bold text-slate-700 block text-[11px]">
-                    0{idx + 1}. {q.question}
+                <div key={q.id} className="admin-subcard p-3">
+                  <span className="font-semibold text-[var(--brand-900)] block text-[13px] tabular-nums">
+                    {String(idx + 1).padStart(2, "0")}. {q.question}
                   </span>
-                  <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  <span className="text-[12px] text-[var(--text-secondary)] mt-0.5 block tabular-nums">
                     {q.options.length} opsi pilihan jawaban
                   </span>
                 </div>
@@ -855,10 +874,10 @@ export default function AdminAiChatbotPage() {
             <Link
               href="/kuis-jurusan"
               target="_blank"
-              className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 font-bold text-xs transition flex items-center justify-center gap-2"
+              className="admin-btn-secondary w-full"
             >
               <span>Uji Coba Halaman Kuis Publik</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
           </div>
         </div>

@@ -2628,6 +2628,191 @@ html.reveal-ready .reveal-card.reveal-settled {
   scrollbar-width: none !important;
 }
 
+/* Admin Portal Design System (aligned with landing page Jade-Emerald & Frost tokens) */
+@layer components {
+.admin-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding-bottom: 3.5rem;
+}
+
+.admin-card {
+  min-width: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-card-interactive {
+  min-width: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.admin-card-interactive:hover {
+  box-shadow: var(--shadow-card);
+  border-color: var(--hairline-strong);
+}
+
+.admin-subcard {
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+}
+
+.admin-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.5625rem 0.875rem;
+  background-color: var(--ivory-50);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  color: var(--text);
+  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+.admin-input::placeholder {
+  color: rgba(71, 90, 82, 0.65);
+}
+
+.admin-input:focus {
+  outline: none;
+  background-color: var(--surface);
+  border-color: var(--brand-600);
+  box-shadow: 0 0 0 3px rgba(0, 114, 73, 0.14);
+}
+
+.admin-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-900);
+  margin-bottom: 0.375rem;
+}
+
+.admin-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background-color: var(--brand-600);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-brand);
+  transition: background-color 200ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.admin-btn-primary:hover:not(:disabled) {
+  background-color: var(--brand-500);
+}
+
+.admin-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.admin-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background-color: var(--surface);
+  color: var(--brand-900);
+  border: 1px solid var(--hairline-strong);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+}
+
+.admin-btn-secondary:hover:not(:disabled) {
+  background-color: var(--sage-100);
+  border-color: var(--brand-600);
+}
+
+.admin-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 38px;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  background-color: #FEF2F2;
+  color: #B91C1C;
+  border: 1px solid #FECACA;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background-color 180ms var(--ease-out);
+}
+
+.admin-btn-danger:hover:not(:disabled) {
+  background-color: #FEE2E2;
+}
+
+.admin-segmented {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.admin-segmented-item {
+  min-height: 34px;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+.admin-segmented-item[data-active="true"] {
+  background-color: var(--surface);
+  color: var(--brand-900);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgba(15, 46, 34, 0.46);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.admin-modal-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 28px;
+  box-shadow: var(--shadow-float);
+}
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

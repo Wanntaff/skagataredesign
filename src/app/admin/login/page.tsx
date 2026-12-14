@@ -45,130 +45,144 @@ export default function AdminLoginPage() {
 
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between p-4 sm:p-6 antialiased relative overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:28px_28px]" />
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-teal-600/15 rounded-full blur-3xl pointer-events-none" />
-
+    <div
+      className="min-h-screen text-[var(--text)] flex flex-col justify-between p-4 sm:p-8 antialiased"
+      style={{
+        background:
+          "linear-gradient(180deg, var(--mint-50) 0%, var(--ivory-50) 60%, var(--mint-50) 100%)",
+      }}
+    >
       {/* Top Bar */}
-      <div className="max-w-7xl mx-auto w-full flex items-center justify-between relative z-10">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-sm"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
+      <div className="max-w-6xl mx-auto w-full flex items-center justify-between gap-3">
+        <Link href="/" className="admin-btn-secondary">
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
           <span>Kembali ke Website Utama</span>
         </Link>
 
-        <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-          Enkripsi Sesi Aktif
+        <span className="text-[13px] font-medium text-[var(--brand-ink)] inline-flex items-center gap-1.5">
+          <ShieldCheck className="w-4 h-4" strokeWidth={1.5} />
+          <span>Enkripsi Sesi Aktif</span>
         </span>
       </div>
 
       {/* Main Login Card */}
-      <div className="max-w-md w-full mx-auto my-auto relative z-10 pt-6 pb-6">
-        <div className="bg-slate-900/90 rounded-3xl border border-slate-800 shadow-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6">
+      <div className="max-w-md w-full mx-auto my-auto py-8">
+        <div className="admin-card rounded-[28px] shadow-[var(--shadow-card)] p-7 sm:p-10 space-y-7">
           {/* Header & Crest */}
-          <div className="text-center space-y-2">
-            <div className="w-16 h-16 rounded-2xl bg-skagata-900 border-2 border-emerald-500/60 p-2 mx-auto flex items-center justify-center shadow-lg shadow-emerald-950/80">
+          <div className="text-center flex flex-col items-center">
+            <div className="w-16 h-16 rounded-full bg-[var(--brand-50)] border border-[var(--hairline)] p-2 flex items-center justify-center mb-4">
               <img
                 src="/media/school/logo.webp"
                 alt="Logo SMKN 3 Yogyakarta"
-                className="w-full h-full object-contain filter drop-shadow"
+                className="w-full h-full object-contain"
               />
             </div>
-            <h1 className="font-display font-black text-xl sm:text-2xl text-white tracking-tight">
+            <p className="text-[13px] font-semibold text-[var(--brand-ink)]">
+              Portal Pengelola Resmi
+            </p>
+            <span
+              aria-hidden="true"
+              className="block w-6 h-[2px] rounded-full bg-[var(--gold-500)] mt-1.5 mb-3"
+            />
+            <h1 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--brand-900)]">
               Otentikasi Admin SKAGATA
             </h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-[14px] text-[var(--text-secondary)] mt-2 max-w-[34ch] leading-[1.45]">
               Akses khusus pengelola web resmi SMK Negeri 3 Yogyakarta (STM 2 Jetis)
             </p>
           </div>
 
           {/* Error Message */}
           {errorMsg && (
-            <div className="p-3.5 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-[14px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[13px] flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {/* Login Form */}
-          <form onSubmit={handleLogin} className="space-y-4 text-xs">
+          <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="font-semibold text-slate-300 block mb-1.5">
+              <label htmlFor="admin-username" className="admin-label">
                 Username / Email Petugas
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                  <User className="w-4 h-4" />
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-secondary)]">
+                  <User className="w-4 h-4" strokeWidth={1.5} />
                 </div>
                 <input
+                  id="admin-username"
                   type="text"
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Nama pengguna atau email resmi"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
+                  className="admin-input pl-10"
                 />
               </div>
             </div>
 
             <div>
-              <label className="font-semibold text-slate-300 block mb-1.5">
+              <label htmlFor="admin-password" className="admin-label">
                 Kata Sandi (Password)
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                  <Lock className="w-4 h-4" />
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-secondary)]">
+                  <Lock className="w-4 h-4" strokeWidth={1.5} />
                 </div>
                 <input
+                  id="admin-password"
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
+                  placeholder="Masukkan kata sandi"
+                  className="admin-input pl-10 pr-11"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200"
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-[var(--text-secondary)] hover:text-[var(--brand-900)] transition-colors"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" strokeWidth={1.5} />
+                  ) : (
+                    <Eye className="w-4 h-4" strokeWidth={1.5} />
+                  )}
                 </button>
               </div>
             </div>
 
-
             {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold rounded-xl text-xs transition shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 btn-bounce"
-            >
-              {loading ? (
-                <span>Memverifikasi Akses...</span>
-              ) : (
-                <>
-                  <KeyRound className="w-4 h-4" />
-                  <span>Masuk ke Dashboard CMS</span>
-                </>
-              )}
-            </button>
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={loading}
+                className="admin-btn-primary w-full min-h-[46px]"
+              >
+                {loading ? (
+                  <span>Memverifikasi Akses...</span>
+                ) : (
+                  <>
+                    <KeyRound className="w-4 h-4" strokeWidth={1.5} />
+                    <span>Masuk ke Dashboard CMS</span>
+                  </>
+                )}
+              </button>
+            </div>
           </form>
 
           {/* Security Note */}
-          <div className="pt-2 border-t border-slate-800/80 text-[11px] text-slate-500 text-center flex items-center justify-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+          <div className="pt-4 border-t border-[var(--hairline)] text-[12px] text-[var(--text-secondary)] text-center flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-[var(--brand-ink)] shrink-0" strokeWidth={1.5} />
             <span>Sistem dilindungi otorisasi role berbasis token internal</span>
           </div>
         </div>
       </div>
 
       {/* Footer copyright */}
-      <div className="text-center text-slate-600 text-[11px] relative z-10">
+      <div className="text-center text-[var(--text-secondary)] text-[12px]">
         &copy; 2026 SMK Negeri 3 Yogyakarta. All rights reserved.
       </div>
     </div>

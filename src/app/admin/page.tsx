@@ -166,168 +166,163 @@ export default function AdminOverviewPage() {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-12 w-full max-w-full min-w-0 overflow-hidden">
+    <div className="admin-page space-y-6 sm:space-y-8 overflow-x-clip">
       {/* Toast Feedback */}
       <AnimatePresence>
         {bannerToast && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-6 right-6 z-50 bg-emerald-600 text-white px-5 py-3 rounded-2xl shadow-xl border border-emerald-400/30 flex items-center gap-2.5 text-xs font-semibold"
+            exit={{ opacity: 0, y: -16 }}
+            className="fixed top-20 right-6 z-50 bg-[var(--brand-700)] text-white px-5 py-3 rounded-full shadow-[var(--shadow-float)] border border-white/20 flex items-center gap-2.5 text-[13px] font-medium"
           >
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span>Pengumuman beranda berhasil diperbarui dan langsung tayang live di website!</span>
           </motion.div>
         )}
         {videoToast && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-6 right-6 z-50 bg-teal-600 text-white px-5 py-3 rounded-2xl shadow-xl border border-teal-400/30 flex items-center gap-2.5 text-xs font-semibold"
+            exit={{ opacity: 0, y: -16 }}
+            className="fixed top-20 right-6 z-50 bg-[var(--brand-700)] text-white px-5 py-3 rounded-full shadow-[var(--shadow-float)] border border-white/20 flex items-center gap-2.5 text-[13px] font-medium"
           >
-            <Play className="w-4 h-4 fill-white" />
+            <Play className="w-4 h-4 fill-white shrink-0" strokeWidth={1.5} />
             <span>Video YouTube Cinema di Beranda berhasil diganti dan langsung sinkron!</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Top Welcome Controller Banner */}
-      <div className="bg-gradient-to-r from-skagata-900 via-emerald-950 to-slate-950 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 text-white shadow-xl border border-emerald-500/20 relative overflow-hidden">
-        <div className="absolute -right-16 -top-16 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
-          <div className="space-y-2 max-w-2xl min-w-0">
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-2.5 sm:px-3 py-1 rounded-full border border-emerald-400/30 backdrop-blur-md max-w-full">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
-              <span className="truncate">All-in-One CMS & Analytics Controller Aktif</span>
-            </div>
-            <h1 className="font-display font-black text-xl sm:text-3xl tracking-tight leading-tight">
-              Pusat Kendali Portal SMKN 3 Yogyakarta
-            </h1>
-            <p className="text-slate-300 text-xs sm:text-sm font-light leading-relaxed">
-              Pantau trafik pengunjung web secara real-time, kendalikan teks pengumuman beranda, update 8 konsentrasi keahlian, direktori guru, lowongan BKK, dan status layanan kampus secara instan.
+      {/* Editorial Top Header aligned with Landing Page */}
+      <header className="admin-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-2 max-w-2xl min-w-0">
+          <div>
+            <p className="text-[13px] font-semibold text-[var(--brand-ink)]">
+              Pusat Kendali &amp; Analitik Portal Aktif
             </p>
+            <span
+              aria-hidden="true"
+              className="block w-6 h-[2px] rounded-full bg-[var(--gold-500)] mt-1.5"
+            />
           </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
-            <Link
-              href="/admin/berita"
-              className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-md hover:scale-[1.02]"
-            >
-              <FileEdit className="w-4 h-4 shrink-0" />
-              <span>Tulis Berita Baru</span>
-            </Link>
-            <a
-              href="#pengumuman-live"
-              className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl text-xs backdrop-blur-md border border-white/20 transition flex items-center justify-center gap-1.5"
-            >
-              <Megaphone className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>Atur Pengumuman Live</span>
-            </a>
-          </div>
+          <h1 className="text-[24px] sm:text-[30px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--brand-900)]">
+            Pusat Kendali Portal SMKN 3 Yogyakarta
+          </h1>
+          <p className="text-[14px] text-[var(--text-secondary)] leading-[1.5]">
+            Pantau trafik pengunjung web secara real-time, kendalikan teks pengumuman beranda, update 8 konsentrasi keahlian, direktori guru, lowongan BKK, dan status layanan kampus secara instan.
+          </p>
         </div>
-      </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <Link href="/admin/berita" className="admin-btn-primary">
+            <FileEdit className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+            <span>Tulis Berita Baru</span>
+          </Link>
+          <a href="#pengumuman-live" className="admin-btn-secondary">
+            <Megaphone className="w-4 h-4 text-[var(--brand-ink)] shrink-0" strokeWidth={1.5} />
+            <span>Atur Pengumuman Live</span>
+          </a>
+        </div>
+      </header>
 
       {/* 4 Quick Stat Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="admin-card-interactive p-4 sm:p-6">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">Total Pengunjung</span>
-            <span className="text-[9px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shrink-0">
-              <TrendingUp className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> Live
+            <span className="text-[13px] font-medium text-[var(--text-secondary)] truncate">Total Pengunjung</span>
+            <span className="text-[11px] font-semibold text-[var(--brand-ink)] inline-flex items-center gap-1 shrink-0">
+              <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.5} /> Live
             </span>
           </div>
-          <div className="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-2">
-            <span className="font-display font-black text-xl sm:text-3xl text-slate-900">
+          <div className="mt-2.5 flex items-baseline gap-1.5">
+            <span className="font-semibold text-[26px] sm:text-[32px] tracking-[-0.025em] tabular-nums leading-none text-[var(--brand-900)]">
               {realAnalytics ? realAnalytics.summary.totalVisits.toLocaleString() : "..."}
             </span>
-            <span className="text-[11px] sm:text-xs text-slate-400 font-normal">Sesi</span>
+            <span className="text-[12px] text-[var(--text-secondary)]">Sesi</span>
           </div>
-          <span className="text-[10px] sm:text-[11px] text-slate-400 mt-1 block truncate">
+          <span className="text-[12px] text-[var(--text-secondary)] tabular-nums mt-2 block truncate">
             {realAnalytics ? realAnalytics.summary.uniqueVisitors.toLocaleString() : "0"} Pengunjung Unik
           </span>
         </div>
 
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div className="admin-card-interactive p-4 sm:p-6">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">Kunjungan Hari Ini</span>
-            <span className="text-[9px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shrink-0">
-              <TrendingUp className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> 24 Jam
+            <span className="text-[13px] font-medium text-[var(--text-secondary)] truncate">Kunjungan Hari Ini</span>
+            <span className="text-[11px] font-semibold text-[var(--brand-ink)] inline-flex items-center gap-1 shrink-0">
+              <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.5} /> 24 Jam
             </span>
           </div>
-          <div className="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-2">
-            <span className="font-display font-black text-xl sm:text-3xl text-slate-900">
+          <div className="mt-2.5 flex items-baseline gap-1.5">
+            <span className="font-semibold text-[26px] sm:text-[32px] tracking-[-0.025em] tabular-nums leading-none text-[var(--brand-900)]">
               {realAnalytics ? realAnalytics.summary.todayVisits.toLocaleString() : "..."}
             </span>
-            <span className="text-[11px] sm:text-xs text-slate-400 font-normal">Hits</span>
+            <span className="text-[12px] text-[var(--text-secondary)]">Hits</span>
           </div>
-          <span className="text-[10px] sm:text-[11px] text-emerald-600 mt-1 block font-medium truncate">
+          <span className="text-[12px] text-[var(--brand-ink)] tabular-nums mt-2 block font-medium truncate">
             {realAnalytics ? realAnalytics.summary.activeOnline : 1} Aktif Sekarang
           </span>
         </div>
 
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div className="admin-card-interactive p-4 sm:p-6">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">Perangkat Akses</span>
-            <span className="text-[9px] sm:text-[10px] font-bold text-teal-700 bg-teal-100 px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shrink-0">
-              <Globe className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> Web/HP
+            <span className="text-[13px] font-medium text-[var(--text-secondary)] truncate">Perangkat Akses</span>
+            <span className="text-[11px] font-semibold text-[var(--brand-ink)] inline-flex items-center gap-1 shrink-0">
+              <Globe className="w-3.5 h-3.5" strokeWidth={1.5} /> Web/HP
             </span>
           </div>
-          <div className="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-2">
-            <span className="font-display font-black text-xl sm:text-3xl text-slate-900">
+          <div className="mt-2.5 flex items-baseline gap-1.5">
+            <span className="font-semibold text-[26px] sm:text-[32px] tracking-[-0.025em] tabular-nums leading-none text-[var(--brand-900)]">
               {realAnalytics ? realAnalytics.devices.desktop + realAnalytics.devices.mobile : "0"}
             </span>
-            <span className="text-[11px] sm:text-xs text-slate-400 font-normal">Klien</span>
+            <span className="text-[12px] text-[var(--text-secondary)]">Klien</span>
           </div>
-          <span className="text-[10px] sm:text-[11px] text-slate-400 mt-1 block truncate">
+          <span className="text-[12px] text-[var(--text-secondary)] tabular-nums mt-2 block truncate">
             Desktop {realAnalytics?.devices?.desktop ?? 0} &bull; HP {realAnalytics?.devices?.mobile ?? 0}
           </span>
         </div>
 
-        <div className="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div className="admin-card-interactive p-4 sm:p-6">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">Konten Terbit</span>
-            <span className="text-[9px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 shrink-0">
-              <Database className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> Data
+            <span className="text-[13px] font-medium text-[var(--text-secondary)] truncate">Konten Terbit</span>
+            <span className="text-[11px] font-semibold text-[var(--brand-ink)] inline-flex items-center gap-1 shrink-0">
+              <Database className="w-3.5 h-3.5" strokeWidth={1.5} /> Data
             </span>
           </div>
-          <div className="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-2">
-            <span className="font-display font-black text-xl sm:text-3xl text-slate-900">{posts.length}</span>
-            <span className="text-[11px] sm:text-xs text-slate-400 font-normal">Artikel</span>
+          <div className="mt-2.5 flex items-baseline gap-1.5">
+            <span className="font-semibold text-[26px] sm:text-[32px] tracking-[-0.025em] tabular-nums leading-none text-[var(--brand-900)]">
+              {posts.length}
+            </span>
+            <span className="text-[12px] text-[var(--text-secondary)]">Artikel</span>
           </div>
-          <span className="text-[10px] sm:text-[11px] text-slate-400 mt-1 block truncate">
+          <span className="text-[12px] text-[var(--text-secondary)] tabular-nums mt-2 block truncate">
             {majors.length} Jurusan &bull; {teachers.length} Guru
           </span>
         </div>
       </div>
 
       {/* SECTION 1: INTERACTIVE TRAFFIC BAR CHART (DIAGRAM BATANG) */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200 shadow-sm space-y-6 w-full max-w-full min-w-0 overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div className="admin-card p-5 sm:p-7 lg:p-8 space-y-6 w-full max-w-full min-w-0 overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--hairline)]">
           <div>
             <div className="flex items-center gap-2">
-              <Activity className="w-5 h-5 text-emerald-600 shrink-0" />
-              <h2 className="font-display font-bold text-base sm:text-lg text-slate-900">
-                Diagram Batang Trafik & Tren Pengunjung
+              <Activity className="w-5 h-5 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
+              <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[var(--brand-900)]">
+                Diagram Batang Trafik &amp; Tren Pengunjung
               </h2>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-[13px] text-[var(--text-secondary)] mt-1">
               Grafik diagram batang volume pengunjung unik dan tayangan halaman website berdasarkan periode waktu.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/admin/visitors"
-              className="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200 transition flex items-center gap-1.5 shrink-0"
-            >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/admin/visitors" className="admin-btn-secondary">
               <span>Audit Log IP Pengunjung</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
 
             {/* Timeframe selector tabs */}
-            <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80 text-xs overflow-x-auto max-w-full min-w-0">
+            <div className="admin-segmented overflow-x-auto max-w-full min-w-0">
               {(
                 [
                   { id: "24h", label: "Hari Ini" },
@@ -339,11 +334,8 @@ export default function AdminOverviewPage() {
                 <button
                   key={t.id}
                   onClick={() => setTimeframe(t.id)}
-                  className={`px-3 py-1.5 rounded-xl font-semibold transition shrink-0 whitespace-nowrap ${
-                    timeframe === t.id
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
+                  data-active={timeframe === t.id ? "true" : "false"}
+                  className="admin-segmented-item"
                 >
                   {t.label}
                 </button>
@@ -353,21 +345,21 @@ export default function AdminOverviewPage() {
         </div>
 
         {/* Legend and Summary */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-slate-50 p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-slate-200/60 text-xs gap-3">
-          <div className="flex flex-wrap items-center gap-3 sm:gap-6">
-            <div className="flex items-center gap-2 font-medium text-slate-700">
-              <span className="w-3 h-3 rounded-md bg-emerald-500 shrink-0" />
-              <span>Pengunjung Unik: <strong>{trafficPoints.reduce((acc, p) => acc + p.visitors, 0).toLocaleString()}</strong></span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-[var(--surface-secondary)] p-3.5 sm:px-5 sm:py-3 rounded-[16px] border border-[var(--hairline)] text-[13px] gap-3">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div className="flex items-center gap-2 font-medium text-[var(--text)]">
+              <span className="w-3 h-3 rounded-[4px] bg-[var(--brand-600)] shrink-0" />
+              <span className="tabular-nums">Pengunjung Unik: <strong>{trafficPoints.reduce((acc, p) => acc + p.visitors, 0).toLocaleString()}</strong></span>
             </div>
-            <div className="flex items-center gap-2 font-medium text-slate-700">
-              <span className="w-3 h-3 rounded-md bg-teal-400 shrink-0" />
-              <span>Tayangan Halaman: <strong>{trafficPoints.reduce((acc, p) => acc + p.pageviews, 0).toLocaleString()}</strong></span>
+            <div className="flex items-center gap-2 font-medium text-[var(--text)]">
+              <span className="w-3 h-3 rounded-[4px] bg-[#6BC5A2] shrink-0" />
+              <span className="tabular-nums">Tayangan Halaman: <strong>{trafficPoints.reduce((acc, p) => acc + p.pageviews, 0).toLocaleString()}</strong></span>
             </div>
           </div>
-          <div className="text-[11px] text-slate-500 font-mono">
+          <div className="text-[12px] text-[var(--text-secondary)] tabular-nums">
             {hoveredPoint ? (
-              <span className="text-emerald-700 font-bold">
-                {hoveredPoint.label}: {hoveredPoint.visitors.toLocaleString()} Pengunjung • {hoveredPoint.pageviews.toLocaleString()} Impresi
+              <span className="text-[var(--brand-700)] font-semibold">
+                {hoveredPoint.label}: {hoveredPoint.visitors.toLocaleString()} Pengunjung &bull; {hoveredPoint.pageviews.toLocaleString()} Impresi
               </span>
             ) : (
               <span>Sentuh batang untuk info detail</span>
@@ -387,11 +379,11 @@ export default function AdminOverviewPage() {
               {/* Background horizontal guidelines */}
               <div className="absolute inset-x-0 top-6 bottom-10 flex flex-col justify-between pointer-events-none">
                 {[100, 75, 50, 25, 0].map((pct) => (
-                  <div key={pct} className="w-full flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-slate-300 w-12 text-right shrink-0">
+                  <div key={pct} className="w-full flex items-center gap-2.5">
+                    <span className="text-[11px] tabular-nums text-[var(--text-secondary)]/70 w-12 text-right shrink-0">
                       {Math.round((maxVal * pct) / 100).toLocaleString()}
                     </span>
-                    <div className="h-px bg-slate-100 flex-1" />
+                    <div className="h-px bg-[var(--hairline)] flex-1" />
                   </div>
                 ))}
               </div>
@@ -412,8 +404,8 @@ export default function AdminOverviewPage() {
                     >
                       {/* Interactive Floating Tooltip */}
                       {isHovered && (
-                        <div className="absolute -top-12 z-30 bg-slate-900 text-white px-2.5 py-1.5 rounded-xl text-[10px] shadow-xl whitespace-nowrap pointer-events-none border border-slate-700">
-                          <div className="font-bold text-emerald-400">{point.label}</div>
+                        <div className="absolute -top-14 z-30 bg-[var(--surface-dark)] text-[var(--text-dark)] px-3 py-2 rounded-[12px] text-[11px] shadow-[var(--shadow-float)] whitespace-nowrap pointer-events-none border border-[var(--hairline-dark)] tabular-nums">
+                          <div className="font-semibold text-[var(--brand-400-dark)]">{point.label}</div>
                           <div>Pengunjung: {point.visitors.toLocaleString()}</div>
                           <div>Tayangan: {point.pageviews.toLocaleString()}</div>
                         </div>
@@ -421,31 +413,29 @@ export default function AdminOverviewPage() {
 
                       {/* Bar Pair (Visitors + Pageviews) */}
                       <div className="w-full max-w-[48px] flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                        {/* Visitor Bar (Emerald) */}
                         <motion.div
                           initial={{ height: 0 }}
                           animate={{ height: `${visitorHeight}%` }}
-                          transition={{ duration: 0.4, delay: idx * 0.03, ease: "easeOut" }}
-                          className={`w-1/2 rounded-t-md sm:rounded-t-lg bg-gradient-to-t from-emerald-600 to-emerald-400 transition-all duration-200 ${
-                            isHovered ? "brightness-125 shadow-md shadow-emerald-200" : "opacity-90 hover:opacity-100"
+                          transition={{ duration: 0.4, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
+                          className={`w-1/2 rounded-t-[6px] sm:rounded-t-[8px] bg-[var(--brand-600)] transition-opacity duration-200 ${
+                            isHovered ? "opacity-100" : "opacity-90 hover:opacity-100"
                           }`}
                         />
 
-                        {/* Pageview Bar (Teal) */}
                         <motion.div
                           initial={{ height: 0 }}
                           animate={{ height: `${pageviewHeight}%` }}
-                          transition={{ duration: 0.4, delay: idx * 0.03 + 0.05, ease: "easeOut" }}
-                          className={`w-1/2 rounded-t-md sm:rounded-t-lg bg-gradient-to-t from-teal-500 to-teal-300 transition-all duration-200 ${
-                            isHovered ? "brightness-125 shadow-md shadow-teal-200" : "opacity-80 hover:opacity-100"
+                          transition={{ duration: 0.4, delay: idx * 0.03 + 0.05, ease: [0.22, 1, 0.36, 1] }}
+                          className={`w-1/2 rounded-t-[6px] sm:rounded-t-[8px] bg-[#6BC5A2] transition-opacity duration-200 ${
+                            isHovered ? "opacity-100" : "opacity-85 hover:opacity-100"
                           }`}
                         />
                       </div>
 
                       {/* Label under bar */}
                       <div className="absolute -bottom-1 inset-x-0 text-center">
-                        <span className={`text-[10px] sm:text-[11px] block truncate transition font-medium ${
-                          isHovered ? "font-bold text-emerald-700" : "text-slate-400"
+                        <span className={`text-[11px] sm:text-[12px] block truncate transition-colors font-medium ${
+                          isHovered ? "font-semibold text-[var(--brand-700)]" : "text-[var(--text-secondary)]"
                         }`}>
                           {point.label}
                         </span>
@@ -462,53 +452,53 @@ export default function AdminOverviewPage() {
       {/* SECTION 2: DUAL CARDS - POPULARITY 8 JURUSAN & DEVICE DEMOGRAPHICS */}
       <div className="grid lg:grid-cols-12 gap-6 w-full max-w-full min-w-0">
         {/* Popularity Bar Chart: 8 Jurusan */}
-        <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200 shadow-sm space-y-5 w-full max-w-full min-w-0 overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2">
-              <Layers className="w-5 h-5 text-emerald-600 shrink-0" />
+        <div className="lg:col-span-7 admin-card p-5 sm:p-7 space-y-5 w-full max-w-full min-w-0 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--hairline)]">
+            <div className="flex items-center gap-2.5">
+              <Layers className="w-5 h-5 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
               <div>
-                <h3 className="font-display font-bold text-sm sm:text-base text-slate-900">
+                <h3 className="font-semibold text-[16px] sm:text-[17px] text-[var(--brand-900)] tracking-[-0.015em]">
                   Tingkat Minat 8 Konsentrasi Keahlian
                 </h3>
-                <p className="text-[11px] sm:text-xs text-slate-400">
+                <p className="text-[12.5px] text-[var(--text-secondary)]">
                   Distribusi peminat pendaftaran dan kunjungan laman jurusan
                 </p>
               </div>
             </div>
             <Link
               href="/admin/jurusan"
-              className="text-xs font-bold text-skagata-700 hover:underline flex items-center gap-1 shrink-0 self-start sm:self-auto"
+              className="text-[13px] font-semibold text-[var(--brand-ink)] hover:underline underline-offset-4 flex items-center gap-1 shrink-0 self-start sm:self-auto"
             >
               <span>Kelola Jurusan</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
           </div>
 
           <div className="space-y-3.5">
             {JURUSAN_POPULARITY.map((j) => (
-              <div key={j.code} className="space-y-1.5 text-xs">
+              <div key={j.code} className="space-y-1.5 text-[13px]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
-                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <span className="w-11 shrink-0 px-1.5 py-0.5 rounded-md bg-skagata-900 text-emerald-300 font-mono text-[10px] text-center font-bold tracking-tight">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span className="w-12 shrink-0 px-1.5 py-0.5 rounded-[8px] bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--hairline)] text-[11px] text-center font-semibold">
                       {j.code}
                     </span>
-                    <span className="text-slate-800 font-medium truncate text-xs" title={j.name}>
+                    <span className="text-[var(--text)] font-medium truncate" title={j.name}>
                       {j.name}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between sm:justify-end gap-2 text-[11px] shrink-0 pl-0 sm:pl-0">
-                    <span className="text-slate-400">{j.applicants} pendaftar</span>
-                    <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full text-[10px]">
+                  <div className="flex items-center justify-between sm:justify-end gap-2 text-[12px] shrink-0 tabular-nums">
+                    <span className="text-[var(--text-secondary)]">{j.applicants} pendaftar</span>
+                    <span className="font-semibold text-[var(--brand-700)]">
                       {j.percent}%
                     </span>
                   </div>
                 </div>
-                <div className="w-full h-2 sm:h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-[var(--surface-secondary)] rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${j.percent * 3}%` }}
-                    transition={{ duration: 0.8, ease: "easeOut" }}
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full"
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full bg-[var(--brand-600)] rounded-full"
                   />
                 </div>
               </div>
@@ -519,75 +509,75 @@ export default function AdminOverviewPage() {
         {/* Device Breakdown & Geo Origins */}
         <div className="lg:col-span-5 space-y-6 w-full max-w-full min-w-0">
           {/* Device Demographics */}
-          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4 w-full max-w-full min-w-0 overflow-hidden">
-            <h3 className="font-display font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="admin-card p-5 sm:p-6 space-y-4 w-full max-w-full min-w-0 overflow-hidden">
+            <h3 className="font-semibold text-[16px] text-[var(--brand-900)] flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
               <span>Akses Pengunjung Berdasarkan Perangkat</span>
             </h3>
 
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center pt-2">
-              <div className="p-2 sm:p-3 bg-slate-50 rounded-xl sm:rounded-2xl border border-slate-100">
-                <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 mx-auto" />
-                <span className="font-display font-black text-base sm:text-xl text-slate-900 mt-1 block">67.4%</span>
-                <span className="text-[10px] sm:text-[11px] text-slate-500 truncate block">Smartphone</span>
+            <div className="grid grid-cols-3 gap-2.5 text-center pt-1">
+              <div className="admin-subcard p-3">
+                <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--brand-600)] mx-auto" strokeWidth={1.5} />
+                <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">67.4%</span>
+                <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">Smartphone</span>
               </div>
-              <div className="p-2 sm:p-3 bg-slate-50 rounded-xl sm:rounded-2xl border border-slate-100">
-                <Monitor className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600 mx-auto" />
-                <span className="font-display font-black text-base sm:text-xl text-slate-900 mt-1 block">27.2%</span>
-                <span className="text-[10px] sm:text-[11px] text-slate-500 truncate block">PC / Laptop</span>
+              <div className="admin-subcard p-3">
+                <Monitor className="w-4 h-4 sm:w-5 sm:h-5 text-[#2E8F6B] mx-auto" strokeWidth={1.5} />
+                <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">27.2%</span>
+                <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">PC / Laptop</span>
               </div>
-              <div className="p-2 sm:p-3 bg-slate-50 rounded-xl sm:rounded-2xl border border-slate-100">
-                <Tablet className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 mx-auto" />
-                <span className="font-display font-black text-base sm:text-xl text-slate-900 mt-1 block">5.4%</span>
-                <span className="text-[10px] sm:text-[11px] text-slate-500 truncate block">Tablet</span>
+              <div className="admin-subcard p-3">
+                <Tablet className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--gold-500)] mx-auto" strokeWidth={1.5} />
+                <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">5.4%</span>
+                <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">Tablet</span>
               </div>
             </div>
 
             {/* Segment Progress Bar */}
-            <div className="w-full h-2.5 sm:h-3 rounded-full overflow-hidden flex">
-              <div style={{ width: "67.4%" }} className="bg-emerald-500 h-full" title="Mobile 67.4%" />
-              <div style={{ width: "27.2%" }} className="bg-teal-500 h-full" title="Desktop 27.2%" />
-              <div style={{ width: "5.4%" }} className="bg-amber-400 h-full" title="Tablet 5.4%" />
+            <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--surface-secondary)]">
+              <div style={{ width: "67.4%" }} className="bg-[var(--brand-600)] h-full" title="Mobile 67.4%" />
+              <div style={{ width: "27.2%" }} className="bg-[#6BC5A2] h-full" title="Desktop 27.2%" />
+              <div style={{ width: "5.4%" }} className="bg-[var(--gold-500)] h-full" title="Tablet 5.4%" />
             </div>
 
             {/* Geo Origins */}
-            <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+            <div className="pt-3 border-t border-[var(--hairline)] space-y-2 text-[13px]">
+              <span className="text-[12px] font-semibold text-[var(--brand-ink)] block">
                 Wilayah Asal Trafik Terbanyak
               </span>
-              <div className="flex justify-between items-center py-1 border-b border-slate-50 gap-2">
-                <span className="text-slate-600 min-w-0 truncate">DI Yogyakarta (Sleman, Kota, Bantul)</span>
-                <span className="font-bold text-slate-900 shrink-0">62.4%</span>
+              <div className="flex justify-between items-center py-1.5 border-b border-[var(--hairline)] gap-2">
+                <span className="text-[var(--text-secondary)] min-w-0 truncate">DI Yogyakarta (Sleman, Kota, Bantul)</span>
+                <span className="font-semibold tabular-nums text-[var(--brand-900)] shrink-0">62.4%</span>
               </div>
-              <div className="flex justify-between items-center py-1 border-b border-slate-50 gap-2">
-                <span className="text-slate-600 min-w-0 truncate">Jawa Tengah (Klaten, Magelang, Solo)</span>
-                <span className="font-bold text-slate-900 shrink-0">23.1%</span>
+              <div className="flex justify-between items-center py-1.5 border-b border-[var(--hairline)] gap-2">
+                <span className="text-[var(--text-secondary)] min-w-0 truncate">Jawa Tengah (Klaten, Magelang, Solo)</span>
+                <span className="font-semibold tabular-nums text-[var(--brand-900)] shrink-0">23.1%</span>
               </div>
-              <div className="flex justify-between items-center py-1 gap-2">
-                <span className="text-slate-600 min-w-0 truncate">Jawa Timur, Jawa Barat & Kemitraan</span>
-                <span className="font-bold text-slate-900 shrink-0">14.5%</span>
+              <div className="flex justify-between items-center py-1.5 gap-2">
+                <span className="text-[var(--text-secondary)] min-w-0 truncate">Jawa Timur, Jawa Barat &amp; Kemitraan</span>
+                <span className="font-semibold tabular-nums text-[var(--brand-900)] shrink-0">14.5%</span>
               </div>
             </div>
           </div>
 
           {/* Quick YouTube Cinema Selector */}
-          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-3 w-full max-w-full min-w-0 overflow-hidden">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display font-bold text-sm text-slate-900 flex items-center gap-2">
-                <Video className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="admin-card p-5 sm:p-6 space-y-3 w-full max-w-full min-w-0 overflow-hidden">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-semibold text-[15px] text-[var(--brand-900)] flex items-center gap-2">
+                <Video className="w-4 h-4 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
                 <span>Video YouTube Cinema di Beranda</span>
               </h3>
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded shrink-0">
-                LIVE
+              <span className="text-[11px] font-semibold text-[var(--brand-700)] bg-[var(--brand-50)] border border-[var(--hairline)] px-2.5 py-0.5 rounded-full shrink-0">
+                Aktif
               </span>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-[13px] text-[var(--text-secondary)]">
               Pilih video otentik sekolah yang langsung diputar di Video Theater beranda depan:
             </p>
             <select
               value={activeVideoId}
               onChange={(e) => handleSelectVideo(e.target.value)}
-              className="w-full max-w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-medium focus:ring-2 focus:ring-skagata-500 focus:outline-none min-w-0 truncate"
+              className="admin-input font-medium truncate"
             >
               {VIDEOS_DATA.map((v) => (
                 <option key={v.id} value={v.id} className="truncate">
@@ -599,29 +589,30 @@ export default function AdminOverviewPage() {
         </div>
       </div>
 
-      {/* SECTION 3: HOMEPAGE ANNOUNCEMENT LIVE CONTROLLER (ADMIN MENGELOLA WEB SEPENUHNYA) */}
-      {/* SECTION 3: HOMEPAGE ANNOUNCEMENT LIVE CONTROLLER (ADMIN MENGELOLA WEB SEPENUHNYA) */}
-      <div id="pengumuman-live" className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200 shadow-sm space-y-5 sm:space-y-6 w-full max-w-full min-w-0 overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      {/* SECTION 3: HOMEPAGE ANNOUNCEMENT LIVE CONTROLLER */}
+      <div id="pengumuman-live" className="admin-card p-5 sm:p-7 lg:p-8 space-y-6 w-full max-w-full min-w-0 overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--hairline)]">
           <div>
             <div className="flex items-center gap-2">
-              <Megaphone className="w-5 h-5 text-amber-500 shrink-0" />
-              <h2 className="font-display font-bold text-base sm:text-lg text-slate-900">
-                Pengatur Banner Pengumuman & SPMB di Beranda Depan
+              <Megaphone className="w-5 h-5 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
+              <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[var(--brand-900)]">
+                Pengatur Banner Pengumuman &amp; SPMB di Beranda Depan
               </h2>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-[13px] text-[var(--text-secondary)] mt-1">
               Ubah status aktif, pesan pemberitahuan darurat atau pendaftaran SPMB yang langsung muncul di bagian atas website publik.
             </p>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <span className="text-xs font-semibold text-slate-600">Status Banner:</span>
+            <span className="text-[13px] font-medium text-[var(--text-secondary)]">Status Banner:</span>
             <button
               type="button"
+              role="switch"
+              aria-checked={bannerForm.enabled}
               onClick={() => setBannerForm({ ...bannerForm, enabled: !bannerForm.enabled })}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-                bannerForm.enabled ? "bg-emerald-600" : "bg-slate-300"
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                bannerForm.enabled ? "bg-[var(--brand-600)]" : "bg-[var(--sage-200)]"
               }`}
             >
               <span
@@ -630,28 +621,28 @@ export default function AdminOverviewPage() {
                 }`}
               />
             </button>
-            <span className={`text-xs font-bold ${bannerForm.enabled ? "text-emerald-700" : "text-slate-400"}`}>
-              {bannerForm.enabled ? "AKTIF" : "NONAKTIF"}
+            <span className={`text-[12px] font-semibold ${bannerForm.enabled ? "text-[var(--brand-700)]" : "text-[var(--text-secondary)]"}`}>
+              {bannerForm.enabled ? "Aktif" : "Nonaktif"}
             </span>
           </div>
         </div>
 
-        <form onSubmit={handleSaveBanner} className="space-y-4 text-xs w-full min-w-0">
-          <div className="grid sm:grid-cols-3 gap-3 sm:gap-4 w-full min-w-0">
+        <form onSubmit={handleSaveBanner} className="space-y-4 w-full min-w-0">
+          <div className="grid sm:grid-cols-3 gap-4 w-full min-w-0">
             <div className="min-w-0">
-              <label className="font-semibold text-slate-700 block mb-1">Badge Tag</label>
+              <label className="admin-label">Badge Tag</label>
               <input
                 type="text"
                 required
                 value={bannerForm.badge}
                 onChange={(e) => setBannerForm({ ...bannerForm, badge: e.target.value })}
-                className="w-full max-w-full min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                className="admin-input"
                 placeholder="Contoh: INFO RESMI SPMB 2026"
               />
             </div>
 
             <div className="min-w-0">
-              <label className="font-semibold text-slate-700 block mb-1">Tema Warna</label>
+              <label className="admin-label">Tema Warna</label>
               <select
                 value={bannerForm.theme}
                 onChange={(e) =>
@@ -660,7 +651,7 @@ export default function AdminOverviewPage() {
                     theme: e.target.value as "emerald" | "amber" | "indigo",
                   })
                 }
-                className="w-full max-w-full min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none font-medium truncate"
+                className="admin-input truncate"
               >
                 <option value="emerald">Emerald Hijau (SPMB / Prestasi)</option>
                 <option value="amber">Amber Kuning (Pemberitahuan / Agenda)</option>
@@ -669,65 +660,62 @@ export default function AdminOverviewPage() {
             </div>
 
             <div className="min-w-0">
-              <label className="font-semibold text-slate-700 block mb-1">Teks Tautan</label>
+              <label className="admin-label">Teks Tautan</label>
               <input
                 type="text"
                 value={bannerForm.linkText}
                 onChange={(e) => setBannerForm({ ...bannerForm, linkText: e.target.value })}
-                className="w-full max-w-full min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                className="admin-input"
                 placeholder="Contoh: Pelajari Alur Pendaftaran"
               />
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-3 sm:gap-4 w-full min-w-0">
+          <div className="grid sm:grid-cols-3 gap-4 w-full min-w-0">
             <div className="sm:col-span-2 min-w-0">
-              <label className="font-semibold text-slate-700 block mb-1">Isi Pesan Pengumuman</label>
+              <label className="admin-label">Isi Pesan Pengumuman</label>
               <input
                 type="text"
                 required
                 value={bannerForm.text}
                 onChange={(e) => setBannerForm({ ...bannerForm, text: e.target.value })}
-                className="w-full max-w-full min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                className="admin-input"
                 placeholder="Tulis pesan yang akan dibaca semua pengunjung web..."
               />
             </div>
 
             <div className="min-w-0">
-              <label className="font-semibold text-slate-700 block mb-1">URL Target Tautan</label>
+              <label className="admin-label">URL Target Tautan</label>
               <input
                 type="text"
                 value={bannerForm.linkUrl}
                 onChange={(e) => setBannerForm({ ...bannerForm, linkUrl: e.target.value })}
-                className="w-full max-w-full min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                className="admin-input"
                 placeholder="/kabar?category=SPMB"
               />
             </div>
           </div>
 
           {/* Live Preview Box */}
-          <div className="p-3.5 bg-slate-900 text-white rounded-2xl space-y-1.5 overflow-hidden w-full max-w-full min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 block">
-              Pratinjau Banner Live di Atas Beranda:
+          <div className="p-4 bg-[var(--surface-dark)] text-[var(--text-dark)] rounded-[18px] border border-[var(--hairline-dark)] space-y-2 overflow-hidden w-full max-w-full min-w-0">
+            <span className="text-[12px] font-semibold text-[var(--brand-400-dark)] block">
+              Pratinjau Banner Live di Atas Beranda
             </span>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-[11.5px] w-full min-w-0">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300 font-bold text-[10px] shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-[13px] w-full min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-semibold text-[11px] shrink-0">
                   {bannerForm.badge}
                 </span>
-                <span className="text-slate-300 truncate">{bannerForm.text}</span>
+                <span className="text-white/85 truncate">{bannerForm.text}</span>
               </div>
-              <span className="text-white underline font-semibold sm:ml-auto shrink-0">{bannerForm.linkText} &rarr;</span>
+              <span className="text-white underline underline-offset-4 font-semibold sm:ml-auto shrink-0">{bannerForm.linkText} &rarr;</span>
             </div>
           </div>
 
           <div className="flex justify-end pt-2">
-            <button
-              type="submit"
-              className="w-full sm:w-auto justify-center px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-md hover:scale-[1.02]"
-            >
-              <Check className="w-4 h-4" />
-              <span>Simpan & Terapkan Perubahan ke Website Publik</span>
+            <button type="submit" className="admin-btn-primary w-full sm:w-auto">
+              <Check className="w-4 h-4" strokeWidth={1.75} />
+              <span>Simpan &amp; Terapkan Perubahan ke Website Publik</span>
             </button>
           </div>
         </form>
@@ -736,15 +724,15 @@ export default function AdminOverviewPage() {
       {/* SECTION 4: SERVER HEALTH INTEGRATION & AUDIT LOG */}
       <div className="grid lg:grid-cols-12 gap-6 w-full max-w-full min-w-0">
         {/* Status 8 Layanan Digital Kampus */}
-        <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200 shadow-sm space-y-4 w-full max-w-full min-w-0 overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2 min-w-0">
-              <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+        <div className="lg:col-span-7 admin-card p-5 sm:p-7 space-y-4 w-full max-w-full min-w-0 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--hairline)]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ShieldCheck className="w-5 h-5 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
               <div className="min-w-0">
-                <h3 className="font-display font-bold text-sm sm:text-base text-slate-900 leading-snug">
+                <h3 className="font-semibold text-[16px] text-[var(--brand-900)] leading-snug">
                   Konektivitas 8 Portal Layanan Digital Kampus
                 </h3>
-                <p className="text-xs text-slate-400 leading-normal mt-0.5">
+                <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
                   Memantau ketersediaan sistem Moodle, perpustakaan Widura, dan cloud
                 </p>
               </div>
@@ -753,9 +741,9 @@ export default function AdminOverviewPage() {
             <button
               onClick={handleTestAllServices}
               disabled={isTestingServices}
-              className="px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-slate-200 shrink-0 self-start sm:self-auto"
+              className="admin-btn-secondary shrink-0 self-start sm:self-auto"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isTestingServices ? "animate-spin text-emerald-600" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isTestingServices ? "animate-spin text-[var(--brand-600)]" : ""}`} strokeWidth={1.5} />
               <span>{isTestingServices ? "Menguji..." : "Uji Latensi"}</span>
             </button>
           </div>
@@ -764,13 +752,13 @@ export default function AdminOverviewPage() {
             {services.map((srv) => (
               <div
                 key={srv.id}
-                className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-xs hover:bg-emerald-50/40 transition gap-2 w-full min-w-0"
+                className="p-3.5 rounded-[16px] bg-[var(--surface-secondary)] border border-[var(--hairline)] flex items-center justify-between text-[13px] hover:border-[var(--brand-600)]/40 transition-colors gap-2 w-full min-w-0"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-[var(--brand-600)] flex-shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <span className="font-bold text-slate-800 block truncate">{srv.name}</span>
-                    <span className="text-[10px] text-slate-400 block font-mono">
+                    <span className="font-semibold text-[var(--brand-900)] block truncate">{srv.name}</span>
+                    <span className="text-[11.5px] text-[var(--text-secondary)] tabular-nums block">
                       {serviceStatus[srv.id] || "200 OK • 28ms"}
                     </span>
                   </div>
@@ -780,10 +768,10 @@ export default function AdminOverviewPage() {
                   href={srv.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-slate-400 hover:text-emerald-700 p-1.5 rounded-lg hover:bg-slate-200/50 flex-shrink-0 shrink-0"
+                  className="text-[var(--text-secondary)] hover:text-[var(--brand-700)] p-2 rounded-full hover:bg-white transition-colors shrink-0"
                   title="Buka link"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </a>
               </div>
             ))}
@@ -792,7 +780,7 @@ export default function AdminOverviewPage() {
           <div className="pt-2">
             <Link
               href="/admin/layanan"
-              className="text-xs font-bold text-skagata-700 hover:underline flex items-center gap-1"
+              className="text-[13px] font-semibold text-[var(--brand-ink)] hover:underline underline-offset-4 inline-flex items-center gap-1"
             >
               <span>Buka Editor Manajemen URL Layanan &rarr;</span>
             </Link>
@@ -800,25 +788,25 @@ export default function AdminOverviewPage() {
         </div>
 
         {/* Audit Activity Trail */}
-        <div className="lg:col-span-5 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200 shadow-sm space-y-4 w-full max-w-full min-w-0 overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div className="lg:col-span-5 admin-card p-5 sm:p-7 space-y-4 w-full max-w-full min-w-0 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--hairline)]">
             <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-slate-600 shrink-0" />
-              <h3 className="font-display font-bold text-sm sm:text-base text-slate-900">
-                Log Audit & Aktivitas Terakhir
+              <Clock className="w-5 h-5 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
+              <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
+                Log Audit &amp; Aktivitas Terakhir
               </h3>
             </div>
             <Link
               href="/admin/audit-log"
-              className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition self-start sm:self-auto"
+              className="text-[12.5px] font-semibold text-[var(--brand-ink)] hover:underline underline-offset-4 self-start sm:self-auto"
             >
               Lihat Semua Log &rarr;
             </Link>
           </div>
 
-          <div className="space-y-3 text-xs w-full min-w-0">
+          <div className="space-y-3 text-[13px] w-full min-w-0">
             {recentAuditLogs.length === 0 ? (
-              <div className="p-4 rounded-2xl bg-slate-50 text-slate-400 text-center">
+              <div className="p-5 rounded-[16px] bg-[var(--surface-secondary)] text-[var(--text-secondary)] text-center">
                 Belum ada log audit baru. Setiap aktivitas admin akan terekam otomatis di sini.
               </div>
             ) : (
@@ -831,16 +819,16 @@ export default function AdminOverviewPage() {
                 return (
                   <div
                     key={log.id}
-                    className="flex items-start gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition w-full min-w-0"
+                    className="flex items-start gap-3 p-3 rounded-[16px] bg-[var(--surface-secondary)] border border-[var(--hairline)] w-full min-w-0"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-[10px] flex-shrink-0">
+                    <div className="px-2 py-1 rounded-[8px] bg-[var(--surface)] border border-[var(--hairline)] text-[var(--brand-700)] font-semibold text-[11px] flex-shrink-0">
                       {log.action.slice(0, 4)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <span className="font-semibold text-slate-800 block break-words text-xs leading-snug">
+                      <span className="font-medium text-[var(--text)] block break-words text-[13px] leading-snug">
                         {log.details || `${log.action} pada ${log.entity}`}
                       </span>
-                      <span className="text-[10px] text-slate-400 block mt-0.5">
+                      <span className="text-[11.5px] text-[var(--text-secondary)] tabular-nums block mt-0.5">
                         {timeStr} &bull; {log.actor} ({log.entity})
                       </span>
                     </div>

@@ -9,16 +9,12 @@ import {
   Copy,
   Check,
   CheckCircle2,
-  ExternalLink,
   Eye,
-  Filter,
   RefreshCw,
-  FolderOpen,
-  HardDrive,
-  Layers,
   X,
   Edit3,
 } from "lucide-react";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 interface MediaItem {
   id: string;
@@ -208,130 +204,106 @@ export default function AdminMediaPage() {
   });
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="admin-page space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 bg-emerald-700 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold animate-in fade-in slide-in-from-top-4">
-          <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+        <div className="fixed top-20 right-6 z-50 bg-[var(--brand-700)] text-white px-5 py-3 rounded-full shadow-[var(--shadow-float)] border border-white/20 flex items-center gap-2.5 text-[13px] font-medium">
+          <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Header */}
-      <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-sm relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-              <FolderOpen className="w-4 h-4" />
-              <span>Penyimpanan Aset Multimedia</span>
-            </div>
-            <h1 className="font-display font-black text-2xl sm:text-3xl text-white">
-              Media & Galeri Storage
-            </h1>
-            <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl font-light">
-              Kelola seluruh aset visual foto resmi sekolah (berita, 8 jurusan, fasilitas bengkel,
-              guru/SDM, dan arsip bersejarah STM 2 Jetis) dengan kompresi WebP modern.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={fetchMedia}
-              disabled={loading}
-              className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl text-xs transition flex items-center gap-2 border border-slate-700"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
+      <AdminPageHeader
+        eyebrow="Penyimpanan Aset Multimedia"
+        title="Media & Galeri Storage"
+        description="Kelola seluruh aset visual foto resmi sekolah (berita, 8 jurusan, fasilitas bengkel, guru/SDM, dan arsip bersejarah STM 2 Jetis) dengan kompresi WebP modern."
+        actions={
+          <>
+            <button onClick={fetchMedia} disabled={loading} className="admin-btn-secondary">
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[var(--brand-600)]" : ""}`} strokeWidth={1.5} />
               <span>Segarkan</span>
             </button>
-            <button
-              onClick={() => setIsUploadOpen(true)}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-emerald-950/40 flex items-center gap-2"
-            >
-              <UploadCloud className="w-4 h-4" />
+            <button onClick={() => setIsUploadOpen(true)} className="admin-btn-primary">
+              <UploadCloud className="w-4 h-4" strokeWidth={1.75} />
               <span>Unggah Media Baru</span>
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500">Total File Media</span>
+        <div className="admin-card p-5">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Total File Media</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display font-black text-2xl text-slate-900">{mediaList.length}</span>
-            <span className="text-xs text-slate-400">File</span>
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">{mediaList.length}</span>
+            <span className="text-[12px] text-[var(--text-secondary)]">File</span>
           </div>
-          <span className="text-[11px] text-slate-400 mt-1 block">Tersedia di Server</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Tersedia di Server</span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500">Kapasitas Penyimpanan</span>
+        <div className="admin-card p-5">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Kapasitas Penyimpanan</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display font-black text-2xl text-emerald-600">{totalMB}</span>
-            <span className="text-xs text-slate-400">MB Terpakai</span>
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">{totalMB}</span>
+            <span className="text-[12px] text-[var(--text-secondary)]">MB Terpakai</span>
           </div>
-          <span className="text-[11px] text-emerald-600/80 mt-1 block">{totalKB} KB Total Data</span>
+          <span className="text-[12px] text-[var(--brand-ink)] tabular-nums mt-1.5 block">{totalKB} KB Total Data</span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500">Format Gambar</span>
+        <div className="admin-card p-5">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Format Gambar</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display font-black text-2xl text-purple-600">WebP / JPG</span>
+            <span className="font-semibold text-[24px] tracking-[-0.02em] text-[var(--brand-900)]">WebP / JPG</span>
           </div>
-          <span className="text-[11px] text-slate-400 mt-1 block">Dukungan Responsif Modern</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Dukungan Responsif Modern</span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500">Status Penyimpanan</span>
+        <div className="admin-card p-5">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Status Penyimpanan</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display font-black text-2xl text-teal-600">Optimal</span>
+            <span className="font-semibold text-[24px] tracking-[-0.02em] text-[var(--brand-700)]">Optimal</span>
           </div>
-          <span className="text-[11px] text-teal-600/80 mt-1 block">Siap Produksi CDN</span>
+          <span className="text-[12px] text-[var(--brand-ink)] mt-1.5 block">Siap Produksi CDN</span>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
-          <div className="flex-1 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari berdasarkan nama file, teks alternatif (alt), atau kegunaan..."
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs"
-            />
-          </div>
+      <div className="admin-card p-4 rounded-[20px] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div className="flex-1 relative">
+          <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari berdasarkan nama file, teks alternatif (alt), atau kegunaan..."
+            className="admin-input pl-10"
+          />
+        </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 py-1.5 rounded-xl font-semibold whitespace-nowrap transition text-xs ${
-                  selectedCategory === cat.id
-                    ? "bg-emerald-600 text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
+        <div className="admin-segmented overflow-x-auto pb-1 md:pb-0">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              data-active={selectedCategory === cat.id ? "true" : "false"}
+              className="admin-segmented-item"
+            >
+              {cat.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Media Grid */}
       {loading ? (
-        <div className="p-16 bg-white rounded-3xl border border-slate-200 text-center text-slate-400">
-          <RefreshCw className="w-6 h-6 animate-spin mx-auto text-emerald-600 mb-2" />
+        <div className="admin-card p-16 text-center text-[var(--text-secondary)] text-[14px]">
+          <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[var(--brand-600)] mb-2" strokeWidth={1.5} />
           <span>Memuat galeri media...</span>
         </div>
       ) : filteredMedia.length === 0 ? (
-        <div className="p-16 bg-white rounded-3xl border border-slate-200 text-center text-slate-400">
-          <ImageIcon className="w-10 h-10 mx-auto text-slate-300 mb-2" />
+        <div className="admin-card p-16 text-center text-[var(--text-secondary)] text-[14px]">
+          <ImageIcon className="w-10 h-10 mx-auto text-[var(--text-secondary)]/50 mb-2" strokeWidth={1.5} />
           <span>Belum ada gambar yang ditemukan dalam kategori ini.</span>
         </div>
       ) : (
@@ -343,43 +315,43 @@ export default function AdminMediaPage() {
             return (
               <div
                 key={item.id}
-                className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between group"
+                className="admin-card-interactive overflow-hidden flex flex-col justify-between group"
               >
                 <div>
-                  {/* Thumbnail */}
-                  <div className="relative aspect-video bg-slate-100 overflow-hidden border-b border-slate-100">
+                  {/* Thumbnail (Clean photo, zero category pill badges overlaid on image) */}
+                  <div className="relative aspect-video bg-[var(--surface-secondary)] overflow-hidden border-b border-[var(--hairline)]">
                     <img
                       src={item.url}
                       alt={item.alt || item.filename}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       loading="lazy"
                     />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-slate-900/80 backdrop-blur-sm text-white text-[10px] font-mono">
-                      {item.category.toUpperCase()}
-                    </span>
                     <button
                       onClick={() => setPreviewItem(item)}
-                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-900/80 backdrop-blur-sm text-white hover:bg-emerald-600 transition"
+                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/85 backdrop-blur-md text-[var(--brand-900)] hover:bg-white border border-[var(--hairline)] shadow-[var(--shadow-sm)] flex items-center justify-center transition-colors"
                       title="Lihat Penuh"
                     >
-                      <Eye className="w-3.5 h-3.5" />
+                      <Eye className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   </div>
 
-                  {/* Body Content */}
+                  {/* Editorial Body Content */}
                   <div className="p-4 space-y-1.5">
-                    <h4 className="font-semibold text-xs text-slate-900 truncate" title={item.originalName || item.filename}>
+                    <span className="text-[11.5px] font-semibold text-[var(--brand-ink)] block">
+                      {item.category}
+                    </span>
+                    <h4 className="font-semibold text-[14px] text-[var(--brand-900)] truncate" title={item.originalName || item.filename}>
                       {item.originalName || item.filename}
                     </h4>
-                    <p className="text-[11px] text-slate-500 truncate" title={item.alt || ""}>
+                    <p className="text-[12px] text-[var(--text-secondary)] truncate" title={item.alt || ""}>
                       {item.alt ? `Alt: ${item.alt}` : "Tidak ada alt text"}
                     </p>
                     {item.usageContext && (
-                      <p className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded truncate inline-block">
+                      <p className="text-[11.5px] text-[var(--brand-700)] bg-[var(--brand-50)] border border-[var(--hairline)] px-2.5 py-0.5 rounded-full truncate inline-block">
                         {item.usageContext}
                       </p>
                     )}
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono pt-1">
+                    <div className="flex items-center justify-between text-[11.5px] text-[var(--text-secondary)] tabular-nums pt-1">
                       <span>{kbSize} KB</span>
                       <span>{item.mimeType.split("/")[1]?.toUpperCase()}</span>
                     </div>
@@ -387,33 +359,33 @@ export default function AdminMediaPage() {
                 </div>
 
                 {/* Card Actions */}
-                <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div className="p-3.5 bg-[var(--surface-secondary)] border-t border-[var(--hairline)] flex items-center justify-between gap-2">
                   <button
                     onClick={() => handleCopyUrl(item)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl font-semibold transition ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
                       isCopied
-                        ? "bg-emerald-600 text-white"
-                        : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                        ? "bg-[var(--brand-600)] text-white"
+                        : "bg-white border border-[var(--hairline-strong)] text-[var(--brand-900)] hover:bg-[var(--brand-50)]"
                     }`}
                   >
-                    {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {isCopied ? <Check className="w-3.5 h-3.5" strokeWidth={1.75} /> : <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />}
                     <span>{isCopied ? "Tersalin!" : "Salin URL"}</span>
                   </button>
 
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => setEditingItem(item)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-white transition"
+                      className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[var(--brand-700)] hover:bg-white transition-colors"
                       title="Edit Metadata"
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
+                      <Edit3 className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                     <button
                       onClick={() => handleDelete(item)}
-                      className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition"
+                      className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors"
                       title="Hapus Media"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
@@ -425,30 +397,29 @@ export default function AdminMediaPage() {
 
       {/* Upload Modal */}
       {isUploadOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-panel max-w-lg w-full p-6 sm:p-8 space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
               <div>
-                <h3 className="font-display font-bold text-lg text-slate-900">
+                <h3 className="font-semibold text-[18px] text-[var(--brand-900)]">
                   Unggah Media Gambar Baru
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-[12.5px] text-[var(--text-secondary)]">
                   Format didukung: WebP, PNG, JPG, GIF, SVG (Maks. 5MB)
                 </p>
               </div>
               <button
                 onClick={() => setIsUploadOpen(false)}
-                className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500"
+                className="w-9 h-9 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--bg-alt)] flex items-center justify-center text-[var(--text-secondary)]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <form onSubmit={handleUploadSubmit} className="space-y-4 text-xs">
-              {/* Drop/Select zone */}
+            <form onSubmit={handleUploadSubmit} className="space-y-4">
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-50 hover:bg-emerald-50/20"
+                className="border border-dashed border-[var(--hairline-strong)] hover:border-[var(--brand-600)] rounded-[18px] p-6 text-center cursor-pointer transition-colors bg-[var(--ivory-50)] hover:bg-[var(--brand-50)]/50"
               >
                 <input
                   type="file"
@@ -461,20 +432,20 @@ export default function AdminMediaPage() {
                   }}
                   className="hidden"
                 />
-                <UploadCloud className="w-8 h-8 mx-auto text-emerald-600 mb-2" />
+                <UploadCloud className="w-8 h-8 mx-auto text-[var(--brand-600)] mb-2" strokeWidth={1.5} />
                 {uploadFile ? (
                   <div>
-                    <span className="font-bold text-slate-800 block">{uploadFile.name}</span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="font-semibold text-[13.5px] text-[var(--brand-900)] block">{uploadFile.name}</span>
+                    <span className="text-[12px] text-[var(--text-secondary)] tabular-nums">
                       {Math.round(uploadFile.size / 1024)} KB &bull; Klik untuk mengganti file
                     </span>
                   </div>
                 ) : (
                   <div>
-                    <span className="font-bold text-slate-700 block">
+                    <span className="font-semibold text-[13.5px] text-[var(--brand-900)] block">
                       Klik atau seret file gambar ke sini
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[12px] text-[var(--text-secondary)]">
                       Disarankan menggunakan format WebP untuk performa optimal
                     </span>
                   </div>
@@ -482,63 +453,49 @@ export default function AdminMediaPage() {
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Kategori Penempatan *
-                </label>
+                <label className="admin-label">Kategori Penempatan *</label>
                 <select
                   value={uploadCategory}
                   onChange={(e) => setUploadCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                  className="admin-input"
                 >
-                  <option value="general">Umum & Brand Sekolah</option>
-                  <option value="news">Berita & Liputan Acara</option>
+                  <option value="general">Umum &amp; Brand Sekolah</option>
+                  <option value="news">Berita &amp; Liputan Acara</option>
                   <option value="major">Konsentrasi Keahlian (8 Jurusan)</option>
-                  <option value="teacher">Direktori Guru & SDM</option>
-                  <option value="facility">Fasilitas Bengkel & Sarana</option>
-                  <option value="archive">Sejarah & Arsip Foto Jadul</option>
+                  <option value="teacher">Direktori Guru &amp; SDM</option>
+                  <option value="facility">Fasilitas Bengkel &amp; Sarana</option>
+                  <option value="archive">Sejarah &amp; Arsip Foto Jadul</option>
                 </select>
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Teks Alternatif (Alt Text SEO) *
-                </label>
+                <label className="admin-label">Teks Alternatif (Alt Text SEO) *</label>
                 <input
                   type="text"
                   required
                   value={uploadAlt}
                   onChange={(e) => setUploadAlt(e.target.value)}
                   placeholder="Contoh: Siswa Jurusan TJKT praktik merakit fiber optik"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="admin-input"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Konteks Penggunaan (Opsional)
-                </label>
+                <label className="admin-label">Konteks Penggunaan (Opsional)</label>
                 <input
                   type="text"
                   value={uploadUsage}
                   onChange={(e) => setUploadUsage(e.target.value)}
                   placeholder="Contoh: Banner halaman utama, Cover berita LKS"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="admin-input"
                 />
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsUploadOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold"
-                >
+              <div className="pt-4 border-t border-[var(--hairline)] flex items-center justify-end gap-2.5">
+                <button type="button" onClick={() => setIsUploadOpen(false)} className="admin-btn-secondary">
                   Batal
                 </button>
-                <button
-                  type="submit"
-                  disabled={isUploading}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shadow"
-                >
+                <button type="submit" disabled={isUploading} className="admin-btn-primary">
                   {isUploading ? "Mengunggah..." : "Unggah Sekarang"}
                 </button>
               </div>
@@ -549,82 +506,67 @@ export default function AdminMediaPage() {
 
       {/* Edit Metadata Modal */}
       {editingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-4 text-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-display font-bold text-base text-slate-900">
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-panel max-w-md w-full p-6 sm:p-8 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
+              <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
                 Edit Metadata Media
               </h3>
               <button
                 onClick={() => setEditingItem(null)}
-                className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500"
+                className="w-8 h-8 rounded-full bg-[var(--surface-secondary)] flex items-center justify-center text-[var(--text-secondary)]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <form onSubmit={handleEditSubmit} className="space-y-3">
+            <form onSubmit={handleEditSubmit} className="space-y-4">
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Nama File:
-                </label>
-                <p className="font-mono text-slate-500 break-all">{editingItem.filename}</p>
+                <label className="admin-label">Nama File</label>
+                <p className="text-[13px] text-[var(--text-secondary)] break-all">{editingItem.filename}</p>
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Kategori:
-                </label>
+                <label className="admin-label">Kategori</label>
                 <select
                   value={editingItem.category}
                   onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  className="admin-input"
                 >
-                  <option value="general">Umum & Brand</option>
+                  <option value="general">Umum &amp; Brand</option>
                   <option value="news">Berita</option>
                   <option value="major">Jurusan</option>
-                  <option value="teacher">Guru & SDM</option>
+                  <option value="teacher">Guru &amp; SDM</option>
                   <option value="facility">Fasilitas</option>
                   <option value="archive">Arsip</option>
                 </select>
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Teks Alt:
-                </label>
+                <label className="admin-label">Teks Alt</label>
                 <input
                   type="text"
                   value={editingItem.alt || ""}
                   onChange={(e) => setEditingItem({ ...editingItem, alt: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  className="admin-input"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Konteks Penggunaan:
-                </label>
+                <label className="admin-label">Konteks Penggunaan</label>
                 <input
                   type="text"
                   value={editingItem.usageContext || ""}
                   onChange={(e) => setEditingItem({ ...editingItem, usageContext: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  className="admin-input"
                 />
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingItem(null)}
-                  className="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700"
-                >
+              <div className="pt-3 border-t border-[var(--hairline)] flex items-center justify-end gap-2.5">
+                <button type="button" onClick={() => setEditingItem(null)} className="admin-btn-secondary">
                   Batal
                 </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold"
-                >
+                <button type="submit" className="admin-btn-primary">
                   Simpan Perubahan
                 </button>
               </div>
@@ -635,21 +577,21 @@ export default function AdminMediaPage() {
 
       {/* Full Preview Modal */}
       {previewItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-xs text-slate-800 truncate max-w-md">
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-panel max-w-2xl w-full p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-semibold text-[14px] text-[var(--brand-900)] truncate max-w-md">
                 {previewItem.originalName || previewItem.filename}
               </span>
               <button
                 onClick={() => setPreviewItem(null)}
-                className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500"
+                className="w-8 h-8 rounded-full bg-[var(--surface-secondary)] flex items-center justify-center text-[var(--text-secondary)]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="rounded-2xl overflow-hidden bg-slate-950 max-h-[60vh] flex items-center justify-center">
+            <div className="rounded-[18px] overflow-hidden bg-[var(--surface-dark)] max-h-[60vh] flex items-center justify-center">
               <img
                 src={previewItem.url}
                 alt={previewItem.alt || previewItem.filename}
@@ -657,12 +599,9 @@ export default function AdminMediaPage() {
               />
             </div>
 
-            <div className="flex items-center justify-between text-xs pt-2">
-              <span className="font-mono text-slate-500">{previewItem.url}</span>
-              <button
-                onClick={() => handleCopyUrl(previewItem)}
-                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl"
-              >
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span className="text-[12.5px] text-[var(--text-secondary)] truncate max-w-md">{previewItem.url}</span>
+              <button onClick={() => handleCopyUrl(previewItem)} className="admin-btn-primary">
                 Salin URL Gambar
               </button>
             </div>

@@ -17,6 +17,7 @@ import Link from "next/link";
 import { useCMS } from "@/lib/store";
 import { TimelineItem, ArchivePhoto } from "@/lib/data-initial";
 import ImageUploadInput from "@/components/admin/ImageUploadInput";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export default function AdminSejarahPage() {
   const { timeline, archivePhotos, profile, updateTimeline, updateArchivePhotos, updateProfile } = useCMS();
@@ -157,57 +158,39 @@ export default function AdminSejarahPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header Bar */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg w-fit mb-2">
-            <History className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Manajemen Kilas Balik & Heritage</span>
-          </div>
-          <h1 className="font-display font-black text-2xl text-slate-900">
-            Kelola Sejarah & Galeri Foto Arsip
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Ubah narasi kronologi sejak 1952, foto arsip bangunan kuno, serta dokumentasi rekam jejak STM 2 Jetis.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link
-            href="/profil/sejarah"
-            target="_blank"
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
-          >
+    <div className="admin-page space-y-6">
+      <AdminPageHeader
+        eyebrow="Manajemen Kilas Balik & Heritage"
+        title="Kelola Sejarah & Galeri Foto Arsip"
+        description="Ubah narasi kronologi sejak 1952, foto arsip bangunan kuno, serta dokumentasi rekam jejak STM 2 Jetis."
+        actions={
+          <Link href="/profil/sejarah" target="_blank" className="admin-btn-secondary">
             <span>Lihat Halaman Publik</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       {savedMessage && (
-        <div className="p-4 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center gap-2 animate-fadeIn">
-          <Check className="w-4 h-4 text-emerald-700" />
+        <div className="p-4 bg-[var(--brand-50)] border border-[var(--hairline-strong)] text-[var(--brand-700)] rounded-[16px] text-[13px] font-semibold flex items-center gap-2">
+          <Check className="w-4 h-4 text-[var(--brand-600)] shrink-0" strokeWidth={1.75} />
           <span>{savedMessage}</span>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-2 overflow-x-auto">
+      <div className="admin-segmented overflow-x-auto max-w-full">
         <button
           onClick={() => {
             setActiveTab("header");
             setIsAddingTimeline(false);
             setIsAddingPhoto(false);
           }}
-          className={`px-5 py-3 text-xs font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === "header"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
+          data-active={activeTab === "header" ? "true" : "false"}
+          className="admin-segmented-item inline-flex items-center gap-2"
         >
-          <Sparkles className="w-4 h-4" />
-          <span>Foto & Header Utama</span>
+          <Sparkles className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <span>Foto &amp; Header Utama</span>
         </button>
 
         <button
@@ -215,13 +198,10 @@ export default function AdminSejarahPage() {
             setActiveTab("timeline");
             setIsAddingTimeline(false);
           }}
-          className={`px-5 py-3 text-xs font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === "timeline"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
+          data-active={activeTab === "timeline" ? "true" : "false"}
+          className="admin-segmented-item inline-flex items-center gap-2 tabular-nums"
         >
-          <Calendar className="w-4 h-4" />
+          <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
           <span>Tonggak Garis Waktu ({timeline.length})</span>
         </button>
 
@@ -230,13 +210,10 @@ export default function AdminSejarahPage() {
             setActiveTab("archive");
             setIsAddingPhoto(false);
           }}
-          className={`px-5 py-3 text-xs font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === "archive"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
+          data-active={activeTab === "archive" ? "true" : "false"}
+          className="admin-segmented-item inline-flex items-center gap-2 tabular-nums"
         >
-          <ImageIcon className="w-4 h-4" />
+          <ImageIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
           <span>Galeri Foto Arsip Lama ({archivePhotos.length})</span>
         </button>
       </div>
@@ -245,37 +222,39 @@ export default function AdminSejarahPage() {
       {activeTab === "header" && (
         <div className="space-y-6">
           {/* Live Preview Card */}
-          <div className="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white border border-slate-800 shadow-xl overflow-hidden relative">
-            <div className="text-[11px] font-mono text-emerald-400 font-bold uppercase tracking-wider mb-4 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Pratinjau Langsung Header Halaman Sejarah Publik</span>
-            </div>
+          <div className="bg-[var(--surface-dark)] rounded-[28px] p-6 sm:p-8 text-[var(--text-dark)] border border-[var(--hairline-dark)] shadow-[var(--shadow-card)] overflow-hidden">
+            <p className="text-[12px] font-semibold text-[var(--brand-400-dark)] mb-4">
+              Pratinjau Header Halaman Sejarah Publik
+            </p>
             <div className="grid md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-7 space-y-3">
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-lg border border-emerald-800/60">
-                  <History className="w-3.5 h-3.5" />
-                  <span>{headerForm.badge}</span>
-                </div>
-                <h3 className="font-display font-black text-xl sm:text-2xl text-white leading-tight">
+              <div className="md:col-span-7 space-y-2.5">
+                <p className="text-[13px] font-semibold text-[var(--brand-400-dark)]">
+                  {headerForm.badge}
+                </p>
+                <span aria-hidden="true" className="block w-6 h-[2px] rounded-full bg-[var(--gold-500)]" />
+                <h3 className="font-semibold text-[22px] sm:text-[26px] tracking-[-0.02em] text-white leading-tight pt-1">
                   {headerForm.title}
                 </h3>
-                <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-light">
+                <p className="text-[var(--text-2-dark)] text-[14px] leading-relaxed">
                   {headerForm.subtitle}
                 </p>
               </div>
               <div className="md:col-span-5">
-                <div className="relative rounded-2xl overflow-hidden shadow-lg border border-slate-700 aspect-[4/3] bg-slate-950 group">
-                  <img
-                    src={headerForm.image}
-                    alt={headerForm.imageCaption}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 left-3 right-3 text-white">
-                    <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">
+                <div className="rounded-[20px] overflow-hidden border border-[var(--hairline-dark)] bg-[var(--elevated-dark)]">
+                  <div className="aspect-[4/3] overflow-hidden">
+                    <img
+                      src={headerForm.image}
+                      alt={headerForm.imageCaption}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-3.5 border-t border-[var(--hairline-dark)]">
+                    <span className="text-[11.5px] text-[var(--brand-400-dark)] font-semibold block">
                       {headerForm.imageTag}
                     </span>
-                    <p className="text-xs font-semibold">{headerForm.imageCaption}</p>
+                    <p className="text-[13px] text-[var(--text-dark)] font-medium mt-0.5">
+                      {headerForm.imageCaption}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -283,57 +262,47 @@ export default function AdminSejarahPage() {
           </div>
 
           {/* Form Edit Header */}
-          <form onSubmit={handleSaveHeader} className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5">
-            <h3 className="font-display font-black text-base text-slate-900 border-b border-slate-100 pb-3">
-              Formulir Ubah Foto Utama & Konten Header Sejarah
+          <form onSubmit={handleSaveHeader} className="admin-card p-6 sm:p-8 space-y-5">
+            <h3 className="font-semibold text-[16px] text-[var(--brand-900)] border-b border-[var(--hairline)] pb-3">
+              Formulir Ubah Foto Utama &amp; Konten Header Sejarah
             </h3>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Judul Header Sejarah
-                </label>
+                <label className="admin-label">Judul Header Sejarah</label>
                 <input
                   type="text"
                   value={headerForm.title}
                   onChange={(e) => setHeaderForm({ ...headerForm, title: e.target.value })}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Badge / Label Kategori Atas
-                </label>
+                <label className="admin-label">Label Kategori Atas</label>
                 <input
                   type="text"
                   value={headerForm.badge}
                   onChange={(e) => setHeaderForm({ ...headerForm, badge: e.target.value })}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Subjudul / Narasi Ringkas Sejarah
-              </label>
+              <label className="admin-label">Subjudul / Narasi Ringkas Sejarah</label>
               <textarea
                 rows={3}
                 value={headerForm.subtitle}
                 onChange={(e) => setHeaderForm({ ...headerForm, subtitle: e.target.value })}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input leading-relaxed"
               />
             </div>
 
-            {/* Foto Utama Upload Input */}
-            <div className="pt-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Foto Utama Header Sejarah (Upload dari Komputer atau Tempel URL)
-              </label>
+            <div className="pt-1">
               <ImageUploadInput
                 value={headerForm.image}
                 onChange={(val) => setHeaderForm({ ...headerForm, image: val })}
@@ -343,39 +312,32 @@ export default function AdminSejarahPage() {
 
             <div className="grid sm:grid-cols-2 gap-4 pt-1">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Label Tag Foto (Kecil Hijau)
-                </label>
+                <label className="admin-label">Label Kategori Foto</label>
                 <input
                   type="text"
                   value={headerForm.imageTag}
                   onChange={(e) => setHeaderForm({ ...headerForm, imageTag: e.target.value })}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Keterangan / Kepsen Foto
-                </label>
+                <label className="admin-label">Keterangan / Kepsen Foto</label>
                 <input
                   type="text"
                   value={headerForm.imageCaption}
                   onChange={(e) => setHeaderForm({ ...headerForm, imageCaption: e.target.value })}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex justify-end">
-              <button
-                type="submit"
-                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm"
-              >
-                <Check className="w-4 h-4" />
-                <span>Simpan Header & Foto Utama Sejarah</span>
+            <div className="pt-4 border-t border-[var(--hairline)] flex justify-end">
+              <button type="submit" className="admin-btn-primary">
+                <Check className="w-4 h-4" strokeWidth={1.75} />
+                <span>Simpan Header &amp; Foto Utama Sejarah</span>
               </button>
             </div>
           </form>
@@ -385,85 +347,73 @@ export default function AdminSejarahPage() {
       {/* TAB 1: TIMELINE */}
       {activeTab === "timeline" && (
         <div className="space-y-6">
-          <div className="flex justify-between items-center">
-            <h2 className="font-display font-bold text-base text-slate-900">
-              Daftar Periode & Tonggak Sejarah
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <h2 className="font-semibold text-[18px] text-[var(--brand-900)]">
+              Daftar Periode &amp; Tonggak Sejarah
             </h2>
             {!isAddingTimeline && (
-              <button
-                onClick={handleStartAddTimeline}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
+              <button onClick={handleStartAddTimeline} className="admin-btn-primary">
+                <Plus className="w-4 h-4" strokeWidth={1.75} />
                 <span>Tambah Tonggak Sejarah</span>
               </button>
             )}
           </div>
 
-          {/* Form Tambah/Edit Timeline */}
           {isAddingTimeline && (
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-emerald-500/30 shadow-md space-y-4">
-              <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-                <h3 className="font-display font-bold text-sm text-slate-900">
+            <div className="admin-card p-6 sm:p-8 space-y-5">
+              <div className="flex justify-between items-center pb-3 border-b border-[var(--hairline)]">
+                <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
                   {editingItem ? "Edit Tonggak Sejarah" : "Tambah Tonggak Sejarah Baru"}
                 </h3>
                 <button
                   onClick={() => setIsAddingTimeline(false)}
-                  className="text-xs text-slate-400 hover:text-slate-700"
+                  className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--brand-900)]"
                 >
                   Batal
                 </button>
               </div>
 
-              <form onSubmit={handleSaveTimeline} className="space-y-4 text-xs">
+              <form onSubmit={handleSaveTimeline} className="space-y-4">
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="font-semibold text-slate-700 block mb-1">
-                      Tahun / Rentang Periode
-                    </label>
+                    <label className="admin-label">Tahun / Rentang Periode</label>
                     <input
                       type="text"
                       required
                       placeholder="Contoh: 1952 atau 2010 - 2018"
                       value={timelineForm.year}
                       onChange={(e) => setTimelineForm({ ...timelineForm, year: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input tabular-nums"
                     />
                   </div>
 
                   <div>
-                    <label className="font-semibold text-slate-700 block mb-1">
-                      Badge Kategori
-                    </label>
+                    <label className="admin-label">Kategori Era</label>
                     <input
                       type="text"
                       required
                       placeholder="Contoh: Tonggak Sejarah, Inovasi Karakter"
                       value={timelineForm.badge}
                       onChange={(e) => setTimelineForm({ ...timelineForm, badge: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input"
                     />
                   </div>
 
-                  <div className="sm:col-span-1">
-                    <label className="font-semibold text-slate-700 block mb-1">
-                      Judul Peristiwa
-                    </label>
+                  <div>
+                    <label className="admin-label">Judul Peristiwa</label>
                     <input
                       type="text"
                       required
                       placeholder="Judul era perkembangan..."
                       value={timelineForm.title}
                       onChange={(e) => setTimelineForm({ ...timelineForm, title: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Narasi / Deskripsi Sejarah Lengkap
-                  </label>
+                  <label className="admin-label">Narasi / Deskripsi Sejarah Lengkap</label>
                   <textarea
                     rows={4}
                     required
@@ -472,7 +422,7 @@ export default function AdminSejarahPage() {
                     onChange={(e) =>
                       setTimelineForm({ ...timelineForm, description: e.target.value })
                     }
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"
+                    className="admin-input leading-relaxed"
                   />
                 </div>
 
@@ -484,18 +434,15 @@ export default function AdminSejarahPage() {
                   helperText="Foto akan tampil sebagai kartu sorotan era terkait."
                 />
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--hairline)]">
                   <button
                     type="button"
                     onClick={() => setIsAddingTimeline(false)}
-                    className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold"
+                    className="admin-btn-secondary"
                   >
                     Batal
                   </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm"
-                  >
+                  <button type="submit" className="admin-btn-primary">
                     Simpan Tonggak Sejarah
                   </button>
                 </div>
@@ -508,25 +455,25 @@ export default function AdminSejarahPage() {
             {timeline.map((item, idx) => (
               <div
                 key={item.id}
-                className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-emerald-300 transition"
+                className="admin-card-interactive p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[20px]"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-display font-black flex items-center justify-center flex-shrink-0 text-sm">
-                    #{idx + 1}
+                  <div className="w-11 h-11 rounded-[12px] bg-[var(--brand-50)] border border-[var(--hairline)] text-[var(--brand-700)] font-semibold tabular-nums flex items-center justify-center flex-shrink-0 text-[13px]">
+                    {idx + 1}
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono font-bold text-xs bg-slate-900 text-emerald-400 px-2 py-0.5 rounded">
+                      <span className="font-semibold tabular-nums text-[12px] bg-[var(--brand-600)] text-white px-2.5 py-0.5 rounded-full">
                         {item.year}
                       </span>
-                      <span className="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">
+                      <span className="text-[12px] font-semibold text-[var(--brand-ink)]">
                         {item.badge}
                       </span>
                     </div>
-                    <h3 className="font-display font-bold text-sm text-slate-900 mt-1">
+                    <h3 className="font-semibold text-[15px] text-[var(--brand-900)] mt-1">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-[13px] text-[var(--text-secondary)] mt-1 line-clamp-2 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -535,17 +482,19 @@ export default function AdminSejarahPage() {
                 <div className="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
                   <button
                     onClick={() => handleStartEditTimeline(item)}
-                    className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-emerald-700 border border-slate-200 transition"
+                    className="admin-btn-secondary !min-h-[34px] !px-3.5 text-[12px]"
                     title="Edit Item Ini"
                   >
-                    <Edit2 className="w-3.5 h-3.5" />
+                    <Edit2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <span>Edit</span>
                   </button>
                   <button
                     onClick={() => handleDeleteTimeline(item.id)}
-                    className="p-2 rounded-lg text-rose-500 hover:bg-rose-50 border border-slate-200 transition"
+                    className="admin-btn-danger !min-h-[34px] !px-3.5 text-[12px]"
                     title="Hapus Item"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <span>Hapus</span>
                   </button>
                 </div>
               </div>
@@ -557,93 +506,81 @@ export default function AdminSejarahPage() {
       {/* TAB 2: ARCHIVE PHOTOS */}
       {activeTab === "archive" && (
         <div className="space-y-6">
-          <div className="flex justify-between items-center">
-            <h2 className="font-display font-bold text-base text-slate-900">
-              Koleksi Foto Arsip & Gedung Heritage
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <h2 className="font-semibold text-[18px] text-[var(--brand-900)]">
+              Koleksi Foto Arsip &amp; Gedung Heritage
             </h2>
             {!isAddingPhoto && (
-              <button
-                onClick={handleStartAddPhoto}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
+              <button onClick={handleStartAddPhoto} className="admin-btn-primary">
+                <Plus className="w-4 h-4" strokeWidth={1.75} />
                 <span>Upload Foto Arsip Baru</span>
               </button>
             )}
           </div>
 
-          {/* Form Tambah/Edit Foto Arsip */}
           {isAddingPhoto && (
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-emerald-500/30 shadow-md space-y-4">
-              <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-                <h3 className="font-display font-bold text-sm text-slate-900">
+            <div className="admin-card p-6 sm:p-8 space-y-5">
+              <div className="flex justify-between items-center pb-3 border-b border-[var(--hairline)]">
+                <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
                   {editingPhoto ? "Edit Foto Arsip" : "Upload Foto Arsip Bersejarah"}
                 </h3>
                 <button
                   onClick={() => setIsAddingPhoto(false)}
-                  className="text-xs text-slate-400 hover:text-slate-700"
+                  className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--brand-900)]"
                 >
                   Batal
                 </button>
               </div>
 
-              <form onSubmit={handleSavePhoto} className="space-y-4 text-xs">
+              <form onSubmit={handleSavePhoto} className="space-y-4">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="font-semibold text-slate-700 block mb-1">
-                      Judul Foto / Dokumen
-                    </label>
+                    <label className="admin-label">Judul Foto / Dokumen</label>
                     <input
                       type="text"
                       required
                       placeholder="Contoh: Gedung Heritage Pintu Masuk STM 2"
                       value={photoForm.title}
                       onChange={(e) => setPhotoForm({ ...photoForm, title: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input"
                     />
                   </div>
 
                   <div>
-                    <label className="font-semibold text-slate-700 block mb-1">
-                      Era / Tahun Dokumentasi
-                    </label>
+                    <label className="admin-label">Era / Tahun Dokumentasi</label>
                     <input
                       type="text"
                       required
                       placeholder="Contoh: Era 1960 atau 1975"
                       value={photoForm.year}
                       onChange={(e) => setPhotoForm({ ...photoForm, year: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input tabular-nums"
                     />
                   </div>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="font-semibold text-slate-700 block mb-1">
-                      Tag / Kategori
-                    </label>
+                    <label className="admin-label">Kategori Arsip</label>
                     <input
                       type="text"
                       required
                       placeholder="Contoh: Arsitektur Heritage, Praktik Bengkel"
                       value={photoForm.tag}
                       onChange={(e) => setPhotoForm({ ...photoForm, tag: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input"
                     />
                   </div>
 
                   <div>
-                    <label className="font-semibold text-slate-700 block mb-1">
-                      Keterangan / Caption Foto
-                    </label>
+                    <label className="admin-label">Keterangan / Caption Foto</label>
                     <input
                       type="text"
                       required
                       placeholder="Deskripsi singkat momen bersejarah dalam foto..."
                       value={photoForm.caption}
                       onChange={(e) => setPhotoForm({ ...photoForm, caption: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input"
                     />
                   </div>
                 </div>
@@ -657,18 +594,15 @@ export default function AdminSejarahPage() {
                   helperText="Gunakan resolusi terbaik. Mendukung upload foto arsip kuno langsung dari harddisk."
                 />
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--hairline)]">
                   <button
                     type="button"
                     onClick={() => setIsAddingPhoto(false)}
-                    className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold"
+                    className="admin-btn-secondary"
                   >
                     Batal
                   </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm"
-                  >
+                  <button type="submit" className="admin-btn-primary">
                     Simpan Foto Arsip
                   </button>
                 </div>
@@ -676,50 +610,54 @@ export default function AdminSejarahPage() {
             </div>
           )}
 
-          {/* Grid Foto Arsip */}
+          {/* Grid Foto Arsip (Editorial archive variant: gold micro-line & era metadata cleanly below photo) */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {archivePhotos.map((photo) => (
               <div
                 key={photo.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between"
+                className="admin-card-interactive overflow-hidden flex flex-col justify-between"
               >
-                <div className="relative aspect-[4/3] bg-slate-900">
+                <div className="aspect-[4/3] bg-[var(--surface-secondary)] overflow-hidden">
                   <img
                     src={photo.image}
                     alt={photo.title}
                     className="w-full h-full object-cover"
                   />
-                  <span className="absolute top-2.5 right-2.5 bg-slate-950/80 text-emerald-400 font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-500/30">
-                    {photo.year}
-                  </span>
-                  <span className="absolute bottom-2.5 left-2.5 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">
-                    {photo.tag}
-                  </span>
                 </div>
 
-                <div className="p-4 flex-1 flex flex-col justify-between">
+                <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="font-display font-bold text-sm text-slate-900">
+                    <p className="text-[12px] font-semibold text-[var(--brand-ink)]">
+                      {photo.tag}
+                    </p>
+                    <span
+                      aria-hidden="true"
+                      className="block w-6 h-[2px] rounded-full bg-[var(--gold-500)] my-1.5"
+                    />
+                    <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
                       {photo.title}
                     </h3>
-                    <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-[13px] text-[var(--text-secondary)] mt-1 line-clamp-2 leading-relaxed">
                       {photo.caption}
+                    </p>
+                    <p className="text-[12px] text-[var(--text-secondary)] tabular-nums mt-2">
+                      Arsip Skagata &bull; {photo.year}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-3 mt-3 border-t border-slate-100">
+                  <div className="flex items-center justify-end gap-2 pt-3 mt-4 border-t border-[var(--hairline)]">
                     <button
                       onClick={() => handleStartEditPhoto(photo)}
-                      className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-emerald-700 border border-slate-200 transition text-xs flex items-center gap-1 font-semibold"
+                      className="admin-btn-secondary !min-h-[34px] !px-3.5 text-[12px]"
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                       <span>Edit</span>
                     </button>
                     <button
                       onClick={() => handleDeletePhoto(photo.id)}
-                      className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 border border-slate-200 transition text-xs flex items-center gap-1 font-semibold"
+                      className="admin-btn-danger !min-h-[34px] !px-3.5 text-[12px]"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                       <span>Hapus</span>
                     </button>
                   </div>

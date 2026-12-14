@@ -30,6 +30,7 @@ import {
 import { useCMS } from "@/lib/store";
 import { MajorData, MajorGalleryItem } from "@/lib/data-initial";
 import ImageUploadInput from "@/components/admin/ImageUploadInput";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 const DEFAULT_TEACHER_PHOTO = "/media/school/staff-331f777f37.webp";
 
@@ -63,7 +64,7 @@ interface MajorFormState {
 const BADGE_PRESETS = [
   { label: "Merah (TKRO / Otomotif)", badge: "bg-red-700 text-white", bg: "bg-red-500/10 text-red-700 border-red-200" },
   { label: "Cyan (TP / Pemesinan)", badge: "bg-cyan-700 text-white", bg: "bg-cyan-500/10 text-cyan-700 border-cyan-200" },
-  { label: "Kuning (TITL / Listrik)", badge: "bg-yellow-500 text-slate-900", bg: "bg-yellow-500/10 text-yellow-800 border-yellow-200" },
+  { label: "Kuning (TITL / Listrik)", badge: "bg-yellow-500 text-[var(--brand-900)]", bg: "bg-yellow-500/10 text-yellow-800 border-yellow-200" },
   { label: "Indigo (TE / Elektronika)", badge: "bg-indigo-600 text-white", bg: "bg-indigo-500/10 text-indigo-700 border-indigo-200" },
   { label: "Oranye (TKP / Konstruksi)", badge: "bg-orange-600 text-white", bg: "bg-orange-500/10 text-orange-700 border-orange-200" },
   { label: "Teal (DPIB / Arsitektur BIM)", badge: "bg-teal-600 text-white", bg: "bg-teal-500/10 text-teal-700 border-teal-200" },
@@ -401,112 +402,94 @@ export default function AdminJurusanPage() {
   });
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Header */}
-      <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-sm relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-            <GraduationCap className="w-4 h-4" />
-            <span>Manajemen Akademik & Vokasi</span>
-          </div>
-          <h1 className="font-display font-black text-2xl sm:text-3xl text-white">
-            Program Keahlian & Galeri Bengkel
-          </h1>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl font-light">
-            Kelola data 8 jurusan: cover bengkel, galeri foto praktik, karya/inovasi taruna, kurikulum kompetensi, fasilitas lab, dan profil guru pengampu.
-          </p>
-        </div>
-
-        <button
-          onClick={handleCreateClick}
-          className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm w-fit"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Tambah Jurusan Baru</span>
-        </button>
-      </div>
+    <div className="admin-page space-y-6">
+      <AdminPageHeader
+        eyebrow="Manajemen Akademik & Vokasi"
+        title="Program Keahlian & Galeri Bengkel"
+        description="Kelola data 8 jurusan: cover bengkel, galeri foto praktik, karya inovasi taruna, kurikulum kompetensi, fasilitas lab, dan profil guru pengampu."
+        actions={
+          <button onClick={handleCreateClick} className="admin-btn-primary">
+            <Plus className="w-4 h-4" strokeWidth={1.75} />
+            <span>Tambah Jurusan Baru</span>
+          </button>
+        }
+      />
 
       {toastMessage && (
-        <div className="p-4 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center gap-2 shadow-sm animate-in fade-in">
-          <Check className="w-4 h-4 text-emerald-700 shrink-0" />
+        <div className="p-4 bg-[var(--brand-50)] border border-[var(--hairline-strong)] text-[var(--brand-700)] rounded-[16px] text-[13px] font-semibold flex items-center gap-2">
+          <Check className="w-4 h-4 text-[var(--brand-600)] shrink-0" strokeWidth={1.75} />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="admin-card p-4 rounded-[20px] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
           <input
             type="text"
             placeholder="Cari jurusan berdasarkan nama, kode (TKRO, TP, dll), atau guru..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            className="admin-input pl-10"
           />
         </div>
-        <div className="text-xs text-slate-500 font-medium">
-          Menampilkan <span className="font-bold text-slate-800">{filteredMajors.length}</span> dari {majors.length} Konsentrasi Keahlian
+        <div className="text-[13px] text-[var(--text-secondary)] tabular-nums">
+          Menampilkan <strong className="text-[var(--brand-900)]">{filteredMajors.length}</strong> dari {majors.length} Konsentrasi Keahlian
         </div>
       </div>
 
-      {/* Grid Jurusan Cards */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Grid Jurusan Cards (Editorial clean photo, metadata in caption below) */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {filteredMajors.map((major) => (
           <div
             key={major.id}
-            className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition group"
+            className="admin-card-interactive p-4 sm:p-5 flex flex-col justify-between group"
           >
             <div>
-              {/* Cover Thumbnail */}
-              <div className="relative h-40 rounded-2xl overflow-hidden bg-slate-900 mb-3 border border-slate-100 group-hover:scale-[1.01] transition">
+              {/* Clean Photo Cover (no pill badges or gradient scrim) */}
+              <div className="aspect-[3/2] rounded-[16px] overflow-hidden bg-[var(--surface-secondary)] mb-3.5 border border-[var(--hairline)]">
                 <img
                   src={major.coverImage}
                   alt={major.name}
-                  className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/20" />
-                <span className={`absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded shadow ${major.colorBadge}`}>
+              </div>
+
+              {/* Eyebrow & Code */}
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-[12px] font-semibold text-[var(--brand-ink)]">
                   {major.code}
                 </span>
-
-                {/* Badges Count on Cover */}
-                <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-white text-[10px]">
-                  <span className="flex items-center gap-1 bg-black/50 px-2 py-0.5 rounded backdrop-blur-sm">
-                    <Camera className="w-3 h-3 text-emerald-400" />
-                    <span>{major.gallery?.length || 0} Foto Galeri</span>
-                  </span>
-                  <span className="flex items-center gap-1 bg-black/50 px-2 py-0.5 rounded backdrop-blur-sm">
-                    <Sparkles className="w-3 h-3 text-amber-400" />
-                    <span>{major.studentWorks?.length || 0} Karya</span>
-                  </span>
-                </div>
+                <span className="text-[11.5px] text-[var(--text-secondary)] tabular-nums">
+                  {major.gallery?.length || 0} Galeri &bull; {major.studentWorks?.length || 0} Karya
+                </span>
               </div>
 
               {/* Major Info */}
-              <h3 className="font-display font-bold text-sm text-slate-900 leading-snug">
+              <h3 className="font-semibold text-[15px] text-[var(--brand-900)] leading-snug tracking-[-0.015em]">
                 {major.name}
               </h3>
               {major.aksara && (
-                <span className="text-[11px] text-emerald-600 font-serif block opacity-90 mt-0.5">
+                <span className="text-[12px] text-[var(--brand-ink)] font-serif block mt-0.5">
                   {major.aksara}
                 </span>
               )}
-              <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+              <p className="text-[12.5px] text-[var(--text-secondary)] mt-1.5 line-clamp-2 leading-relaxed">
                 {major.tagline}
               </p>
 
               {/* Accredit & Students */}
-              <div className="mt-3 flex items-center justify-between text-[11px] font-semibold border-t border-slate-100 pt-2 text-slate-600">
-                <span className="truncate max-w-[150px]">{major.accreditation}</span>
-                <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-bold">
+              <div className="mt-3 flex items-center justify-between gap-2 text-[12px] border-t border-[var(--hairline)] pt-2.5 text-[var(--text-secondary)]">
+                <span className="truncate max-w-[140px]">{major.accreditation}</span>
+                <span className="text-[var(--brand-700)] font-semibold tabular-nums shrink-0">
                   {major.totalStudents} Taruna
                 </span>
               </div>
 
               {/* Head of Major */}
-              <div className="mt-2.5 flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-100">
-                <div className="w-7 h-7 rounded-full overflow-hidden bg-slate-200 border border-emerald-400/50 shrink-0">
+              <div className="mt-3 flex items-center gap-2.5 bg-[var(--surface-secondary)] p-2.5 rounded-[12px] border border-[var(--hairline)]">
+                <div className="w-8 h-8 rounded-full overflow-hidden bg-white border border-[var(--hairline)] shrink-0">
                   <img
                     src={major.headOfMajorPhoto || DEFAULT_TEACHER_PHOTO}
                     alt={major.headOfMajor || "Guru"}
@@ -514,10 +497,10 @@ export default function AdminJurusanPage() {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="text-[9px] text-slate-400 uppercase font-bold block leading-none">
+                  <span className="text-[10.5px] text-[var(--text-secondary)] font-medium block leading-none">
                     Ketua Konsentrasi
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-800 truncate block mt-0.5" title={major.headOfMajor}>
+                  <span className="text-[12px] font-semibold text-[var(--brand-900)] truncate block mt-1" title={major.headOfMajor}>
                     {major.headOfMajor || "Belum ditentukan"}
                   </span>
                 </div>
@@ -525,30 +508,30 @@ export default function AdminJurusanPage() {
             </div>
 
             {/* Action Buttons */}
-            <div className="mt-4 space-y-1.5 pt-2 border-t border-slate-100">
+            <div className="mt-4 space-y-2 pt-3 border-t border-[var(--hairline)]">
               <button
                 onClick={() => handleEditClick(major)}
-                className="w-full py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 border border-emerald-200"
+                className="w-full py-2 px-3 bg-[var(--brand-50)] hover:bg-[var(--bg-alt)] text-[var(--brand-700)] rounded-full text-[12.5px] font-semibold transition-colors flex items-center justify-center gap-1.5 border border-[var(--hairline)]"
               >
-                <Edit3 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Edit Lengkap & Foto ({major.gallery?.length || 0})</span>
+                <Edit3 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Edit Lengkap &amp; Foto ({major.gallery?.length || 0})</span>
               </button>
 
-              <div className="flex gap-1.5">
+              <div className="flex gap-2">
                 <Link
                   href={`/jurusan/${major.slug}`}
                   target="_blank"
-                  className="flex-1 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1 border border-slate-200"
+                  className="admin-btn-secondary flex-1 !min-h-[34px] text-[12px]"
                 >
-                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                  <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
                   <span>Lihat Web</span>
                 </Link>
                 <button
                   onClick={() => handleDelete(major.id, major.name)}
-                  className="px-3 py-1.5 text-rose-600 hover:bg-rose-50 rounded-xl text-[11px] font-semibold transition flex items-center justify-center border border-rose-100"
+                  className="admin-btn-danger !min-h-[34px] !px-3"
                   title="Hapus Jurusan"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -558,108 +541,96 @@ export default function AdminJurusanPage() {
 
       {/* Comprehensive Edit / Create Modal */}
       {editingMajor && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 md:p-6 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl max-w-4xl w-full h-[94dvh] sm:h-auto sm:max-h-[90vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+        <div className="admin-modal-backdrop p-2 sm:p-4 md:p-6">
+          <div className="admin-modal-panel max-w-4xl w-full h-[94dvh] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="px-3.5 py-3 sm:px-6 sm:py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 flex items-center justify-between shrink-0 gap-2">
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <span className={`text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-lg shrink-0 ${form.colorBadge}`}>
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[var(--hairline)] bg-[var(--ivory-50)] flex items-center justify-between shrink-0 gap-3">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <span className="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--hairline)] shrink-0">
                   {form.code || "JUR"}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">
+                  <h2 className="font-semibold text-[16px] text-[var(--brand-900)] truncate">
                     {isCreating ? "Tambah Program Keahlian Baru" : `Edit: ${form.name || editingMajor.name}`}
                   </h2>
-                  <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                    ID: {form.id} | Slug: /jurusan/{form.slug || "otomatis"}
+                  <p className="text-[11.5px] text-[var(--text-secondary)] truncate">
+                    ID: {form.id} &bull; /jurusan/{form.slug || "otomatis"}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => { setEditingMajor(null); setIsCreating(false); }}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 sm:p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800 transition shrink-0"
+                className="text-[var(--text-secondary)] hover:text-[var(--brand-900)] p-2 rounded-full hover:bg-[var(--surface-secondary)] transition-colors shrink-0"
+                aria-label="Tutup Modal"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" strokeWidth={1.5} />
               </button>
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-950/60 px-2 sm:px-4 overflow-x-auto shrink-0 gap-1 text-xs no-scrollbar">
-              <button
-                type="button"
-                onClick={() => setActiveTab("info")}
-                className={`py-2.5 px-3 font-bold transition whitespace-nowrap flex items-center gap-1.5 rounded-t-xl text-xs shrink-0 ${
-                  activeTab === "info"
-                    ? "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border-t-2 border-emerald-600 shadow-xs"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                }`}
-              >
-                <Info className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Info & Cover Bengkel</span>
-              </button>
+            <div className="px-4 py-2.5 border-b border-[var(--hairline)] bg-[var(--surface)] overflow-x-auto shrink-0 no-scrollbar">
+              <div className="admin-segmented">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("info")}
+                  data-active={activeTab === "info" ? "true" : "false"}
+                  className="admin-segmented-item inline-flex items-center gap-1.5"
+                >
+                  <Info className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>Info &amp; Cover Bengkel</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab("gallery")}
-                className={`py-2.5 px-3 font-bold transition whitespace-nowrap flex items-center gap-1.5 rounded-t-xl text-xs shrink-0 ${
-                  activeTab === "gallery"
-                    ? "bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 border-t-2 border-teal-600 shadow-xs"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                }`}
-              >
-                <Camera className="w-3.5 h-3.5 text-teal-600" />
-                <span>Galeri Bengkel ({form.gallery.length})</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("gallery")}
+                  data-active={activeTab === "gallery" ? "true" : "false"}
+                  className="admin-segmented-item inline-flex items-center gap-1.5 tabular-nums"
+                >
+                  <Camera className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>Galeri Bengkel ({form.gallery.length})</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab("works")}
-                className={`py-2.5 px-3 font-bold transition whitespace-nowrap flex items-center gap-1.5 rounded-t-xl text-xs shrink-0 ${
-                  activeTab === "works"
-                    ? "bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 border-t-2 border-amber-600 shadow-xs"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>Karya & Inovasi ({form.studentWorks.length})</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("works")}
+                  data-active={activeTab === "works" ? "true" : "false"}
+                  className="admin-segmented-item inline-flex items-center gap-1.5 tabular-nums"
+                >
+                  <Sparkles className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>Karya &amp; Inovasi ({form.studentWorks.length})</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab("curriculum")}
-                className={`py-2.5 px-3 font-bold transition whitespace-nowrap flex items-center gap-1.5 rounded-t-xl text-xs shrink-0 ${
-                  activeTab === "curriculum"
-                    ? "bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 border-t-2 border-blue-600 shadow-xs"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                }`}
-              >
-                <Wrench className="w-3.5 h-3.5 text-blue-600" />
-                <span>Kompetensi & Fasilitas</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("curriculum")}
+                  data-active={activeTab === "curriculum" ? "true" : "false"}
+                  className="admin-segmented-item inline-flex items-center gap-1.5"
+                >
+                  <Wrench className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>Kompetensi &amp; Fasilitas</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab("headmaster")}
-                className={`py-2.5 px-3 font-bold transition whitespace-nowrap flex items-center gap-1.5 rounded-t-xl text-xs shrink-0 ${
-                  activeTab === "headmaster"
-                    ? "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border-t-2 border-emerald-600 shadow-xs"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                }`}
-              >
-                <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Ketua Konsentrasi</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("headmaster")}
+                  data-active={activeTab === "headmaster" ? "true" : "false"}
+                  className="admin-segmented-item inline-flex items-center gap-1.5"
+                >
+                  <UserCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>Ketua Konsentrasi</span>
+                </button>
+              </div>
             </div>
 
             {/* Form Body */}
-            <form id="major-modal-form" onSubmit={handleSave} className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 md:p-6 space-y-4 text-xs">
+            <form id="major-modal-form" onSubmit={handleSave} className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-5">
               {/* TAB 1: INFO & COVER */}
               {activeTab === "info" && (
-                <div className="space-y-4 animate-in fade-in">
-                  <div className="grid sm:grid-cols-12 gap-3.5">
+                <div className="space-y-4">
+                  <div className="grid sm:grid-cols-12 gap-4">
                     <div className="sm:col-span-8">
-                      <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
+                      <label className="admin-label">
                         Nama Konsentrasi Keahlian *
                       </label>
                       <input
@@ -668,12 +639,12 @@ export default function AdminJurusanPage() {
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
                         placeholder="Contoh: Teknik Kendaraan Ringan Otomotif"
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs"
+                        className="admin-input"
                       />
                     </div>
 
                     <div className="sm:col-span-4">
-                      <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
+                      <label className="admin-label">
                         Kode Singkatan (e.g. TKRO) *
                       </label>
                       <input
@@ -682,14 +653,14 @@ export default function AdminJurusanPage() {
                         value={form.code}
                         onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
                         placeholder="TKRO"
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold text-xs"
+                        className="admin-input font-semibold"
                       />
                     </div>
                   </div>
 
-                  <div className="grid sm:grid-cols-2 gap-3.5">
+                  <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
+                      <label className="admin-label">
                         Aksara Jawa Tradisional
                       </label>
                       <input
@@ -697,13 +668,13 @@ export default function AdminJurusanPage() {
                         value={form.aksara}
                         onChange={(e) => setForm({ ...form, aksara: e.target.value })}
                         placeholder="ꦠꦺꦏ꧀ꦤꦶꦏ꧀ꦏꦼꦤ꧀ꦢꦫꦄꦤ꧀ꦫꦶꦔꦤ꧀"
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none font-serif text-sm"
+                        className="admin-input font-serif"
                       />
                     </div>
 
                     <div>
-                      <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
-                        Status Akreditasi & Sertifikasi
+                      <label className="admin-label">
+                        Status Akreditasi &amp; Sertifikasi
                       </label>
                       <input
                         type="text"
@@ -711,14 +682,14 @@ export default function AdminJurusanPage() {
                         value={form.accreditation}
                         onChange={(e) => setForm({ ...form, accreditation: e.target.value })}
                         placeholder="A (Unggul) - Bengkel Resmi TEFA APM"
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs"
+                        className="admin-input"
                       />
                     </div>
                   </div>
 
-                  <div className="grid sm:grid-cols-2 gap-3.5">
+                  <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
+                      <label className="admin-label">
                         Jumlah Taruna Aktif
                       </label>
                       <input
@@ -726,12 +697,12 @@ export default function AdminJurusanPage() {
                         required
                         value={form.totalStudents}
                         onChange={(e) => setForm({ ...form, totalStudents: Number(e.target.value) })}
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs"
+                        className="admin-input tabular-nums"
                       />
                     </div>
 
                     <div>
-                      <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
+                      <label className="admin-label">
                         Pilihan Warna Badge Jurusan
                       </label>
                       <select
@@ -744,7 +715,7 @@ export default function AdminJurusanPage() {
                             badgeBg: preset?.bg || form.badgeBg,
                           });
                         }}
-                        className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-800 dark:text-slate-200"
+                        className="admin-input"
                       >
                         {BADGE_PRESETS.map((p) => (
                           <option key={p.badge} value={p.badge}>
@@ -756,7 +727,7 @@ export default function AdminJurusanPage() {
                   </div>
 
                   <div>
-                    <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
+                    <label className="admin-label">
                       Tagline Keunggulan Jurusan
                     </label>
                     <input
@@ -765,12 +736,12 @@ export default function AdminJurusanPage() {
                       value={form.tagline}
                       onChange={(e) => setForm({ ...form, tagline: e.target.value })}
                       placeholder="Teknologi Kendaraan Modern, Sistem Injeksi EFI & Electric Vehicle"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs"
+                      className="admin-input"
                     />
                   </div>
 
                   {/* Foto Cover Utama Bengkel Jurusan */}
-                  <div className="p-3.5 sm:p-4 bg-slate-50/80 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-2">
+                  <div className="admin-subcard p-4 space-y-2">
                     <ImageUploadInput
                       label="Foto Utama / Cover Bengkel Jurusan"
                       value={form.coverImage}
@@ -791,7 +762,7 @@ export default function AdminJurusanPage() {
                   </div>
 
                   <div>
-                    <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
+                    <label className="admin-label">
                       Deskripsi Lengkap Program Keahlian
                     </label>
                     <textarea
@@ -800,7 +771,7 @@ export default function AdminJurusanPage() {
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
                       placeholder="Deskripsikan kurikulum, keunggulan teknis, fasilitas peralatan, dan profil lulusan..."
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed text-xs"
+                      className="admin-input leading-relaxed"
                     />
                   </div>
                 </div>
@@ -808,33 +779,33 @@ export default function AdminJurusanPage() {
 
               {/* TAB 2: GALERI BENGKEL & FASILITAS (FOTO) */}
               {activeTab === "gallery" && (
-                <div className="space-y-4 animate-in fade-in">
-                  <div className="p-3.5 sm:p-4 bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/60 rounded-xl sm:rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-4">
+                  <div className="admin-subcard p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-bold text-teal-900 dark:text-teal-200 text-xs flex items-center gap-1.5">
-                        <Camera className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                        <span>Galeri Foto Bengkel & Laboratorium Kejuruan</span>
+                      <h3 className="font-semibold text-[var(--brand-900)] text-[14px] flex items-center gap-2">
+                        <Camera className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.5} />
+                        <span>Galeri Foto Bengkel &amp; Laboratorium Kejuruan</span>
                       </h3>
-                      <p className="text-[11px] text-teal-700 dark:text-teal-300 mt-0.5">
+                      <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
                         Kelola dokumentasi sarana dan peralatan praktik di {form.name || form.code}.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={handleAddGalleryItem}
-                      className="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-sm"
+                      className="admin-btn-primary shrink-0"
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>+ Tambah Foto Galeri</span>
+                      <Plus className="w-4 h-4" strokeWidth={1.75} />
+                      <span>Tambah Foto Galeri</span>
                     </button>
                   </div>
 
                   {form.gallery.length === 0 ? (
-                    <div className="p-8 text-center bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">
-                      <Camera className="w-8 h-8 mx-auto text-slate-400 mb-2 opacity-60" />
-                      <p className="font-semibold text-xs text-slate-700 dark:text-slate-300">Belum ada foto galeri di bengkel ini.</p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        Klik tombol "+ Tambah Foto Galeri" di atas untuk menambahkan dokumentasi sarana.
+                    <div className="p-8 text-center admin-subcard border-dashed text-[var(--text-secondary)]">
+                      <Camera className="w-8 h-8 mx-auto text-[var(--text-secondary)]/60 mb-2" strokeWidth={1.5} />
+                      <p className="font-semibold text-[13.5px] text-[var(--brand-900)]">Belum ada foto galeri di bengkel ini.</p>
+                      <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
+                        Klik tombol &ldquo;Tambah Foto Galeri&rdquo; di atas untuk menambahkan dokumentasi sarana.
                       </p>
                     </div>
                   ) : (
@@ -842,11 +813,11 @@ export default function AdminJurusanPage() {
                       {form.gallery.map((item, idx) => (
                         <div
                           key={idx}
-                          className="p-3.5 sm:p-4 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl sm:rounded-2xl shadow-sm space-y-3 relative group"
+                          className="admin-card p-4 sm:p-5 rounded-[18px] space-y-3"
                         >
-                          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-2">
-                            <span className="font-bold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                              <span className="w-5 h-5 rounded-full bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 flex items-center justify-center text-[10px]">
+                          <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-2.5">
+                            <span className="font-semibold text-[13.5px] text-[var(--brand-900)] flex items-center gap-2">
+                              <span className="w-6 h-6 rounded-full bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--hairline)] flex items-center justify-center text-[11px] tabular-nums">
                                 {idx + 1}
                               </span>
                               <span>Foto #{idx + 1}: {item.title || "Tanpa Judul"}</span>
@@ -857,57 +828,53 @@ export default function AdminJurusanPage() {
                                 type="button"
                                 disabled={idx === 0}
                                 onClick={() => handleMoveGalleryItem(idx, "up")}
-                                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-30 rounded hover:bg-slate-100 dark:hover:bg-slate-700"
+                                className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--brand-900)] disabled:opacity-30 rounded-full hover:bg-[var(--surface-secondary)]"
                                 title="Pindah ke atas"
                               >
-                                <ArrowUp className="w-3.5 h-3.5" />
+                                <ArrowUp className="w-4 h-4" strokeWidth={1.5} />
                               </button>
                               <button
                                 type="button"
                                 disabled={idx === form.gallery.length - 1}
                                 onClick={() => handleMoveGalleryItem(idx, "down")}
-                                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-30 rounded hover:bg-slate-100 dark:hover:bg-slate-700"
+                                className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--brand-900)] disabled:opacity-30 rounded-full hover:bg-[var(--surface-secondary)]"
                                 title="Pindah ke bawah"
                               >
-                                <ArrowDown className="w-3.5 h-3.5" />
+                                <ArrowDown className="w-4 h-4" strokeWidth={1.5} />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteGalleryItem(idx)}
-                                className="p-1 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded ml-2"
+                                className="p-1.5 text-[#B91C1C] hover:bg-[#FEF2F2] rounded-full ml-1.5"
                                 title="Hapus foto dari galeri"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                               </button>
                             </div>
                           </div>
 
-                          <div className="grid sm:grid-cols-2 gap-3">
+                          <div className="grid sm:grid-cols-2 gap-3.5">
                             <div>
-                              <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
-                                Judul / Nama Fasilitas
-                              </label>
+                              <label className="admin-label">Judul / Nama Fasilitas</label>
                               <input
                                 type="text"
                                 required
                                 value={item.title}
                                 onChange={(e) => handleUpdateGalleryItem(idx, "title", e.target.value)}
                                 placeholder="Contoh: Bengkel Resmi TEFA Skagata Auto Service"
-                                className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none text-xs"
+                                className="admin-input"
                               />
                             </div>
 
                             <div>
-                              <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
-                                Keterangan / Deskripsi Singkat
-                              </label>
+                              <label className="admin-label">Keterangan / Deskripsi Singkat</label>
                               <input
                                 type="text"
                                 required
                                 value={item.caption}
                                 onChange={(e) => handleUpdateGalleryItem(idx, "caption", e.target.value)}
                                 placeholder="Contoh: Bengkel mobil standar APM dengan 4 car lift hidrolik..."
-                                className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none text-xs"
+                                className="admin-input"
                               />
                             </div>
                           </div>
@@ -928,33 +895,33 @@ export default function AdminJurusanPage() {
 
               {/* TAB 3: KARYA & INOVASI TARUNA */}
               {activeTab === "works" && (
-                <div className="space-y-4 animate-in fade-in">
-                  <div className="p-3.5 sm:p-4 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl sm:rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-4">
+                  <div className="admin-subcard p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-bold text-amber-900 dark:text-amber-200 text-xs flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                        <span>Karya, Inovasi & Prestasi Taruna</span>
+                      <h3 className="font-semibold text-[var(--brand-900)] text-[14px] flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.5} />
+                        <span>Karya, Inovasi &amp; Prestasi Taruna</span>
                       </h3>
-                      <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
+                      <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
                         Tampilkan produk teaching factory, mobil riset, atau prototipe buatan taruna {form.name || form.code}.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={handleAddWorkItem}
-                      className="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-sm"
+                      className="admin-btn-primary shrink-0"
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>+ Tambah Karya Taruna</span>
+                      <Plus className="w-4 h-4" strokeWidth={1.75} />
+                      <span>Tambah Karya Taruna</span>
                     </button>
                   </div>
 
                   {form.studentWorks.length === 0 ? (
-                    <div className="p-8 text-center bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">
-                      <Sparkles className="w-8 h-8 mx-auto text-amber-400 mb-2 opacity-60" />
-                      <p className="font-semibold text-xs text-slate-700 dark:text-slate-300">Belum ada karya inovasi taruna yang didaftarkan.</p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        Klik tombol "+ Tambah Karya Taruna" untuk menambahkan produk buatan taruna.
+                    <div className="p-8 text-center admin-subcard border-dashed text-[var(--text-secondary)]">
+                      <Sparkles className="w-8 h-8 mx-auto text-[var(--text-secondary)]/60 mb-2" strokeWidth={1.5} />
+                      <p className="font-semibold text-[13.5px] text-[var(--brand-900)]">Belum ada karya inovasi taruna yang didaftarkan.</p>
+                      <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
+                        Klik tombol &ldquo;Tambah Karya Taruna&rdquo; untuk menambahkan produk buatan taruna.
                       </p>
                     </div>
                   ) : (
@@ -962,11 +929,11 @@ export default function AdminJurusanPage() {
                       {form.studentWorks.map((work, idx) => (
                         <div
                           key={idx}
-                          className="p-3.5 sm:p-4 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl sm:rounded-2xl shadow-sm space-y-3 relative group"
+                          className="admin-card p-4 sm:p-5 rounded-[18px] space-y-3"
                         >
-                          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-2">
-                            <span className="font-bold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                              <span className="w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 flex items-center justify-center text-[10px]">
+                          <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-2.5">
+                            <span className="font-semibold text-[13.5px] text-[var(--brand-900)] flex items-center gap-2">
+                              <span className="w-6 h-6 rounded-full bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--hairline)] flex items-center justify-center text-[11px] tabular-nums">
                                 {idx + 1}
                               </span>
                               <span>Karya #{idx + 1}: {work.title || "Tanpa Judul"}</span>
@@ -975,39 +942,35 @@ export default function AdminJurusanPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteWorkItem(idx)}
-                              className="p-1 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded"
+                              className="p-1.5 text-[#B91C1C] hover:bg-[#FEF2F2] rounded-full"
                               title="Hapus karya"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                             </button>
                           </div>
 
-                          <div className="grid sm:grid-cols-2 gap-3">
+                          <div className="grid sm:grid-cols-2 gap-3.5">
                             <div>
-                              <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
-                                Judul Karya / Inovasi
-                              </label>
+                              <label className="admin-label">Judul Karya / Inovasi</label>
                               <input
                                 type="text"
                                 required
                                 value={work.title}
                                 onChange={(e) => handleUpdateWorkItem(idx, "title", e.target.value)}
                                 placeholder="Contoh: Mobil Listrik Riset Taruna Skagata EV-01"
-                                className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs"
+                                className="admin-input"
                               />
                             </div>
 
                             <div>
-                              <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
-                                Deskripsi Hasil Karya / Produk
-                              </label>
+                              <label className="admin-label">Deskripsi Hasil Karya / Produk</label>
                               <input
                                 type="text"
                                 required
                                 value={work.description}
                                 onChange={(e) => handleUpdateWorkItem(idx, "description", e.target.value)}
                                 placeholder="Contoh: Kendaraan prototipe listrik bertenaga baterai lithium..."
-                                className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-xs"
+                                className="admin-input"
                               />
                             </div>
                           </div>
@@ -1028,21 +991,21 @@ export default function AdminJurusanPage() {
 
               {/* TAB 4: KURIKULUM, FASILITAS & KEMITRAAN */}
               {activeTab === "curriculum" && (
-                <div className="space-y-4 animate-in fade-in">
+                <div className="space-y-4">
                   {/* 1. Kompetensi Utama */}
-                  <div className="p-3.5 sm:p-4 bg-slate-50/80 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-3">
-                    <h3 className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
-                      <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <div className="admin-subcard p-4 space-y-3">
+                    <h3 className="font-semibold text-[var(--brand-900)] text-[14px] flex items-center gap-2 tabular-nums">
+                      <Check className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.75} />
                       <span>Kompetensi Utama yang Dipelajari ({form.competencies.length})</span>
                     </h3>
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       {form.competencies.map((comp, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between gap-2 p-2 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200"
+                          className="flex items-center justify-between gap-2 p-2.5 bg-white rounded-[12px] border border-[var(--hairline)] text-[13px] text-[var(--text)]"
                         >
-                          <span className="flex items-center gap-2">
-                            <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold flex items-center justify-center">
+                          <span className="flex items-center gap-2.5">
+                            <span className="w-5 h-5 rounded-full bg-[var(--brand-50)] text-[var(--brand-700)] text-[11px] font-semibold tabular-nums flex items-center justify-center shrink-0">
                               {idx + 1}
                             </span>
                             <span>{comp}</span>
@@ -1050,9 +1013,9 @@ export default function AdminJurusanPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteCompetency(idx)}
-                            className="text-slate-400 hover:text-rose-600 p-1"
+                            className="text-[var(--text-secondary)] hover:text-[#B91C1C] p-1"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>
                         </div>
                       ))}
@@ -1065,40 +1028,36 @@ export default function AdminJurusanPage() {
                         onChange={(e) => setNewCompetency(e.target.value)}
                         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddCompetency(); } }}
                         placeholder="Ketik kompetensi baru lalu tekan Enter..."
-                        className="flex-1 px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                        className="admin-input flex-1 bg-white"
                       />
-                      <button
-                        type="button"
-                        onClick={handleAddCompetency}
-                        className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition shrink-0"
-                      >
+                      <button type="button" onClick={handleAddCompetency} className="admin-btn-secondary shrink-0">
                         + Tambah
                       </button>
                     </div>
                   </div>
 
                   {/* 2. Fasilitas Bengkel */}
-                  <div className="p-3.5 sm:p-4 bg-slate-50/80 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-3">
-                    <h3 className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
-                      <Wrench className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span>Fasilitas Bengkel & Laboratorium Kejuruan ({form.facilities.length})</span>
+                  <div className="admin-subcard p-4 space-y-3">
+                    <h3 className="font-semibold text-[var(--brand-900)] text-[14px] flex items-center gap-2 tabular-nums">
+                      <Wrench className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.5} />
+                      <span>Fasilitas Bengkel &amp; Laboratorium Kejuruan ({form.facilities.length})</span>
                     </h3>
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       {form.facilities.map((fac, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between gap-2 p-2 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200"
+                          className="flex items-center justify-between gap-2 p-2.5 bg-white rounded-[12px] border border-[var(--hairline)] text-[13px] text-[var(--text)]"
                         >
-                          <span className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                          <span className="flex items-center gap-2.5">
+                            <span className="w-2 h-2 rounded-full bg-[var(--brand-600)] shrink-0" />
                             <span>{fac}</span>
                           </span>
                           <button
                             type="button"
                             onClick={() => handleDeleteFacility(idx)}
-                            className="text-slate-400 hover:text-rose-600 p-1"
+                            className="text-[var(--text-secondary)] hover:text-[#B91C1C] p-1"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>
                         </div>
                       ))}
@@ -1111,13 +1070,9 @@ export default function AdminJurusanPage() {
                         onChange={(e) => setNewFacility(e.target.value)}
                         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddFacility(); } }}
                         placeholder="Ketik fasilitas baru lalu tekan Enter..."
-                        className="flex-1 px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                        className="admin-input flex-1 bg-white"
                       />
-                      <button
-                        type="button"
-                        onClick={handleAddFacility}
-                        className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition shrink-0"
-                      >
+                      <button type="button" onClick={handleAddFacility} className="admin-btn-secondary shrink-0">
                         + Tambah
                       </button>
                     </div>
@@ -1125,18 +1080,17 @@ export default function AdminJurusanPage() {
 
                   {/* 3. Prospek Karir & Mitra */}
                   <div className="grid sm:grid-cols-2 gap-4">
-                    {/* Karir */}
-                    <div className="p-3.5 sm:p-4 bg-slate-50/80 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-2">
-                      <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs flex items-center gap-1.5">
-                        <Briefcase className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
-                        <span>Prospek Karir & Profesi ({form.careerProspects.length})</span>
+                    <div className="admin-subcard p-4 space-y-2.5">
+                      <h4 className="font-semibold text-[var(--brand-900)] text-[13px] flex items-center gap-1.5 tabular-nums">
+                        <Briefcase className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.5} />
+                        <span>Prospek Karir &amp; Profesi ({form.careerProspects.length})</span>
                       </h4>
-                      <div className="space-y-1 max-h-32 overflow-y-auto">
+                      <div className="space-y-1.5 max-h-36 overflow-y-auto">
                         {form.careerProspects.map((car, idx) => (
-                          <div key={idx} className="flex items-center justify-between p-1.5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] text-slate-800 dark:text-slate-200">
+                          <div key={idx} className="flex items-center justify-between p-2 bg-white rounded-[10px] border border-[var(--hairline)] text-[12.5px] text-[var(--text)]">
                             <span>{car}</span>
-                            <button type="button" onClick={() => handleDeleteCareer(idx)} className="text-slate-400 hover:text-rose-600">
-                              <Trash2 className="w-3 h-3" />
+                            <button type="button" onClick={() => handleDeleteCareer(idx)} className="text-[var(--text-secondary)] hover:text-[#B91C1C]">
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                             </button>
                           </div>
                         ))}
@@ -1147,26 +1101,25 @@ export default function AdminJurusanPage() {
                           value={newCareer}
                           onChange={(e) => setNewCareer(e.target.value)}
                           placeholder="Karir baru..."
-                          className="flex-1 px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg text-xs"
+                          className="admin-input flex-1 bg-white !min-h-[36px] text-[12.5px]"
                         />
-                        <button type="button" onClick={handleAddCareer} className="px-2.5 py-1 bg-slate-700 dark:bg-slate-600 text-white rounded-lg font-bold text-xs shrink-0">
+                        <button type="button" onClick={handleAddCareer} className="admin-btn-secondary !min-h-[36px] !px-3 shrink-0">
                           +
                         </button>
                       </div>
                     </div>
 
-                    {/* Mitra */}
-                    <div className="p-3.5 sm:p-4 bg-slate-50/80 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-2">
-                      <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs flex items-center gap-1.5">
-                        <Building className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+                    <div className="admin-subcard p-4 space-y-2.5">
+                      <h4 className="font-semibold text-[var(--brand-900)] text-[13px] flex items-center gap-1.5 tabular-nums">
+                        <Building className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.5} />
                         <span>Mitra Industri DUDIKA ({form.industryPartners.length})</span>
                       </h4>
-                      <div className="space-y-1 max-h-32 overflow-y-auto">
+                      <div className="space-y-1.5 max-h-36 overflow-y-auto">
                         {form.industryPartners.map((ptn, idx) => (
-                          <div key={idx} className="flex items-center justify-between p-1.5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] text-slate-800 dark:text-slate-200">
+                          <div key={idx} className="flex items-center justify-between p-2 bg-white rounded-[10px] border border-[var(--hairline)] text-[12.5px] text-[var(--text)]">
                             <span>{ptn}</span>
-                            <button type="button" onClick={() => handleDeletePartner(idx)} className="text-slate-400 hover:text-rose-600">
-                              <Trash2 className="w-3 h-3" />
+                            <button type="button" onClick={() => handleDeletePartner(idx)} className="text-[var(--text-secondary)] hover:text-[#B91C1C]">
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                             </button>
                           </div>
                         ))}
@@ -1177,9 +1130,9 @@ export default function AdminJurusanPage() {
                           value={newPartner}
                           onChange={(e) => setNewPartner(e.target.value)}
                           placeholder="Mitra baru (e.g. PT Toyota Astra)..."
-                          className="flex-1 px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg text-xs"
+                          className="admin-input flex-1 bg-white !min-h-[36px] text-[12.5px]"
                         />
-                        <button type="button" onClick={handleAddPartner} className="px-2.5 py-1 bg-slate-700 dark:bg-slate-600 text-white rounded-lg font-bold text-xs shrink-0">
+                        <button type="button" onClick={handleAddPartner} className="admin-btn-secondary !min-h-[36px] !px-3 shrink-0">
                           +
                         </button>
                       </div>
@@ -1190,28 +1143,28 @@ export default function AdminJurusanPage() {
 
               {/* TAB 5: KETUA / GURU JURUSAN */}
               {activeTab === "headmaster" && (
-                <div className="space-y-4 animate-in fade-in">
-                  <div className="p-3.5 sm:p-5 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-xl sm:rounded-2xl space-y-3.5">
-                    <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
-                      <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span className="font-bold text-xs uppercase tracking-wider">
+                <div className="space-y-4">
+                  <div className="admin-subcard p-4 sm:p-5 space-y-4">
+                    <div className="flex items-center gap-2 text-[var(--brand-700)]">
+                      <UserCheck className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.5} />
+                      <span className="font-semibold text-[14px]">
                         Ketua Konsentrasi Keahlian / Guru Pengampu
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                    <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
                       Data ini ditampilkan pada kartu profil pimpinan konsentrasi di halaman detail jurusan. Anda dapat memilih cepat dari {teachers.length} guru sekolah atau mengisinya secara manual.
                     </p>
 
                     <div>
-                      <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
+                      <label className="admin-label">
                         Pilih Cepat dari Direktori Guru ({teachers.length} Guru Terdaftar)
                       </label>
                       <select
                         onChange={(e) => handleQuickSelectTeacher(e.target.value)}
                         defaultValue=""
-                        className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-800 dark:text-slate-200"
+                        className="admin-input bg-white"
                       >
-                        <option value="" disabled>-- Pilih Guru untuk Isi Otomatis Nama & Foto --</option>
+                        <option value="" disabled>-- Pilih Guru untuk Isi Otomatis Nama &amp; Foto --</option>
                         {teachers.map((t) => (
                           <option key={t.id} value={t.id}>
                             {t.name} ({t.role} - {t.department})
@@ -1220,9 +1173,9 @@ export default function AdminJurusanPage() {
                       </select>
                     </div>
 
-                    <div className="grid sm:grid-cols-2 gap-3.5 pt-1">
+                    <div className="grid sm:grid-cols-2 gap-4 pt-1">
                       <div>
-                        <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1 text-xs">
+                        <label className="admin-label">
                           Nama Guru / Ketua Konsentrasi *
                         </label>
                         <input
@@ -1231,7 +1184,7 @@ export default function AdminJurusanPage() {
                           value={form.headOfMajor}
                           onChange={(e) => setForm({ ...form, headOfMajor: e.target.value })}
                           placeholder="Contoh: Widodo, M.Pd."
-                          className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs"
+                          className="admin-input bg-white"
                         />
                       </div>
 
@@ -1248,25 +1201,25 @@ export default function AdminJurusanPage() {
               )}
             </form>
 
-            {/* Modal Sticky Footer (Always visible on mobile & desktop) */}
-            <div className="px-3.5 py-3 sm:px-6 sm:py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/95 dark:bg-slate-900/95 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
-              <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
-                Semua perubahan akan langsung disimpan ke database produksi dan sinkron di beranda & halaman detail.
+            {/* Modal Sticky Footer */}
+            <div className="px-4 py-3.5 sm:px-6 border-t border-[var(--hairline)] bg-[var(--ivory-50)] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+              <span className="text-[12px] text-[var(--text-secondary)] hidden sm:block">
+                Semua perubahan langsung disimpan ke database dan sinkron dengan halaman publik.
               </span>
-              <div className="flex gap-2 w-full sm:w-auto justify-end">
+              <div className="flex gap-2.5 w-full sm:w-auto justify-end">
                 <button
                   type="button"
                   onClick={() => { setEditingMajor(null); setIsCreating(false); }}
-                  className="flex-1 sm:flex-initial px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl font-bold transition text-slate-600 dark:text-slate-300 text-xs text-center"
+                  className="admin-btn-secondary flex-1 sm:flex-initial"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   form="major-modal-form"
-                  className="flex-1 sm:flex-initial px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 text-xs"
+                  className="admin-btn-primary flex-1 sm:flex-initial"
                 >
-                  <Check className="w-4 h-4" />
+                  <Check className="w-4 h-4" strokeWidth={1.75} />
                   <span>Simpan Seluruh Perubahan</span>
                 </button>
               </div>

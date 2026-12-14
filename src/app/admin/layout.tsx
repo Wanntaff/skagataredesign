@@ -93,16 +93,30 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // Loading state while verifying credentials
   if (isCheckingAuth || !session) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white p-6">
-        <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4 animate-pulse">
-          <Lock className="w-8 h-8" />
+      <div className="min-h-screen bg-[var(--bg)] flex flex-col items-center justify-center p-6 antialiased">
+        <div className="admin-card px-8 py-9 max-w-sm w-full text-center flex flex-col items-center">
+          <div className="w-14 h-14 rounded-full bg-[var(--brand-50)] border border-[var(--hairline)] p-2 flex items-center justify-center mb-4">
+            <img
+              src="/media/school/logo.webp"
+              alt="Logo SMK Negeri 3 Yogyakarta"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <p className="text-[13px] font-semibold text-[var(--brand-ink)]">
+            Portal Pengelola SKAGATA
+          </p>
+          <span
+            aria-hidden="true"
+            className="block w-6 h-[2px] rounded-full bg-[var(--gold-500)] my-2"
+          />
+          <h2 className="font-semibold text-[18px] tracking-[-0.02em] text-[var(--brand-900)]">
+            Memverifikasi Otorisasi Sesi...
+          </h2>
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1.5 inline-flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 text-[var(--brand-ink)]" strokeWidth={1.5} />
+            <span>Menyiapkan ruang kerja CMS resmi</span>
+          </p>
         </div>
-        <h2 className="font-display font-bold text-lg text-slate-100">
-          Memverifikasi Otorisasi Sesi...
-        </h2>
-        <p className="text-xs text-slate-400 mt-1 font-mono">
-          SKAGATA Enterprise Security System
-        </p>
       </div>
     );
   }
@@ -152,66 +166,84 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     },
   ];
 
+  const initials = (session.name || "AD")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("") || "AD";
+
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col antialiased">
-      {/* Admin Header: Permanently fixed at top-0 so it never scrolls away */}
-      <header className="fixed top-0 inset-x-0 h-16 bg-slate-900 text-white border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between z-40 shadow-sm">
-        <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col antialiased">
+      {/* Admin Header: Emerald Liquid Glass bar matching public landing navbar */}
+      <header className="fixed top-0 inset-x-0 h-16 liquid-glass-nav liquid-glass-nav-scrolled border-b border-white/20 text-white px-4 sm:px-6 flex items-center justify-between z-40 shadow-[var(--shadow-sm)]">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="md:hidden w-9 h-9 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-300"
+            className="md:hidden w-10 h-10 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             aria-label="Toggle Sidebar"
           >
-            {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {sidebarOpen ? (
+              <X className="w-5 h-5" strokeWidth={1.5} />
+            ) : (
+              <Menu className="w-5 h-5" strokeWidth={1.5} />
+            )}
           </button>
 
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-xs shadow">
-              SK
-            </div>
-            <div>
-              <span className="font-display font-bold text-sm text-white block leading-none">
-                SKAGATA CMS Portal
+          <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
+            <img
+              src="/media/school/logo.webp"
+              alt="Logo SMK Negeri 3 Yogyakarta"
+              width={36}
+              height={36}
+              className="w-9 h-9 object-contain shrink-0 rounded-full ring-1 ring-white/30"
+            />
+            <div className="min-w-0">
+              <span className="font-bold text-[15px] tracking-[0.04em] text-white block leading-none">
+                SKAGATA
               </span>
-              <span className="text-[10px] text-emerald-400 font-mono flex items-center gap-1 mt-0.5">
-                <ShieldCheck className="w-3 h-3 inline" />
-                <span>Terautentikasi ({session.role})</span>
+              <span className="text-[11px] font-medium text-white/90 flex items-center gap-1 mt-0.5 truncate">
+                <ShieldCheck className="w-3 h-3 inline shrink-0" strokeWidth={1.75} />
+                <span className="truncate">Portal Pengelola ({session.role})</span>
               </span>
             </div>
-          </div>
+          </Link>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <Link
             href="/"
-            className="flex items-center gap-1.5 text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 transition"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white bg-white/15 hover:bg-white/25 px-3.5 h-9 rounded-full border border-white/20 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span className="hidden sm:inline">Lihat Web Publik</span>
           </Link>
 
           {/* User profile & Logout */}
-          <div className="flex items-center gap-3 pl-2 border-l border-slate-700 text-xs">
+          <div className="flex items-center gap-2.5 pl-2.5 border-l border-white/20">
             <div className="hidden sm:flex flex-col text-right">
-              <span className="font-semibold text-slate-200 text-xs leading-none">
+              <span className="font-semibold text-white text-[13px] leading-tight">
                 {session.name}
               </span>
-              <span className="text-[10px] text-slate-400 font-mono mt-0.5">
+              <span className="text-[11px] text-white/80 leading-tight mt-0.5">
                 {session.email}
               </span>
             </div>
 
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-xs border border-emerald-500/30">
-              AD
+            <div
+              aria-hidden="true"
+              className="w-9 h-9 rounded-full bg-white text-[var(--brand-700)] flex items-center justify-center font-semibold text-[12px] shadow-sm shrink-0"
+            >
+              {initials}
             </div>
 
             <button
               onClick={handleLogout}
               title="Keluar / Logout Sesi"
-              className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/20 hover:text-rose-300 transition flex items-center gap-1"
+              className="h-9 px-3 rounded-full text-white/90 hover:text-white hover:bg-white/15 transition-colors inline-flex items-center gap-1.5 text-[13px] font-medium"
             >
-              <LogOut className="w-4 h-4" />
-              <span className="hidden md:inline text-xs font-semibold">Keluar</span>
+              <LogOut className="w-4 h-4" strokeWidth={1.5} />
+              <span className="hidden md:inline">Keluar</span>
             </button>
           </div>
         </div>
@@ -221,42 +253,46 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"
+          className="fixed inset-0 bg-[#0F2E22]/45 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"
           aria-hidden="true"
         />
       )}
 
       {/* Main Admin Body */}
       <div className="flex flex-1 min-h-[calc(100vh-4rem)] relative">
-        {/* Sidebar: Fixed permanently from top-16 to bottom-0 on desktop so it NEVER cuts off or leaves a gap */}
+        {/* Sidebar: Crisp Frost surface matching public card hierarchy */}
         <aside
-          className={`fixed top-0 md:top-16 bottom-0 left-0 w-72 max-w-[85vw] bg-slate-900 text-slate-300 z-50 md:z-30 border-r border-slate-800 p-4 flex flex-col justify-between shrink-0 transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto ${
-            sidebarOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
+          className={`fixed top-0 md:top-16 bottom-0 left-0 w-72 max-w-[85vw] bg-[var(--surface)] text-[var(--text)] z-50 md:z-30 border-r border-[var(--hairline)] p-4 flex flex-col justify-between shrink-0 transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-y-auto ${
+            sidebarOpen ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full md:translate-x-0"
           }`}
         >
           {/* Mobile Drawer Top Bar with Close Button */}
-          <div className="flex md:hidden items-center justify-between pb-3 mb-2 border-b border-slate-800 shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">
-                SK
-              </div>
-              <span className="font-display font-bold text-xs text-white">
-                Navigasi CMS
+          <div className="flex md:hidden items-center justify-between pb-3 mb-3 border-b border-[var(--hairline)] shrink-0">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/media/school/logo.webp"
+                alt="Logo SMK Negeri 3 Yogyakarta"
+                width={28}
+                height={28}
+                className="w-7 h-7 object-contain rounded-full"
+              />
+              <span className="font-semibold text-[14px] text-[var(--brand-900)]">
+                Navigasi Pengelola
               </span>
             </div>
             <button
               onClick={() => setSidebarOpen(false)}
-              className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition active:scale-95"
+              className="w-9 h-9 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--bg-alt)] text-[var(--brand-900)] flex items-center justify-center transition-colors"
               aria-label="Tutup Menu"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
 
-          <div className="space-y-4 flex-1">
+          <nav aria-label="Navigasi Pengelola CMS" className="space-y-5 flex-1 pt-1">
             {navGroups.map((group, gIdx) => (
               <div key={gIdx} className="space-y-1">
-                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">
+                <div className="px-3 py-1 text-[12px] font-semibold text-[var(--text-secondary)]">
                   {group.title}
                 </div>
                 {group.items.map((item) => {
@@ -266,21 +302,37 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-current={isActive ? "page" : undefined}
                       onClick={() => setSidebarOpen(false)}
-                      className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                      className={`relative flex items-center justify-between px-3 py-2.5 rounded-[12px] text-[13.5px] transition-colors duration-150 ${
                         isActive
-                          ? "bg-emerald-600 text-white shadow-sm"
-                          : "text-slate-400 hover:bg-slate-800/80 hover:text-slate-200"
+                          ? "bg-[var(--brand-50)] text-[var(--brand-700)] font-semibold"
+                          : "text-[var(--text-secondary)] font-medium hover:bg-[var(--surface-secondary)] hover:text-[var(--brand-900)]"
                       }`}
                     >
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] rounded-full bg-[var(--brand-600)]"
+                        />
+                      )}
                       <div className="flex items-center gap-2.5 truncate">
-                        <Icon className="w-4 h-4 shrink-0" />
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? "text-[var(--brand-600)]" : "text-[var(--text-secondary)]"
+                          }`}
+                          strokeWidth={1.5}
+                        />
                         <span className="truncate">{item.label}</span>
                       </div>
                       {item.badge && (
-                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                          isActive ? "bg-emerald-700 text-white" : "bg-emerald-950/80 text-emerald-400 border border-emerald-800/50"
-                        }`}>
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                            isActive
+                              ? "bg-white text-[var(--brand-700)] border border-[var(--hairline)]"
+                              : "bg-[var(--surface-secondary)] text-[var(--brand-ink)]"
+                          }`}
+                        >
                           {item.badge}
                         </span>
                       )}
@@ -289,28 +341,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 })}
               </div>
             ))}
-          </div>
+          </nav>
 
-          <div className="pt-4 mt-2 border-t border-slate-800/80 shrink-0">
-            <div className="p-3 bg-slate-950/60 rounded-2xl border border-slate-800/80 text-[11px] text-slate-400 space-y-1">
-              <div className="flex items-center gap-1.5 text-emerald-400 font-bold">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Anti-DDoS & WAF Aktif</span>
+          <div className="pt-4 mt-4 border-t border-[var(--hairline)] shrink-0">
+            <div className="p-3.5 bg-[var(--surface-secondary)] rounded-[16px] border border-[var(--hairline)] space-y-1">
+              <div className="flex items-center gap-1.5 text-[var(--brand-700)] text-[12px] font-semibold">
+                <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                <span>Proteksi Sesi &amp; WAF Aktif</span>
               </div>
-              <p className="text-[10px] text-slate-500">
-                Lalu lintas diawasi secara real-time. Perlindungan cyber aktif 24/7.
+              <p className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed">
+                Audit aktivitas dan penyaringan lalu lintas berjalan otomatis 24/7.
               </p>
             </div>
           </div>
         </aside>
 
-        {/* Content Area with md:ml-72 and pt-20 so it sits below fixed header and beside fixed sidebar */}
-        <main className="flex-1 md:ml-72 w-full min-w-0 max-w-full p-4 sm:p-8 pt-20 sm:pt-24 bg-slate-100 min-h-screen">
+        {/* Content Area matched cleanly to public landing page --bg */}
+        <main className="flex-1 md:ml-72 w-full min-w-0 max-w-full p-4 sm:p-8 pt-20 sm:pt-24 bg-[var(--bg)] min-h-screen">
           <motion.div
             key={pathname}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="w-full max-w-6xl mx-auto min-w-0"
           >
             {children}

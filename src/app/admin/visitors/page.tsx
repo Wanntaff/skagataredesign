@@ -3,29 +3,22 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ShieldAlert,
-  ShieldCheck,
   UserX,
   Trash2,
   RefreshCw,
   Search,
-  Filter,
   AlertTriangle,
   Globe,
   Smartphone,
   Monitor,
   Ban,
   CheckCircle,
-  Clock,
   Layers,
-  Flame,
   Unlock,
-  PlusCircle,
   X,
-  ExternalLink,
-  Bot,
   Zap,
 } from "lucide-react";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 interface VisitorRecord {
   id: string;
@@ -328,7 +321,7 @@ export default function VisitorsSecurityPage() {
   }, [visitors, searchQuery]);
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="admin-page space-y-6">
       {/* Toast Alert */}
       <AnimatePresence>
         {message && (
@@ -336,156 +329,151 @@ export default function VisitorsSecurityPage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className={`p-4 rounded-2xl flex items-center justify-between text-xs font-semibold shadow-md ${
+            className={`p-4 rounded-2xl flex items-center justify-between text-[13px] font-medium ${
               message.type === "success"
-                ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
-                : "bg-rose-50 border border-rose-200 text-rose-800"
+                ? "bg-[var(--brand-50)] border border-[var(--brand-600)]/25 text-[var(--brand-900)]"
+                : "bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C]"
             }`}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               {message.type === "success" ? (
-                <CheckCircle className="w-4 h-4 text-emerald-600" />
+                <CheckCircle className="w-4 h-4 text-[var(--brand-ink)] shrink-0" strokeWidth={1.75} />
               ) : (
-                <AlertTriangle className="w-4 h-4 text-rose-600" />
+                <AlertTriangle className="w-4 h-4 text-[#B91C1C] shrink-0" strokeWidth={1.75} />
               )}
               <span>{message.text}</span>
             </div>
             <button
+              type="button"
               onClick={() => setMessage(null)}
-              className="p-1 rounded-lg hover:bg-black/5 text-slate-500"
+              className="p-1.5 rounded-full hover:bg-black/5 text-[var(--text-secondary)]"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-rose-600 flex items-center justify-center text-white shadow-md shadow-rose-200">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold font-display text-slate-900 leading-tight">
-                Pengunjung & Keamanan Siber (WAF)
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Pendeteksi cerdas IP pengunjung asli, intelijen ancaman siber, mitigasi DDoS, dan kontrol daftar blokir.
-              </p>
-            </div>
-          </div>
-        </div>
+      <AdminPageHeader
+        eyebrow="Intelijen lalu lintas &amp; proteksi"
+        title="Pengunjung & Keamanan Siber (WAF)"
+        description="Pendeteksi cerdas IP pengunjung asli, intelijen ancaman siber, mitigasi DDoS, dan kontrol daftar blokir."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => fetchData()}
+              disabled={loading}
+              className="admin-btn-secondary"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} strokeWidth={1.5} />
+              <span>Segarkan</span>
+            </button>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            onClick={() => fetchData()}
-            disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Segarkan</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsBlockModalOpen(true)}
+              className="admin-btn-danger"
+            >
+              <Ban className="w-4 h-4" strokeWidth={1.5} />
+              <span>Tendang / Blokir IP Baru</span>
+            </button>
 
-          <button
-            onClick={() => setIsBlockModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition"
-          >
-            <Ban className="w-3.5 h-3.5" />
-            <span>Tendang / Blokir IP Baru</span>
-          </button>
-
-          <button
-            onClick={() => setIsConfirmClearOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 transition"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>Hapus Riwayat</span>
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setIsConfirmClearOpen(true)}
+              className="admin-btn-secondary text-[#B91C1C]"
+            >
+              <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+              <span>Hapus Riwayat</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Cyber Defense Banner with Smart Engine */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white p-5 rounded-2xl border border-slate-700 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-            <Zap className="w-5 h-5" />
+      <div className="bg-[var(--surface-dark)] text-[var(--text-dark)] p-5 sm:p-6 rounded-[24px] border border-[var(--hairline-dark)] shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-[var(--brand-400)] shrink-0">
+            <Zap className="w-5 h-5" strokeWidth={1.5} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-white font-display">
-                Smart Threat Intelligence & WAF Engine
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-semibold text-[15px] text-white">
+                Smart Threat Intelligence &amp; WAF Engine
               </span>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                PROFILER AKTIF
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-[var(--brand-400)] border border-white/10">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-400)]" />
+                Profiler aktif
               </span>
             </div>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Multi-Header Client IP Resolver • Klasifikasi Threat Score (0-100) • Anti-DDoS Rate Limiter • Blokir 403 Instan
+            <p className="text-[13px] text-[var(--text-secondary-dark)] mt-1">
+              Multi-Header Client IP Resolver &bull; Klasifikasi Threat Score (0-100) &bull; Anti-DDoS Rate Limiter &bull; Blokir 403 Instan
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 text-xs font-mono shrink-0">
-          <div className="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300">
-            Daftar IP Terblokir Aktif: <strong className="text-rose-400">{blockedIps.length} IP</strong>
+        <div className="shrink-0">
+          <div className="px-3.5 py-2 rounded-full bg-white/10 border border-white/10 text-[13px] text-[var(--text-secondary-dark)] tabular-nums">
+            Daftar IP Terblokir Aktif:{" "}
+            <strong className="text-white font-semibold">{blockedIps.length} IP</strong>
           </div>
         </div>
       </div>
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Globe className="w-5 h-5" />
+        <div className="admin-card p-5 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-[var(--surface-secondary)] border border-[var(--hairline)] text-[var(--brand-ink)] flex items-center justify-center shrink-0">
+            <Globe className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <div>
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+          <div className="min-w-0">
+            <div className="text-[13px] font-medium text-[var(--text-secondary)]">
               Total Log Kunjungan
             </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+            <div className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-[var(--brand-900)] tabular-nums leading-tight mt-0.5">
               {stats.totalVisits}
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Layers className="w-5 h-5" />
+        <div className="admin-card p-5 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-[var(--surface-secondary)] border border-[var(--hairline)] text-[var(--brand-ink)] flex items-center justify-center shrink-0">
+            <Layers className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <div>
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+          <div className="min-w-0">
+            <div className="text-[13px] font-medium text-[var(--text-secondary)]">
               IP Unik Terdeteksi
             </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+            <div className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-[var(--brand-900)] tabular-nums leading-tight mt-0.5">
               {stats.uniqueIps}
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5" />
+        <div className="admin-card p-5 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-[#FEF3C7]/60 border border-[#F59E0B]/25 text-[#B45309] flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <div>
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+          <div className="min-w-0">
+            <div className="text-[13px] font-medium text-[var(--text-secondary)]">
               Lalu Lintas Anomali
             </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+            <div className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-[var(--brand-900)] tabular-nums leading-tight mt-0.5">
               {stats.suspiciousCount}
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <Ban className="w-5 h-5" />
+        <div className="admin-card p-5 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center shrink-0">
+            <Ban className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <div>
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+          <div className="min-w-0">
+            <div className="text-[13px] font-medium text-[var(--text-secondary)]">
               IP Diblokir Permanen
             </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5 text-rose-600">
+            <div className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-[#B91C1C] tabular-nums leading-tight mt-0.5">
               {blockedIps.length}
             </div>
           </div>
@@ -493,86 +481,65 @@ export default function VisitorsSecurityPage() {
       </div>
 
       {/* Main Tabs & Search Filter */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div className="admin-card overflow-hidden">
         {/* Navigation Bar inside card */}
-        <div className="border-b border-slate-200/80 p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="border-b border-[var(--hairline)] p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div className="admin-segmented overflow-x-auto self-start max-w-full">
             <button
+              type="button"
+              data-active={activeTab === "visitors"}
               onClick={() => setActiveTab("visitors")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
-                activeTab === "visitors"
-                  ? "bg-slate-900 text-white shadow-sm"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
+              className="admin-segmented-item tabular-nums"
             >
-              <span>Riwayat Pengunjung Asli ({filteredVisitors.length})</span>
+              Riwayat Pengunjung Asli ({filteredVisitors.length})
             </button>
             <button
+              type="button"
+              data-active={activeTab === "blocked_list"}
               onClick={() => setActiveTab("blocked_list")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
-                activeTab === "blocked_list"
-                  ? "bg-rose-600 text-white shadow-sm"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
+              className="admin-segmented-item inline-flex items-center gap-1.5 tabular-nums"
             >
-              <Ban className="w-3.5 h-3.5" />
+              <Ban className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Daftar IP Diblokir ({blockedIps.length})</span>
             </button>
           </div>
 
           {activeTab === "visitors" && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               {/* Filter Pills */}
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl text-[11px] font-semibold text-slate-600">
-                <button
-                  onClick={() => setActiveFilter("all")}
-                  className={`px-2.5 py-1 rounded-lg transition ${
-                    activeFilter === "all" ? "bg-white text-slate-900 shadow-xs font-bold" : "hover:text-slate-900"
-                  }`}
-                >
-                  Semua
-                </button>
-                <button
-                  onClick={() => setActiveFilter("suspicious")}
-                  className={`px-2.5 py-1 rounded-lg transition ${
-                    activeFilter === "suspicious"
-                      ? "bg-white text-amber-700 shadow-xs font-bold"
-                      : "hover:text-slate-900"
-                  }`}
-                >
-                  Mencurigakan
-                </button>
-                <button
-                  onClick={() => setActiveFilter("blocked")}
-                  className={`px-2.5 py-1 rounded-lg transition ${
-                    activeFilter === "blocked"
-                      ? "bg-white text-rose-700 shadow-xs font-bold"
-                      : "hover:text-slate-900"
-                  }`}
-                >
-                  Diblokir
-                </button>
-                <button
-                  onClick={() => setActiveFilter("normal")}
-                  className={`px-2.5 py-1 rounded-lg transition ${
-                    activeFilter === "normal"
-                      ? "bg-white text-emerald-700 shadow-xs font-bold"
-                      : "hover:text-slate-900"
-                  }`}
-                >
-                  Normal
-                </button>
+              <div className="admin-segmented">
+                {(
+                  [
+                    { id: "all", label: "Semua" },
+                    { id: "suspicious", label: "Mencurigakan" },
+                    { id: "blocked", label: "Diblokir" },
+                    { id: "normal", label: "Normal" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-active={activeFilter === item.id}
+                    onClick={() => setActiveFilter(item.id)}
+                    className="admin-segmented-item"
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
 
               {/* Search Box */}
               <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search
+                  className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] pointer-events-none"
+                  strokeWidth={1.5}
+                />
                 <input
                   type="text"
                   placeholder="Cari IP, url, browser..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 w-44 sm:w-56"
+                  className="admin-input pl-9 w-48 sm:w-60"
                 />
               </div>
             </div>
@@ -581,12 +548,13 @@ export default function VisitorsSecurityPage() {
           {activeTab === "blocked_list" && (
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={handleUnblockAll}
                 disabled={blockedIps.length === 0}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-xs"
+                className="admin-btn-primary"
                 title="Buka seluruh riwayat blokir IP dan pulihkan akses"
               >
-                <Unlock className="w-3.5 h-3.5" />
+                <Unlock className="w-4 h-4" strokeWidth={1.5} />
                 <span>Buka Semua Blokir IP</span>
               </button>
             </div>
@@ -597,123 +565,128 @@ export default function VisitorsSecurityPage() {
         {activeTab === "visitors" && (
           <div className="overflow-x-auto">
             {loading ? (
-              <div className="p-12 text-center text-slate-400">
-                <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-slate-500" />
-                <span className="text-xs">Memuat data log pengunjung asli...</span>
+              <div className="p-12 text-center text-[var(--text-secondary)]">
+                <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[var(--brand-ink)]" strokeWidth={1.5} />
+                <span className="text-[13px]">Memuat data log pengunjung asli...</span>
               </div>
             ) : filteredVisitors.length === 0 ? (
-              <div className="p-12 text-center text-slate-400">
-                <UserX className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                <p className="text-xs font-semibold text-slate-600">Belum ada catatan pengunjung yang sesuai filter.</p>
-                <p className="text-[11px] text-slate-400 mt-1">Kunjungan asli dari pengguna akan muncul di sini secara real-time.</p>
+              <div className="p-12 text-center text-[var(--text-secondary)]">
+                <UserX className="w-8 h-8 mx-auto mb-2 text-[var(--sage-300)]" strokeWidth={1.5} />
+                <p className="text-[14px] font-semibold text-[var(--brand-900)]">
+                  Belum ada catatan pengunjung yang sesuai filter.
+                </p>
+                <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+                  Kunjungan asli dari pengguna akan muncul di sini secara real-time.
+                </p>
               </div>
             ) : (
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 text-[11px] font-bold uppercase tracking-wider font-mono">
-                    <th className="py-3 px-4">Alamat IP & Status</th>
-                    <th className="py-3 px-4">Threat Score & Jaringan</th>
-                    <th className="py-3 px-4">Halaman yang Diakses</th>
-                    <th className="py-3 px-4">Perangkat & Browser</th>
-                    <th className="py-3 px-4">Waktu</th>
-                    <th className="py-3 px-4 text-right">Aksi Tindakan</th>
+                  <tr className="bg-[var(--surface-secondary)] border-b border-[var(--hairline)] text-[var(--text-secondary)] text-[12px] font-semibold">
+                    <th className="py-3.5 px-4">Alamat IP &amp; Status</th>
+                    <th className="py-3.5 px-4">Threat Score &amp; Jaringan</th>
+                    <th className="py-3.5 px-4">Halaman yang Diakses</th>
+                    <th className="py-3.5 px-4">Perangkat &amp; Browser</th>
+                    <th className="py-3.5 px-4">Waktu</th>
+                    <th className="py-3.5 px-4 text-right">Aksi Tindakan</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-sans">
+                <tbody className="divide-y divide-[var(--hairline)]">
                   {filteredVisitors.map((v) => {
-                    const isIpCurrentlyBlocked = v.isBlocked || blockedIps.some((b) => b.ip.trim() === v.ip.trim());
+                    const isIpCurrentlyBlocked =
+                      v.isBlocked || blockedIps.some((b) => b.ip.trim() === v.ip.trim());
 
                     return (
                       <tr
                         key={v.id}
-                        className={`hover:bg-slate-50/80 transition ${
+                        className={`hover:bg-[var(--surface-secondary)]/70 transition ${
                           isIpCurrentlyBlocked
-                            ? "bg-rose-50/30"
+                            ? "bg-[#FEF2F2]/40"
                             : v.isSuspicious
-                            ? "bg-amber-50/30"
+                            ? "bg-[#FEF3C7]/25"
                             : ""
                         }`}
                       >
                         <td className="py-3.5 px-4 align-top">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-slate-900 text-xs">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-[var(--brand-900)] tabular-nums">
                               {v.ip}
                             </span>
                             {isIpCurrentlyBlocked ? (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-rose-100 text-rose-700 border border-rose-200">
-                                DIBLOKIR
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                                Diblokir
                               </span>
                             ) : v.isSuspicious ? (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-100 text-amber-800 border border-amber-200">
-                                ANOMALI
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
+                                Anomali
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                NORMAL
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--brand-50)] text-[var(--brand-ink)] border border-[var(--brand-600)]/20">
+                                Normal
                               </span>
                             )}
                           </div>
                           {v.suspiciousReason && (
-                            <div className="text-[10px] text-amber-700 mt-1 flex items-center gap-1 font-medium">
-                              <AlertTriangle className="w-3 h-3 shrink-0" />
+                            <div className="text-[12px] text-[#B45309] mt-1 flex items-center gap-1 font-medium">
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
                               <span>{v.suspiciousReason}</span>
                             </div>
                           )}
                         </td>
 
                         <td className="py-3.5 px-4 align-top">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
                                 (v.threatScore || 0) >= 70
-                                  ? "bg-rose-100 text-rose-800 border border-rose-200"
+                                  ? "bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]"
                                   : (v.threatScore || 0) >= 30
-                                  ? "bg-amber-100 text-amber-800 border border-amber-200"
-                                  : "bg-slate-100 text-slate-700"
+                                  ? "bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
+                                  : "bg-[var(--surface-secondary)] text-[var(--brand-900)] border border-[var(--hairline)]"
                               }`}
                             >
                               Skor: {v.threatScore || 0}/100
                             </span>
-                            <span className="text-[10px] font-mono text-slate-500">
+                            <span className="text-[12px] text-[var(--text-secondary)]">
                               {v.networkType || "Internet"}
                             </span>
                           </div>
                         </td>
 
                         <td className="py-3.5 px-4 align-top">
-                          <span className="font-mono text-[11px] text-slate-700 bg-slate-100 px-2 py-0.5 rounded block max-w-xs truncate">
+                          <span className="text-[12px] font-medium text-[var(--brand-900)] bg-[var(--surface-secondary)] border border-[var(--hairline)] px-2.5 py-0.5 rounded-lg inline-block max-w-xs truncate">
                             {v.path}
                           </span>
                           {v.referer && (
-                            <span className="text-[10px] text-slate-400 block mt-1 truncate max-w-xs">
+                            <span className="text-[11px] text-[var(--text-secondary)] block mt-1 truncate max-w-xs">
                               Ref: {v.referer}
                             </span>
                           )}
                         </td>
 
                         <td className="py-3.5 px-4 align-top">
-                          <div className="flex items-center gap-1.5 text-slate-700 font-medium">
+                          <div className="flex items-center gap-1.5 text-[var(--brand-900)] font-medium">
                             {v.device === "mobile" ? (
-                              <Smartphone className="w-3.5 h-3.5 text-slate-400" />
+                              <Smartphone className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
                             ) : (
-                              <Monitor className="w-3.5 h-3.5 text-slate-400" />
+                              <Monitor className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
                             )}
                             <span>{v.browser}</span>
                           </div>
-                          <span className="text-[10px] text-slate-400 font-mono block mt-0.5">
+                          <span className="text-[12px] text-[var(--text-secondary)] block mt-0.5 capitalize">
                             {v.device}
                           </span>
                         </td>
 
-                        <td className="py-3.5 px-4 align-top">
-                          <div className="text-slate-600 font-mono text-[11px]">
+                        <td className="py-3.5 px-4 align-top tabular-nums">
+                          <div className="text-[var(--brand-900)] font-medium text-[12px]">
                             {new Date(v.createdAt).toLocaleTimeString("id-ID", {
                               hour: "2-digit",
                               minute: "2-digit",
                               second: "2-digit",
                             })}
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[11px] text-[var(--text-secondary)]">
                             {new Date(v.createdAt).toLocaleDateString("id-ID", {
                               day: "numeric",
                               month: "short",
@@ -725,30 +698,33 @@ export default function VisitorsSecurityPage() {
                           <div className="flex items-center justify-end gap-1.5">
                             {isIpCurrentlyBlocked ? (
                               <button
+                                type="button"
                                 onClick={() => handleUnblock(v.ip)}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition flex items-center gap-1"
+                                className="px-3 py-1 rounded-full text-[12px] font-semibold bg-[var(--brand-50)] hover:bg-[var(--sage-100)] text-[var(--brand-ink)] border border-[var(--brand-600)]/25 transition inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                                 title="Buka Blokir IP"
                               >
-                                <Unlock className="w-3 h-3" />
+                                <Unlock className="w-3.5 h-3.5" strokeWidth={1.5} />
                                 <span>Buka Blokir</span>
                               </button>
                             ) : (
                               <button
+                                type="button"
                                 onClick={() => handleKickAndBlock(v.ip, v.suspiciousReason)}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition flex items-center gap-1"
+                                className="px-3 py-1 rounded-full text-[12px] font-semibold bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] transition inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                                 title="Tendang & Blokir IP ini secara instan"
                               >
-                                <Ban className="w-3.5 h-3.5" />
-                                <span>Tendang & Blokir</span>
+                                <Ban className="w-3.5 h-3.5" strokeWidth={1.5} />
+                                <span>Tendang &amp; Blokir</span>
                               </button>
                             )}
 
                             <button
+                              type="button"
                               onClick={() => handleDeleteSingleLog(v.id)}
-                              className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition"
+                              className="p-1.5 rounded-full hover:bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[#B91C1C] transition"
                               title="Hapus baris log ini"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                             </button>
                           </div>
                         </td>
@@ -765,43 +741,48 @@ export default function VisitorsSecurityPage() {
         {activeTab === "blocked_list" && (
           <div className="overflow-x-auto">
             {blockedIps.length === 0 ? (
-              <div className="p-12 text-center text-slate-400">
-                <CheckCircle className="w-8 h-8 mx-auto mb-2 text-emerald-400" />
-                <p className="text-xs font-semibold text-slate-600">Tidak ada IP yang sedang diblokir.</p>
-                <p className="text-[11px] text-slate-400 mt-1">Seluruh pengunjung memiliki akses normal.</p>
+              <div className="p-12 text-center text-[var(--text-secondary)]">
+                <CheckCircle className="w-8 h-8 mx-auto mb-2 text-[var(--brand-ink)]" strokeWidth={1.5} />
+                <p className="text-[14px] font-semibold text-[var(--brand-900)]">
+                  Tidak ada IP yang sedang diblokir.
+                </p>
+                <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+                  Seluruh pengunjung memiliki akses normal.
+                </p>
               </div>
             ) : (
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 text-[11px] font-bold uppercase tracking-wider font-mono">
-                    <th className="py-3 px-4">Alamat IP Diblokir</th>
-                    <th className="py-3 px-4">Alasan Pemblokiran</th>
-                    <th className="py-3 px-4">Diblokir Oleh</th>
-                    <th className="py-3 px-4">Waktu Blokir</th>
-                    <th className="py-3 px-4 text-right">Tindakan</th>
+                  <tr className="bg-[var(--surface-secondary)] border-b border-[var(--hairline)] text-[var(--text-secondary)] text-[12px] font-semibold">
+                    <th className="py-3.5 px-4">Alamat IP Diblokir</th>
+                    <th className="py-3.5 px-4">Alasan Pemblokiran</th>
+                    <th className="py-3.5 px-4">Diblokir Oleh</th>
+                    <th className="py-3.5 px-4">Waktu Blokir</th>
+                    <th className="py-3.5 px-4 text-right">Tindakan</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-sans">
+                <tbody className="divide-y divide-[var(--hairline)]">
                   {blockedIps.map((b) => (
-                    <tr key={b.id} className="hover:bg-slate-50/80 transition">
-                      <td className="py-3.5 px-4 font-mono font-bold text-rose-700">
+                    <tr key={b.id} className="hover:bg-[var(--surface-secondary)]/70 transition">
+                      <td className="py-3.5 px-4 font-semibold text-[#B91C1C] tabular-nums">
                         {b.ip}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-700">
+                      <td className="py-3.5 px-4 text-[var(--text)]">
                         {b.reason}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-500 font-mono text-[11px]">
+                      <td className="py-3.5 px-4 text-[var(--text-secondary)] text-[12px]">
                         {b.blockedBy}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-500 font-mono text-[11px]">
+                      <td className="py-3.5 px-4 text-[var(--text-secondary)] text-[12px] tabular-nums">
                         {new Date(b.createdAt).toLocaleString("id-ID")}
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <button
+                          type="button"
                           onClick={() => handleUnblock(b.ip)}
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition inline-flex items-center gap-1"
+                          className="px-3 py-1 rounded-full text-[12px] font-semibold bg-[var(--brand-50)] hover:bg-[var(--sage-100)] text-[var(--brand-ink)] border border-[var(--brand-600)]/25 transition inline-flex items-center gap-1"
                         >
-                          <Unlock className="w-3 h-3" />
+                          <Unlock className="w-3.5 h-3.5" strokeWidth={1.5} />
                           <span>Buka Blokir</span>
                         </button>
                       </td>
@@ -817,73 +798,67 @@ export default function VisitorsSecurityPage() {
       {/* Modal: Tendang / Blokir IP Manual */}
       <AnimatePresence>
         {isBlockModalOpen && (
-          <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="admin-modal-backdrop">
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200"
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="admin-modal-panel max-w-md w-full p-6 sm:p-7"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
-                    <Ban className="w-4 h-4" />
+              <div className="flex items-center justify-between pb-3.5 border-b border-[var(--hairline)] mb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center">
+                    <Ban className="w-4 h-4" strokeWidth={1.5} />
                   </div>
-                  <h3 className="font-bold font-display text-sm text-slate-900">
-                    Tendang & Blokir IP Manual
+                  <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
+                    Tendang &amp; Blokir IP Manual
                   </h3>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsBlockModalOpen(false)}
-                  className="p-1 rounded-lg hover:bg-slate-100 text-slate-400"
+                  className="p-1.5 rounded-full hover:bg-[var(--surface-secondary)] text-[var(--text-secondary)]"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </div>
 
               <form onSubmit={handleManualBlockSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1 font-mono uppercase">
-                    Alamat IP Target
-                  </label>
+                  <label className="admin-label">Alamat IP Target</label>
                   <input
                     type="text"
                     required
                     placeholder="Contoh: 114.122.38.19 atau 127.0.0.1"
                     value={manualIp}
                     onChange={(e) => setManualIp(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    className="admin-input tabular-nums"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">
+                  <p className="text-[12px] text-[var(--text-secondary)] mt-1.5">
                     IP ini akan langsung ditolak seketika pada level middleware (403 Forbidden).
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1 font-mono uppercase">
-                    Alasan Pemblokiran
-                  </label>
+                  <label className="admin-label">Alasan Pemblokiran</label>
                   <textarea
                     rows={2}
                     value={manualReason}
                     onChange={(e) => setManualReason(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    className="admin-input"
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--hairline)]">
                   <button
                     type="button"
                     onClick={() => setIsBlockModalOpen(false)}
-                    className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+                    className="admin-btn-secondary"
                   >
                     Batal
                   </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition flex items-center gap-1.5"
-                  >
-                    <Ban className="w-3.5 h-3.5" />
+                  <button type="submit" className="admin-btn-danger">
+                    <Ban className="w-4 h-4" strokeWidth={1.5} />
                     <span>Eksekusi Blokir</span>
                   </button>
                 </div>
@@ -896,33 +871,35 @@ export default function VisitorsSecurityPage() {
       {/* Modal: Confirm Clear All Logs */}
       <AnimatePresence>
         {isConfirmClearOpen && (
-          <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="admin-modal-backdrop">
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center"
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="admin-modal-panel max-w-sm w-full p-6 sm:p-7 text-center"
             >
-              <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
-                <Trash2 className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center mx-auto mb-3.5">
+                <Trash2 className="w-5 h-5" strokeWidth={1.5} />
               </div>
-              <h3 className="font-bold font-display text-base text-slate-900">
+              <h3 className="font-semibold text-[17px] text-[var(--brand-900)]">
                 Hapus Semua Riwayat?
               </h3>
-              <p className="text-xs text-slate-500 mt-1 mb-5">
+              <p className="text-[13px] text-[var(--text-secondary)] mt-1.5 mb-5 leading-relaxed">
                 Tindakan ini akan membersihkan seluruh catatan log pengunjung asli dari server. Daftar IP yang diblokir tetap aman tersimpan.
               </p>
 
-              <div className="flex items-center justify-center gap-2">
+              <div className="flex items-center justify-center gap-2.5">
                 <button
+                  type="button"
                   onClick={() => setIsConfirmClearOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+                  className="admin-btn-secondary"
                 >
                   Batal
                 </button>
                 <button
+                  type="button"
                   onClick={handleClearAllLogs}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition"
+                  className="admin-btn-danger"
                 >
                   Ya, Bersihkan Sekarang
                 </button>

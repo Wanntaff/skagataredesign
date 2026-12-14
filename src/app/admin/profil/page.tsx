@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { useCMS } from "@/lib/store";
 import ImageUploadInput from "@/components/admin/ImageUploadInput";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { SchoolIdentityData, PortalItem, TokohQuoteItem } from "@/lib/data-initial";
 
 export default function AdminProfilPage() {
@@ -132,365 +133,263 @@ export default function AdminProfilPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header Bar */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg w-fit mb-2">
-            <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Manajemen Profil & Filosofi Sekolah</span>
-          </div>
-          <h1 className="font-display font-black text-2xl text-slate-900">
-            Kelola Profil, Visi Misi & Sambutan
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Ubah kata sambutan kepala sekolah, rumusan visi & misi, serta 7 nilai luhur pendidikan ketarunaan.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <Link
-            href="/profil"
-            target="_blank"
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
-          >
-            <span>Lihat Halaman Profil</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
-          <Link
-            href="/profil/visi-misi"
-            target="_blank"
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
-          >
-            <span>Lihat Visi Misi</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
-          <Link
-            href="/profil/sambutan"
-            target="_blank"
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-200"
-          >
-            <span>Lihat Sambutan</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </div>
+    <div className="admin-page space-y-6">
+      <AdminPageHeader
+        eyebrow="Manajemen Profil & Filosofi Sekolah"
+        title="Kelola Profil, Visi Misi & Sambutan"
+        description="Ubah kata sambutan kepala sekolah, rumusan visi dan misi, data pokok resmi, serta 7 nilai luhur pendidikan ketarunaan."
+        actions={
+          <>
+            <Link href="/profil" target="_blank" className="admin-btn-primary">
+              <span>Lihat Halaman Profil</span>
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </Link>
+            <Link href="/profil/visi-misi" target="_blank" className="admin-btn-secondary">
+              <span>Lihat Visi Misi</span>
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </Link>
+            <Link href="/profil/sambutan" target="_blank" className="admin-btn-secondary">
+              <span>Lihat Sambutan</span>
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </Link>
+          </>
+        }
+      />
 
       {savedMessage && (
-        <div className="p-4 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-700" />
+        <div className="p-4 bg-[var(--brand-50)] border border-[var(--hairline-strong)] text-[var(--brand-700)] rounded-[16px] text-[13px] font-semibold flex items-center gap-2">
+          <Check className="w-4 h-4 text-[var(--brand-600)] shrink-0" strokeWidth={1.75} />
           <span>{savedMessage}</span>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-2 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab("identitas")}
-          className={`px-5 py-3 text-xs font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === "identitas"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span>Data Pokok & Identitas</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("sambutan")}
-          className={`px-5 py-3 text-xs font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === "sambutan"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span>Sambutan Kepala Sekolah</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("visi")}
-          className={`px-5 py-3 text-xs font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === "visi"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span>Visi & Misi Sekolah</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("ketarunaan")}
-          className={`px-5 py-3 text-xs font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === "ketarunaan"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span>7 Nilai Ketarunaan</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("portal")}
-          className={`px-5 py-3 text-xs font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === "portal"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span>4 Portal Gerbang</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("tokoh")}
-          className={`px-5 py-3 text-xs font-bold border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === "tokoh"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span>Pesan Tokoh (VIP)</span>
-        </button>
+      <div className="admin-segmented overflow-x-auto max-w-full">
+        {(
+          [
+            { id: "identitas", label: "Data Pokok & Identitas" },
+            { id: "sambutan", label: "Sambutan Kepala Sekolah" },
+            { id: "visi", label: "Visi & Misi Sekolah" },
+            { id: "ketarunaan", label: "7 Nilai Ketarunaan" },
+            { id: "portal", label: "4 Portal Gerbang" },
+            { id: "tokoh", label: "Pesan Tokoh (VIP)" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            data-active={activeTab === tab.id ? "true" : "false"}
+            className="admin-segmented-item"
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* TAB 0: DATA POKOK & IDENTITAS */}
       {activeTab === "identitas" && (
-        <form onSubmit={handleSaveIdentity} className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 text-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <form onSubmit={handleSaveIdentity} className="admin-card p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] pb-4">
             <div>
-              <h2 className="font-display font-bold text-base text-slate-900">
-                Formulir Data Pokok Pendidikan & Profil Resmi Sekolah
+              <h2 className="font-semibold text-[18px] text-[var(--brand-900)]">
+                Formulir Data Pokok Pendidikan &amp; Profil Resmi Sekolah
               </h2>
-              <p className="text-slate-500 text-xs mt-0.5">
-                Data ini akan tampil pada tabel profil publik saat pengunjung mengklik menu Profil.
+              <p className="text-[var(--text-secondary)] text-[13px] mt-0.5">
+                Data ini tampil pada tabel profil publik saat pengunjung membuka menu Profil.
               </p>
             </div>
-            <span className="bg-emerald-50 text-emerald-700 font-mono font-bold text-xs px-2.5 py-1 rounded-lg border border-emerald-200">
-              Dapodik & BAN-S/M
+            <span className="bg-[var(--brand-50)] text-[var(--brand-700)] font-semibold text-[12px] px-3 py-1 rounded-full border border-[var(--hairline)]">
+              Dapodik &amp; BAN-S/M
             </span>
           </div>
 
           <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Nama Sekolah
-              </label>
+              <label className="admin-label">Nama Sekolah</label>
               <input
                 type="text"
                 required
                 value={identityForm.namaSekolah}
                 onChange={(e) => setIdentityForm({ ...identityForm, namaSekolah: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                NPSN
-              </label>
+              <label className="admin-label">NPSN</label>
               <input
                 type="text"
                 required
                 value={identityForm.npsn}
                 onChange={(e) => setIdentityForm({ ...identityForm, npsn: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono"
+                className="admin-input tabular-nums"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Bentuk Sekolah
-              </label>
+              <label className="admin-label">Bentuk Sekolah</label>
               <input
                 type="text"
                 required
                 value={identityForm.bentukSekolah}
                 onChange={(e) => setIdentityForm({ ...identityForm, bentukSekolah: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Status Sekolah
-              </label>
+              <label className="admin-label">Status Sekolah</label>
               <input
                 type="text"
                 required
                 value={identityForm.statusSekolah}
                 onChange={(e) => setIdentityForm({ ...identityForm, statusSekolah: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Status Kepemilikan
-              </label>
+              <label className="admin-label">Status Kepemilikan</label>
               <input
                 type="text"
                 required
                 value={identityForm.statusKepemilikan}
                 onChange={(e) => setIdentityForm({ ...identityForm, statusKepemilikan: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Nomor Telpon
-              </label>
+              <label className="admin-label">Nomor Telpon</label>
               <input
                 type="text"
                 required
                 value={identityForm.nomorTelpon}
                 onChange={(e) => setIdentityForm({ ...identityForm, nomorTelpon: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input tabular-nums"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Nomor Fax
-              </label>
+              <label className="admin-label">Nomor Fax</label>
               <input
                 type="text"
                 required
                 value={identityForm.nomorFax}
                 onChange={(e) => setIdentityForm({ ...identityForm, nomorFax: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input tabular-nums"
               />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Email Sekolah
-              </label>
+              <label className="admin-label">Email Sekolah</label>
               <input
                 type="email"
                 required
                 value={identityForm.email}
                 onChange={(e) => setIdentityForm({ ...identityForm, email: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Website Resmi
-              </label>
+              <label className="admin-label">Website Resmi</label>
               <input
                 type="url"
                 required
                 value={identityForm.website}
                 onChange={(e) => setIdentityForm({ ...identityForm, website: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Sertifikasi ISO
-              </label>
+              <label className="admin-label">Sertifikasi ISO</label>
               <input
                 type="text"
                 required
                 value={identityForm.sertifikasiIso}
                 onChange={(e) => setIdentityForm({ ...identityForm, sertifikasiIso: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono"
+                className="admin-input tabular-nums"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Akses Internet
-              </label>
+              <label className="admin-label">Akses Internet</label>
               <input
                 type="text"
                 required
                 value={identityForm.aksesInternet}
                 onChange={(e) => setIdentityForm({ ...identityForm, aksesInternet: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Akreditasi
-              </label>
+              <label className="admin-label">Akreditasi</label>
               <input
                 type="text"
                 required
                 value={identityForm.akreditasi}
                 onChange={(e) => setIdentityForm({ ...identityForm, akreditasi: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold"
+                className="admin-input font-semibold"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Jumlah Rombel
-              </label>
+              <label className="admin-label">Jumlah Rombel</label>
               <input
                 type="text"
                 required
                 value={identityForm.jumlahRombel}
                 onChange={(e) => setIdentityForm({ ...identityForm, jumlahRombel: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input tabular-nums"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Jumlah Guru
-              </label>
+              <label className="admin-label">Jumlah Guru</label>
               <input
                 type="text"
                 required
                 value={identityForm.jumlahGuru}
                 onChange={(e) => setIdentityForm({ ...identityForm, jumlahGuru: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input tabular-nums"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Jumlah Tendik (Staf)
-              </label>
+              <label className="admin-label">Jumlah Tendik (Staf)</label>
               <input
                 type="text"
                 required
                 value={identityForm.jumlahTendik}
                 onChange={(e) => setIdentityForm({ ...identityForm, jumlahTendik: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input tabular-nums"
               />
             </div>
           </div>
 
           <div>
-            <label className="font-semibold text-slate-700 block mb-1">
-              Alamat Lengkap Sekolah
-            </label>
+            <label className="admin-label">Alamat Lengkap Sekolah</label>
             <textarea
               rows={2}
               required
               value={identityForm.alamat}
               onChange={(e) => setIdentityForm({ ...identityForm, alamat: e.target.value })}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              className="admin-input"
             />
           </div>
 
-          <div className="flex justify-end pt-3 border-t border-slate-100">
-            <button
-              type="submit"
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center gap-2 shadow-sm"
-            >
-              <Check className="w-4 h-4" />
+          <div className="flex justify-end pt-3 border-t border-[var(--hairline)]">
+            <button type="submit" className="admin-btn-primary">
+              <Check className="w-4 h-4" strokeWidth={1.75} />
               <span>Simpan Data Pokok Sekolah</span>
             </button>
           </div>
@@ -499,35 +398,31 @@ export default function AdminProfilPage() {
 
       {/* TAB 1: SAMBUTAN */}
       {activeTab === "sambutan" && (
-        <form onSubmit={handleSaveSambutan} className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5 text-xs">
-          <h2 className="font-display font-bold text-base text-slate-900 pb-2 border-b border-slate-100">
+        <form onSubmit={handleSaveSambutan} className="admin-card p-6 sm:p-8 space-y-5">
+          <h2 className="font-semibold text-[18px] text-[var(--brand-900)] pb-3 border-b border-[var(--hairline)]">
             Form Sambutan Kepala Sekolah
           </h2>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Judul Sambutan
-              </label>
+              <label className="admin-label">Judul Sambutan</label>
               <input
                 type="text"
                 required
                 value={sambutanForm.title}
                 onChange={(e) => setSambutanForm({ ...sambutanForm, title: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Nama & Gelar Kepala Sekolah
-              </label>
+              <label className="admin-label">Nama &amp; Gelar Kepala Sekolah</label>
               <input
                 type="text"
                 required
                 value={sambutanForm.subtitle}
                 onChange={(e) => setSambutanForm({ ...sambutanForm, subtitle: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
           </div>
@@ -542,7 +437,7 @@ export default function AdminProfilPage() {
 
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <label className="font-semibold text-slate-700">Paragraf Isi Sambutan</label>
+              <label className="admin-label !mb-0">Paragraf Isi Sambutan</label>
               <button
                 type="button"
                 onClick={() =>
@@ -551,16 +446,16 @@ export default function AdminProfilPage() {
                     content: [...sambutanForm.content, ""],
                   })
                 }
-                className="text-emerald-600 hover:text-emerald-800 font-bold flex items-center gap-1"
+                className="text-[13px] text-[var(--brand-ink)] hover:underline font-semibold inline-flex items-center gap-1"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Tambah Paragraf</span>
               </button>
             </div>
 
             {sambutanForm.content.map((p, idx) => (
-              <div key={idx} className="flex gap-2 items-start">
-                <span className="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center font-mono font-bold text-slate-500 flex-shrink-0 mt-1">
+              <div key={idx} className="flex gap-2.5 items-start">
+                <span className="w-7 h-7 rounded-[8px] bg-[var(--surface-secondary)] border border-[var(--hairline)] flex items-center justify-center tabular-nums font-semibold text-[12px] text-[var(--text-secondary)] flex-shrink-0 mt-1">
                   {idx + 1}
                 </span>
                 <textarea
@@ -571,7 +466,7 @@ export default function AdminProfilPage() {
                     next[idx] = e.target.value;
                     setSambutanForm({ ...sambutanForm, content: next });
                   }}
-                  className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"
+                  className="admin-input flex-1 leading-relaxed"
                 />
                 {sambutanForm.content.length > 1 && (
                   <button
@@ -580,21 +475,18 @@ export default function AdminProfilPage() {
                       const next = sambutanForm.content.filter((_, i) => i !== idx);
                       setSambutanForm({ ...sambutanForm, content: next });
                     }}
-                    className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg flex-shrink-0 mt-1"
+                    className="p-2 text-[#B91C1C] hover:bg-[#FEF2F2] rounded-full flex-shrink-0 mt-1"
                     title="Hapus Paragraf"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                 )}
               </div>
             ))}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm"
-            >
+          <div className="pt-4 border-t border-[var(--hairline)] flex justify-end">
+            <button type="submit" className="admin-btn-primary">
               Simpan Perubahan Sambutan
             </button>
           </div>
@@ -603,32 +495,28 @@ export default function AdminProfilPage() {
 
       {/* TAB 2: VISI MISI */}
       {activeTab === "visi" && (
-        <form onSubmit={handleSaveVisiMisi} className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 text-xs">
-          <h2 className="font-display font-bold text-base text-slate-900 pb-2 border-b border-slate-100">
-            Rumusan Visi & Misi Resmi
+        <form onSubmit={handleSaveVisiMisi} className="admin-card p-6 sm:p-8 space-y-6">
+          <h2 className="font-semibold text-[18px] text-[var(--brand-900)] pb-3 border-b border-[var(--hairline)]">
+            Rumusan Visi &amp; Misi Resmi
           </h2>
 
           <div>
-            <label className="font-semibold text-slate-700 block mb-1">
-              Pernyataan Visi Sekolah
-            </label>
+            <label className="admin-label">Pernyataan Visi Sekolah</label>
             <textarea
               rows={3}
               required
               value={visi}
               onChange={(e) => setVisi(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"
+              className="admin-input leading-relaxed"
             />
           </div>
 
           <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <label className="font-semibold text-slate-700">Daftar Butir Misi Sekolah</label>
-            </div>
+            <label className="admin-label !mb-0">Daftar Butir Misi Sekolah</label>
 
             {missions.map((m, idx) => (
-              <div key={idx} className="flex gap-2 items-start">
-                <span className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center font-mono font-bold flex-shrink-0 mt-1">
+              <div key={idx} className="flex gap-2.5 items-start">
+                <span className="w-7 h-7 rounded-[8px] bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--hairline)] flex items-center justify-center tabular-nums font-semibold text-[12px] flex-shrink-0 mt-1">
                   {idx + 1}
                 </span>
                 <textarea
@@ -639,25 +527,25 @@ export default function AdminProfilPage() {
                     next[idx] = e.target.value;
                     setMissions(next);
                   }}
-                  className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"
+                  className="admin-input flex-1 leading-relaxed"
                 />
                 <button
                   type="button"
                   onClick={() => setMissions(missions.filter((_, i) => i !== idx))}
-                  className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg flex-shrink-0 mt-1"
+                  className="p-2 text-[#B91C1C] hover:bg-[#FEF2F2] rounded-full flex-shrink-0 mt-1"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </div>
             ))}
 
-            <div className="flex gap-2 pt-2">
+            <div className="flex gap-2.5 pt-2">
               <input
                 type="text"
                 placeholder="Tulis butir misi baru..."
                 value={newMission}
                 onChange={(e) => setNewMission(e.target.value)}
-                className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                className="admin-input flex-1"
               />
               <button
                 type="button"
@@ -667,20 +555,17 @@ export default function AdminProfilPage() {
                     setNewMission("");
                   }
                 }}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold flex items-center gap-1"
+                className="admin-btn-secondary shrink-0"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-4 h-4" strokeWidth={1.5} />
                 <span>Tambah Misi</span>
               </button>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm"
-            >
-              Simpan Visi & Misi
+          <div className="pt-4 border-t border-[var(--hairline)] flex justify-end">
+            <button type="submit" className="admin-btn-primary">
+              Simpan Visi &amp; Misi
             </button>
           </div>
         </form>
@@ -688,29 +573,26 @@ export default function AdminProfilPage() {
 
       {/* TAB 3: KETARUNAAN */}
       {activeTab === "ketarunaan" && (
-        <form onSubmit={handleSaveKetarunaan} className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5 text-xs">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+        <form onSubmit={handleSaveKetarunaan} className="admin-card p-6 sm:p-8 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--hairline)]">
             <div>
-              <h2 className="font-display font-bold text-base text-slate-900">
+              <h2 className="font-semibold text-[18px] text-[var(--brand-900)]">
                 7 Nilai Karakter Luhur Ketarunaan
               </h2>
-              <p className="text-slate-500 text-xs">
+              <p className="text-[var(--text-secondary)] text-[13px] mt-0.5">
                 Pilar pembinaan mental, moral, dan kedisiplinan taruna SMKN 3 Yogyakarta.
               </p>
             </div>
-            <span className="text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg font-bold">
+            <span className="text-[var(--brand-700)] bg-[var(--brand-50)] border border-[var(--hairline)] px-3 py-1 rounded-full text-[12px] font-semibold">
               7 Nilai Pokok
             </span>
           </div>
 
           <div className="space-y-4">
             {ketarunaan.map((val, idx) => (
-              <div
-                key={val.number}
-                className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-md bg-emerald-600 text-white font-mono font-bold flex items-center justify-center text-xs">
+              <div key={val.number} className="admin-subcard p-4 space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-[8px] bg-[var(--brand-600)] text-white tabular-nums font-semibold flex items-center justify-center text-[12px] shrink-0">
                     {val.number}
                   </span>
                   <input
@@ -722,7 +604,7 @@ export default function AdminProfilPage() {
                       next[idx].title = e.target.value;
                       setKetarunaan(next);
                     }}
-                    className="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input flex-1 font-semibold bg-white"
                   />
                 </div>
 
@@ -735,17 +617,14 @@ export default function AdminProfilPage() {
                     next[idx].desc = e.target.value;
                     setKetarunaan(next);
                   }}
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"
+                  className="admin-input bg-white leading-relaxed"
                 />
               </div>
             ))}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm"
-            >
+          <div className="pt-4 border-t border-[var(--hairline)] flex justify-end">
+            <button type="submit" className="admin-btn-primary">
               Simpan 7 Nilai Ketarunaan
             </button>
           </div>
@@ -754,36 +633,30 @@ export default function AdminProfilPage() {
 
       {/* TAB 4: 4 PORTAL GERBANG UTAMA */}
       {activeTab === "portal" && (
-        <form
-          onSubmit={handleSavePortal}
-          className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6"
-        >
+        <form onSubmit={handleSavePortal} className="admin-card p-6 sm:p-8 space-y-6">
           <div>
-            <h2 className="font-display font-bold text-lg text-slate-900">
+            <h2 className="font-semibold text-[18px] text-[var(--brand-900)]">
               Kelola 4 Portal Gerbang Utama (Di Bawah Hero Beranda)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
               Atur judul, subjudul, dan tautan halaman untuk 4 gerbang ikon SVG yang muncul di beranda utama.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {portalForm.map((item, idx) => (
-              <div
-                key={item.id}
-                className="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 uppercase tracking-wider">
-                    Portal #{idx + 1}: {item.type}
+              <div key={item.id} className="admin-subcard p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold text-[var(--brand-ink)]">
+                    Portal {idx + 1} &bull; {item.type}
                   </span>
-                  <span className="text-[11px] text-slate-400 font-mono">ID: {item.id}</span>
+                  <span className="text-[11.5px] text-[var(--text-secondary)] tabular-nums">
+                    ID: {item.id}
+                  </span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Judul Portal
-                  </label>
+                  <label className="admin-label">Judul Portal</label>
                   <input
                     type="text"
                     required
@@ -793,14 +666,12 @@ export default function AdminProfilPage() {
                       next[idx].title = e.target.value;
                       setPortalForm(next);
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input font-semibold bg-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Subjudul / Keterangan
-                  </label>
+                  <label className="admin-label">Subjudul / Keterangan</label>
                   <input
                     type="text"
                     required
@@ -810,14 +681,12 @@ export default function AdminProfilPage() {
                       next[idx].subtitle = e.target.value;
                       setPortalForm(next);
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input bg-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Tautan Tujuan (URL)
-                  </label>
+                  <label className="admin-label">Tautan Tujuan (URL)</label>
                   <input
                     type="text"
                     required
@@ -827,18 +696,15 @@ export default function AdminProfilPage() {
                       next[idx].link = e.target.value;
                       setPortalForm(next);
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono text-emerald-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input bg-white text-[var(--brand-ink)]"
                   />
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm text-xs"
-            >
+          <div className="pt-4 border-t border-[var(--hairline)] flex justify-end">
+            <button type="submit" className="admin-btn-primary">
               Simpan 4 Portal Gerbang
             </button>
           </div>
@@ -847,16 +713,13 @@ export default function AdminProfilPage() {
 
       {/* TAB 5: PESAN TOKOH NASIONAL (VIP QUOTES) */}
       {activeTab === "tokoh" && (
-        <form
-          onSubmit={handleSaveTokoh}
-          className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6"
-        >
+        <form onSubmit={handleSaveTokoh} className="admin-card p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="font-display font-bold text-lg text-slate-900">
-                Kelola Pesan & Sambutan Tokoh (VIP Quotes)
+              <h2 className="font-semibold text-[18px] text-[var(--brand-900)]">
+                Kelola Pesan &amp; Sambutan Tokoh (VIP Quotes)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
                 Kutipan resmi dari para tokoh bangsa yang ditampilkan di seksi Sambutan Tokoh beranda.
               </p>
             </div>
@@ -878,21 +741,18 @@ export default function AdminProfilPage() {
                   },
                 ]);
               }}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center gap-1.5"
+              className="admin-btn-secondary shrink-0"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" strokeWidth={1.5} />
               <span>Tambah Tokoh Baru</span>
             </button>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             {tokohForm.map((tokoh, idx) => (
-              <div
-                key={tokoh.id}
-                className="p-6 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-4"
-              >
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                  <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full uppercase tracking-wider">
+              <div key={tokoh.id} className="admin-subcard p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
+                  <span className="text-[12.5px] font-semibold text-[var(--brand-ink)]">
                     Tokoh #{idx + 1}
                   </span>
 
@@ -904,9 +764,9 @@ export default function AdminProfilPage() {
                           setTokohForm(tokohForm.filter((_, i) => i !== idx));
                         }
                       }}
-                      className="text-xs text-red-500 hover:text-red-700 flex items-center gap-1 font-semibold"
+                      className="text-[12.5px] text-[#B91C1C] hover:underline flex items-center gap-1 font-semibold"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                       <span>Hapus</span>
                     </button>
                   )}
@@ -914,9 +774,7 @@ export default function AdminProfilPage() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Nama Lengkap Tokoh
-                    </label>
+                    <label className="admin-label">Nama Lengkap Tokoh</label>
                     <input
                       type="text"
                       required
@@ -926,14 +784,12 @@ export default function AdminProfilPage() {
                         next[idx].name = e.target.value;
                         setTokohForm(next);
                       }}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input font-semibold bg-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Lencana Badge (Contoh: Amanat Pemimpin DIY)
-                    </label>
+                    <label className="admin-label">Lencana / Kategori (Contoh: Amanat Pemimpin DIY)</label>
                     <input
                       type="text"
                       required
@@ -943,14 +799,12 @@ export default function AdminProfilPage() {
                         next[idx].badge = e.target.value;
                         setTokohForm(next);
                       }}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input bg-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Jabatan Resmi
-                    </label>
+                    <label className="admin-label">Jabatan Resmi</label>
                     <input
                       type="text"
                       required
@@ -960,14 +814,12 @@ export default function AdminProfilPage() {
                         next[idx].title = e.target.value;
                         setTokohForm(next);
                       }}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input bg-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Instansi / Organisasi
-                    </label>
+                    <label className="admin-label">Instansi / Organisasi</label>
                     <input
                       type="text"
                       required
@@ -977,16 +829,13 @@ export default function AdminProfilPage() {
                         next[idx].organization = e.target.value;
                         setTokohForm(next);
                       }}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="admin-input bg-white"
                     />
                   </div>
                 </div>
 
-                {/* Quote Text */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Isi Pesan / Kutipan Sambutan
-                  </label>
+                  <label className="admin-label">Isi Pesan / Kutipan Sambutan</label>
                   <textarea
                     rows={3}
                     required
@@ -996,34 +845,26 @@ export default function AdminProfilPage() {
                       next[idx].quote = e.target.value;
                       setTokohForm(next);
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"
+                    className="admin-input bg-white leading-relaxed"
                   />
                 </div>
 
-                {/* Photo Upload */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Foto Tokoh
-                  </label>
-                  <ImageUploadInput
-                    value={tokoh.image}
-                    onChange={(val) => {
-                      const next = [...tokohForm];
-                      next[idx].image = val;
-                      setTokohForm(next);
-                    }}
-                    label="Unggah foto profil tokoh (dari file atau URL)"
-                  />
-                </div>
+                <ImageUploadInput
+                  value={tokoh.image}
+                  onChange={(val) => {
+                    const next = [...tokohForm];
+                    next[idx].image = val;
+                    setTokohForm(next);
+                  }}
+                  label="Foto Tokoh"
+                  helperText="Unggah foto profil tokoh (dari file atau URL)"
+                />
               </div>
             ))}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
-            <button
-              type="submit"
-              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm text-xs"
-            >
+          <div className="pt-4 border-t border-[var(--hairline)] flex justify-end">
+            <button type="submit" className="admin-btn-primary">
               Simpan Pesan Tokoh
             </button>
           </div>

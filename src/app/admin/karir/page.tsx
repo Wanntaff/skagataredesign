@@ -19,6 +19,7 @@ import {
 import { useCMS } from "@/lib/store";
 import { JobData, CareerSettings, DEFAULT_CAREER_SETTINGS } from "@/lib/data-initial";
 import ImageUploadInput from "@/components/admin/ImageUploadInput";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export default function AdminKarirPage() {
   const { jobs, updateJobs, careerSettings, updateCareerSettings } = useCMS();
@@ -126,102 +127,87 @@ export default function AdminKarirPage() {
   };
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-            <Briefcase className="w-4 h-4" />
-            <span>Pusat Karir & Bursa Kerja</span>
-          </div>
-          <h1 className="font-display font-black text-2xl sm:text-3xl text-white">
-            Bursa Kerja Khusus (BKK) & Rekrutmen
-          </h1>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl font-light">
-            Kelola banner header BKK, foto dokumentasi Career Day, lowongan kerja mitra industri, walk-in interview, dan rekrutmen Jepang.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/karir"
-            target="_blank"
-            className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-700 shadow-sm"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>Lihat Halaman /karir</span>
-          </Link>
-          {!isAdding && (
-            <button
-              onClick={() => setIsAdding(true)}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
-            >
-              <Plus className="w-4 h-4" />
-              <span>+ Tambah Lowongan</span>
-            </button>
-          )}
-        </div>
-      </div>
+    <div className="admin-page space-y-6">
+      <AdminPageHeader
+        eyebrow="Pusat Karir & Bursa Kerja"
+        title="Bursa Kerja Khusus (BKK) & Rekrutmen"
+        description="Kelola banner header BKK, foto dokumentasi Career Day, lowongan kerja mitra industri, walk-in interview, dan rekrutmen Jepang."
+        actions={
+          <>
+            <Link href="/karir" target="_blank" className="admin-btn-secondary">
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>Lihat Halaman /karir</span>
+            </Link>
+            {!isAdding && (
+              <button onClick={() => setIsAdding(true)} className="admin-btn-primary">
+                <Plus className="w-4 h-4" strokeWidth={1.75} />
+                <span>Tambah Lowongan</span>
+              </button>
+            )}
+          </>
+        }
+      />
 
       {heroToast && (
-        <div className="p-4 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center gap-2 shadow-sm animate-in fade-in">
-          <Check className="w-4 h-4 text-emerald-700 shrink-0" />
+        <div className="p-4 bg-[var(--brand-50)] border border-[var(--hairline-strong)] text-[var(--brand-700)] rounded-[16px] text-[13px] font-semibold flex items-center gap-2">
+          <Check className="w-4 h-4 text-[var(--brand-600)] shrink-0" strokeWidth={1.75} />
           <span>Pengaturan banner hero dan foto Career Day BKK berhasil disimpan dan langsung tayang!</span>
         </div>
       )}
 
       {/* SECTION: HERO BANNER & FOTO DOKUMENTASI CAREER DAY */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+      <div className="admin-card overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-[var(--hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--surface-secondary)]">
           <div>
-            <h2 className="font-display font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
-              <Camera className="w-4 h-4 text-emerald-600" />
-              <span>Banner Header & Foto Dokumentasi Career Day</span>
+            <h2 className="font-semibold text-[16px] text-[var(--brand-900)] flex items-center gap-2">
+              <Camera className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.5} />
+              <span>Banner Header &amp; Foto Dokumentasi Career Day</span>
             </h2>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Kelola teks judul banner, tagline badge, deskripsi, dan foto kegiatan Career Day yang tampil di halaman publik /karir.
+            <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
+              Kelola teks judul banner, tagline, deskripsi, dan foto kegiatan Career Day yang tampil di halaman publik /karir.
             </p>
           </div>
 
           <button
             onClick={() => setIsEditingHero(!isEditingHero)}
-            className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-emerald-200 w-fit"
+            className="admin-btn-secondary shrink-0 w-fit"
           >
-            <Edit3 className="w-3.5 h-3.5" />
+            <Edit3 className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{isEditingHero ? "Tutup Editor Banner" : "Edit Foto & Konten Banner"}</span>
           </button>
         </div>
 
         {/* Live Preview of BKK Hero Banner */}
         <div className="p-5 sm:p-6">
-          <div className="bg-gradient-to-br from-skagata-900 via-skagata-800 to-teal-900 rounded-2xl p-5 sm:p-7 text-white shadow-md relative overflow-hidden">
-            <div className="relative z-10 grid md:grid-cols-12 gap-5 items-center">
+          <div className="bg-[var(--surface-dark)] rounded-[24px] p-6 sm:p-8 text-[var(--text-dark)] border border-[var(--hairline-dark)] overflow-hidden">
+            <div className="grid md:grid-cols-12 gap-6 items-center">
               <div className="md:col-span-8 space-y-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/20 px-2.5 py-1 rounded-full border border-amber-400/30 inline-flex items-center gap-1">
-                  <Globe2 className="w-3 h-3" />
-                  <span>{heroForm.badge}</span>
-                </span>
-                <h3 className="font-display font-bold text-lg sm:text-2xl leading-tight">
+                <p className="text-[13px] font-semibold text-[var(--brand-400-dark)]">
+                  {heroForm.badge}
+                </p>
+                <span aria-hidden="true" className="block w-6 h-[2px] rounded-full bg-[var(--gold-500)]" />
+                <h3 className="font-semibold text-[20px] sm:text-[24px] tracking-[-0.02em] leading-tight text-white pt-1">
                   {heroForm.title}
                 </h3>
-                <p className="text-slate-200 text-xs leading-relaxed max-w-xl font-light">
+                <p className="text-[var(--text-2-dark)] text-[13.5px] leading-relaxed max-w-xl">
                   {heroForm.description}
                 </p>
               </div>
 
               <div className="md:col-span-4">
-                <div className="rounded-xl overflow-hidden shadow-lg border border-white/20 aspect-[4/3] bg-slate-950 relative group">
-                  <img
-                    src={heroForm.photoUrl}
-                    alt={heroForm.photoTitle || "Foto Career Day"}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
-                  <div className="absolute bottom-2 left-2 right-2 text-white">
-                    <span className="text-[9px] text-amber-300 font-bold uppercase tracking-wider block">
+                <div className="rounded-[18px] overflow-hidden border border-[var(--hairline-dark)] bg-[var(--elevated-dark)]">
+                  <div className="aspect-[4/3] overflow-hidden">
+                    <img
+                      src={heroForm.photoUrl}
+                      alt={heroForm.photoTitle || "Foto Career Day"}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-3 border-t border-[var(--hairline-dark)]">
+                    <span className="text-[11px] text-[var(--brand-400-dark)] font-semibold block">
                       {heroForm.photoBadge}
                     </span>
-                    <p className="text-[10px] font-semibold truncate">{heroForm.photoTitle}</p>
+                    <p className="text-[12.5px] text-white font-medium truncate mt-0.5">{heroForm.photoTitle}</p>
                   </div>
                 </div>
               </div>
@@ -231,53 +217,46 @@ export default function AdminKarirPage() {
 
         {/* Banner Edit Form */}
         {isEditingHero && (
-          <form onSubmit={handleSaveHero} className="p-5 sm:p-6 border-t border-slate-200 bg-slate-50/50 space-y-4 text-xs animate-in fade-in">
+          <form onSubmit={handleSaveHero} className="p-5 sm:p-6 border-t border-[var(--hairline)] bg-[var(--ivory-50)] space-y-4">
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Badge Tagline Banner
-                </label>
+                <label className="admin-label">Tagline Banner</label>
                 <input
                   type="text"
                   required
                   value={heroForm.badge}
                   onChange={(e) => setHeroForm({ ...heroForm, badge: e.target.value })}
                   placeholder="Contoh: Skagata Career Center & Rekrutmen Jepang"
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  className="admin-input bg-white"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Judul Utama Banner BKK
-                </label>
+                <label className="admin-label">Judul Utama Banner BKK</label>
                 <input
                   type="text"
                   required
                   value={heroForm.title}
                   onChange={(e) => setHeroForm({ ...heroForm, title: e.target.value })}
                   placeholder="Contoh: Bursa Kerja Khusus (BKK) SMKN 3 Yogyakarta"
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold"
+                  className="admin-input font-semibold bg-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Deskripsi Banner
-              </label>
+              <label className="admin-label">Deskripsi Banner</label>
               <textarea
                 rows={2}
                 required
                 value={heroForm.description}
                 onChange={(e) => setHeroForm({ ...heroForm, description: e.target.value })}
                 placeholder="Deskripsi peran BKK dalam menyalurkan alumni ke industri..."
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"
+                className="admin-input bg-white leading-relaxed"
               />
             </div>
 
-            {/* Foto Dokumentasi Career Day */}
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 space-y-3">
+            <div className="admin-card p-4 space-y-3 rounded-[18px]">
               <ImageUploadInput
                 label="Foto Dokumentasi Career Day / Job Fair"
                 value={heroForm.photoUrl}
@@ -295,51 +274,44 @@ export default function AdminKarirPage() {
                 ]}
               />
 
-              <div className="grid sm:grid-cols-2 gap-3 pt-1">
+              <div className="grid sm:grid-cols-2 gap-4 pt-1">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Label Badge Foto (Kuning)
-                  </label>
+                  <label className="admin-label">Label Foto</label>
                   <input
                     type="text"
                     required
                     value={heroForm.photoBadge}
                     onChange={(e) => setHeroForm({ ...heroForm, photoBadge: e.target.value })}
                     placeholder="Dokumentasi Career Day"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Keterangan Foto
-                  </label>
+                  <label className="admin-label">Keterangan Foto</label>
                   <input
                     type="text"
                     required
                     value={heroForm.photoTitle}
                     onChange={(e) => setHeroForm({ ...heroForm, photoTitle: e.target.value })}
                     placeholder="Walk-in Interview Bersama 40+ Mitra Industri"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="admin-input"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setIsEditingHero(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold transition text-slate-600"
+                className="admin-btn-secondary"
               >
                 Batal
               </button>
-              <button
-                type="submit"
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center gap-1.5 shadow"
-              >
-                <Check className="w-4 h-4" />
-                <span>Simpan Banner & Foto BKK</span>
+              <button type="submit" className="admin-btn-primary">
+                <Check className="w-4 h-4" strokeWidth={1.75} />
+                <span>Simpan Banner &amp; Foto BKK</span>
               </button>
             </div>
           </form>
@@ -348,50 +320,53 @@ export default function AdminKarirPage() {
 
       {/* Form Add / Edit Lowongan */}
       {isAdding && (
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-emerald-400 shadow-md">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-            <h2 className="font-display font-bold text-base text-slate-900">
+        <div className="admin-card p-6 sm:p-8">
+          <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)] mb-5">
+            <h2 className="font-semibold text-[16px] text-[var(--brand-900)]">
               {editingId ? "Edit Lowongan" : "Tambah Lowongan BKK Baru"}
             </h2>
-            <button onClick={resetForm} className="text-slate-400 hover:text-slate-700">
-              <X className="w-5 h-5" />
+            <button
+              onClick={resetForm}
+              className="text-[var(--text-secondary)] hover:text-[var(--brand-900)] p-1.5 rounded-full hover:bg-[var(--surface-secondary)]"
+            >
+              <X className="w-5 h-5" strokeWidth={1.5} />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Posisi Lowongan</label>
+                <label className="admin-label">Posisi Lowongan</label>
                 <input
                   type="text"
                   required
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   placeholder="Contoh: Teknisi CNC Milling..."
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Nama Perusahaan Mitra</label>
+                <label className="admin-label">Nama Perusahaan Mitra</label>
                 <input
                   type="text"
                   required
                   value={form.company}
                   onChange={(e) => setForm({ ...form, company: e.target.value })}
                   placeholder="PT..."
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
             </div>
 
             <div className="grid sm:grid-cols-3 gap-4">
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Tipe Lowongan</label>
+                <label className="admin-label">Tipe Lowongan</label>
                 <select
                   value={form.type}
                   onChange={(e) => setForm({ ...form, type: e.target.value as any })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                  className="admin-input"
                 >
                   <option value="Full-Time">Full-Time</option>
                   <option value="Program Karir Jepang">Program Karir Jepang</option>
@@ -400,65 +375,56 @@ export default function AdminKarirPage() {
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Lokasi Penempatan</label>
+                <label className="admin-label">Lokasi Penempatan</label>
                 <input
                   type="text"
                   required
                   value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                  className="admin-input"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Batas Pendaftaran</label>
+                <label className="admin-label">Batas Pendaftaran</label>
                 <input
                   type="date"
                   required
                   value={form.deadline}
                   onChange={(e) => setForm({ ...form, deadline: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                  className="admin-input tabular-nums"
                 />
               </div>
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">Deskripsi Singkat Pekerjaan</label>
+              <label className="admin-label">Deskripsi Singkat Pekerjaan</label>
               <textarea
                 rows={3}
                 required
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Kualifikasi (1 baris per syarat)
-              </label>
+              <label className="admin-label">Kualifikasi (1 baris per syarat)</label>
               <textarea
                 rows={3}
                 required
                 value={form.requirements}
                 onChange={(e) => setForm({ ...form, requirements: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-skagata-500 focus:outline-none font-mono"
+                className="admin-input"
               />
             </div>
 
-            <div className="pt-2 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={resetForm}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold transition text-slate-600"
-              >
+            <div className="pt-3 border-t border-[var(--hairline)] flex justify-end gap-2.5">
+              <button type="button" onClick={resetForm} className="admin-btn-secondary">
                 Batal
               </button>
-              <button
-                type="submit"
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center gap-1.5 shadow"
-              >
-                <Check className="w-4 h-4" />
+              <button type="submit" className="admin-btn-primary">
+                <Check className="w-4 h-4" strokeWidth={1.75} />
                 <span>Simpan Lowongan</span>
               </button>
             </div>
@@ -467,12 +433,12 @@ export default function AdminKarirPage() {
       )}
 
       {/* List Lowongan */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h2 className="font-display font-bold text-sm sm:text-base text-slate-900">
+      <div className="admin-card p-6 space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
+          <h2 className="font-semibold text-[16px] text-[var(--brand-900)] tabular-nums">
             Daftar Lowongan Kerja BKK Terpublikasi ({jobs.length})
           </h2>
-          <span className="text-xs text-slate-400 font-medium">
+          <span className="text-[12.5px] text-[var(--text-secondary)] font-medium">
             Diperbarui secara live ke publik
           </span>
         </div>
@@ -481,41 +447,41 @@ export default function AdminKarirPage() {
           {jobs.map((job) => (
             <div
               key={job.id}
-              className="bg-slate-50 hover:bg-emerald-50/30 p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition"
+              className="admin-subcard p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[var(--hairline-strong)] transition-colors"
             >
               <div>
                 <span
-                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+                  className={`text-[12px] font-semibold ${
                     job.type === "Program Karir Jepang"
-                      ? "bg-red-100 text-red-700"
-                      : "bg-emerald-100 text-emerald-800"
+                      ? "text-[#B91C1C]"
+                      : "text-[var(--brand-ink)]"
                   }`}
                 >
                   {job.type}
                 </span>
-                <h3 className="font-display font-bold text-base text-slate-900 mt-1">
+                <h3 className="font-semibold text-[15px] text-[var(--brand-900)] mt-0.5">
                   {job.title}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  {job.company} • {job.location} • Batas: {job.deadline}
+                <p className="text-[13px] text-[var(--text-secondary)] tabular-nums mt-0.5">
+                  {job.company} &bull; {job.location} &bull; Batas: {job.deadline}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={() => handleEdit(job)}
-                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold border border-slate-200 transition flex items-center gap-1"
+                  className="admin-btn-secondary !min-h-[34px] !px-3.5 text-[12px]"
                   title="Edit Lowongan"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
+                  <Edit3 className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>Edit</span>
                 </button>
                 <button
                   onClick={() => handleDelete(job.id)}
-                  className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition"
+                  className="p-2 text-[var(--text-secondary)] hover:text-[#B91C1C] hover:bg-[#FEF2F2] rounded-full transition-colors"
                   title="Hapus Lowongan"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </div>
             </div>

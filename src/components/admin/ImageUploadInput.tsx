@@ -205,50 +205,41 @@ export default function ImageUploadInput({
   });
 
   return (
-    <div className="space-y-2 text-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-        <label className="font-semibold text-slate-700 flex items-center gap-1.5">
-          <ImageIcon className="w-3.5 h-3.5 text-emerald-600" />
-          <span>{label}</span>
-          {required && <span className="text-rose-500 font-bold">*</span>}
+    <div className="space-y-2.5 min-w-0">
+      <div className="flex flex-col gap-2 min-w-0">
+        <label className="text-[13px] font-semibold text-[var(--brand-900)] flex items-center gap-1.5">
+          <ImageIcon className="w-4 h-4 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
+          <span className="truncate">{label}</span>
+          {required && <span className="text-[#B91C1C] font-semibold">*</span>}
         </label>
 
         {/* Tab Switcher */}
-        <div className="flex items-center bg-slate-100 p-0.5 rounded-lg text-[11px] self-start sm:self-auto">
+        <div className="admin-segmented w-fit max-w-full overflow-x-auto">
           <button
             type="button"
             onClick={() => handleTabChange("upload")}
-            className={`px-2 py-0.5 rounded-md font-medium transition flex items-center gap-1 ${
-              activeTab === "upload"
-                ? "bg-white text-emerald-700 shadow-sm font-semibold"
-                : "text-slate-500 hover:text-slate-700"
-            }`}
+            data-active={activeTab === "upload" ? "true" : "false"}
+            className="admin-segmented-item !min-h-[28px] !px-2.5 text-[12px] inline-flex items-center gap-1.5"
           >
-            <Upload className="w-3 h-3" />
+            <Upload className="w-3 h-3" strokeWidth={1.5} />
             <span>Unggah dari Storage</span>
           </button>
           <button
             type="button"
             onClick={() => handleTabChange("gallery")}
-            className={`px-2 py-0.5 rounded-md font-medium transition flex items-center gap-1 ${
-              activeTab === "gallery"
-                ? "bg-white text-emerald-700 shadow-sm font-semibold"
-                : "text-slate-500 hover:text-slate-700"
-            }`}
+            data-active={activeTab === "gallery" ? "true" : "false"}
+            className="admin-segmented-item !min-h-[28px] !px-2.5 text-[12px] inline-flex items-center gap-1.5"
           >
-            <FolderOpen className="w-3 h-3" />
+            <FolderOpen className="w-3 h-3" strokeWidth={1.5} />
             <span>Galeri Media Server</span>
           </button>
           <button
             type="button"
             onClick={() => handleTabChange("url")}
-            className={`px-2 py-0.5 rounded-md font-medium transition flex items-center gap-1 ${
-              activeTab === "url"
-                ? "bg-white text-emerald-700 shadow-sm font-semibold"
-                : "text-slate-500 hover:text-slate-700"
-            }`}
+            data-active={activeTab === "url" ? "true" : "false"}
+            className="admin-segmented-item !min-h-[28px] !px-2.5 text-[12px] inline-flex items-center gap-1.5"
           >
-            <LinkIcon className="w-3 h-3" />
+            <LinkIcon className="w-3 h-3" strokeWidth={1.5} />
             <span>URL</span>
           </button>
         </div>
@@ -268,26 +259,26 @@ export default function ImageUploadInput({
 
           <div
             onClick={() => !isUploading && fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-2xl p-4 transition text-center cursor-pointer group ${
+            className={`border border-dashed rounded-[18px] p-5 transition-colors text-center cursor-pointer group ${
               isUploading
-                ? "border-emerald-400 bg-emerald-50/50 cursor-wait"
-                : "border-slate-300 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/30"
+                ? "border-[var(--brand-600)] bg-[var(--brand-50)] cursor-wait"
+                : "border-[var(--hairline-strong)] hover:border-[var(--brand-600)] bg-[var(--ivory-50)] hover:bg-[var(--brand-50)]/60"
             }`}
           >
-            <div className="flex flex-col items-center justify-center gap-1.5">
-              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 group-hover:border-emerald-400 text-slate-500 group-hover:text-emerald-600 flex items-center justify-center transition shadow-sm">
+            <div className="flex flex-col items-center justify-center gap-2">
+              <div className="w-10 h-10 rounded-full bg-white border border-[var(--hairline)] group-hover:border-[var(--brand-600)] text-[var(--text-secondary)] group-hover:text-[var(--brand-600)] flex items-center justify-center transition-colors shadow-[var(--shadow-sm)]">
                 {isUploading ? (
-                  <RefreshCw className="w-5 h-5 text-emerald-600 animate-spin" />
+                  <RefreshCw className="w-5 h-5 text-[var(--brand-600)] animate-spin" strokeWidth={1.5} />
                 ) : (
-                  <Upload className="w-5 h-5" />
+                  <Upload className="w-5 h-5" strokeWidth={1.5} />
                 )}
               </div>
-              <div className="text-slate-700 font-semibold text-xs">
+              <div className="text-[var(--brand-900)] font-semibold text-[13px]">
                 {isUploading
                   ? "Mengunggah foto ke penyimpanan server..."
                   : "Klik untuk memilih foto dari penyimpanan laptop / HP"}
               </div>
-              <p className="text-[11px] text-slate-400 font-light">
+              <p className="text-[12px] text-[var(--text-secondary)]">
                 {fileName ? `File terpilih: ${fileName}` : helperText}
               </p>
             </div>
@@ -297,40 +288,40 @@ export default function ImageUploadInput({
 
       {/* Mode 2: Media Storage Gallery Picker */}
       {activeTab === "gallery" && (
-        <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+        <div className="admin-subcard p-3.5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
               <input
                 type="text"
                 value={gallerySearch}
                 onChange={(e) => setGallerySearch(e.target.value)}
                 placeholder="Cari foto di galeri..."
-                className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="admin-input pl-9 !min-h-[36px] text-[12.5px] bg-white"
               />
             </div>
             <button
               type="button"
               onClick={loadMediaLibrary}
               disabled={loadingMedia}
-              className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-emerald-700"
+              className="admin-btn-secondary !min-h-[36px] !px-3"
               title="Segarkan galeri"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingMedia ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingMedia ? "animate-spin" : ""}`} strokeWidth={1.5} />
             </button>
           </div>
 
           {loadingMedia ? (
-            <div className="py-6 text-center text-slate-400 flex items-center justify-center gap-2">
-              <RefreshCw className="w-4 h-4 animate-spin text-emerald-600" />
+            <div className="py-6 text-center text-[var(--text-secondary)] text-[13px] flex items-center justify-center gap-2">
+              <RefreshCw className="w-4 h-4 animate-spin text-[var(--brand-600)]" strokeWidth={1.5} />
               <span>Memuat galeri media...</span>
             </div>
           ) : filteredGallery.length === 0 ? (
-            <div className="py-6 text-center text-slate-400">
+            <div className="py-6 text-center text-[var(--text-secondary)] text-[13px]">
               <p>Belum ada foto yang cocok di galeri penyimpanan.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-48 overflow-y-auto p-1">
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 max-h-48 overflow-y-auto p-1">
               {filteredGallery.map((item) => {
                 const isSelected = value === item.url;
                 return (
@@ -338,10 +329,10 @@ export default function ImageUploadInput({
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectFromGallery(item)}
-                    className={`relative aspect-square rounded-xl overflow-hidden border-2 transition group text-left ${
+                    className={`relative aspect-square rounded-[12px] overflow-hidden border-2 transition group text-left ${
                       isSelected
-                        ? "border-emerald-600 ring-2 ring-emerald-500/30"
-                        : "border-slate-200 hover:border-emerald-400"
+                        ? "border-[var(--brand-600)] ring-2 ring-[var(--brand-600)]/25"
+                        : "border-[var(--hairline)] hover:border-[var(--brand-600)]"
                     }`}
                     title={item.originalName || item.filename}
                   >
@@ -351,8 +342,8 @@ export default function ImageUploadInput({
                       className="w-full h-full object-cover group-hover:scale-105 transition"
                     />
                     {isSelected && (
-                      <div className="absolute inset-0 bg-emerald-600/40 flex items-center justify-center text-white">
-                        <Check className="w-4 h-4" />
+                      <div className="absolute inset-0 bg-[var(--brand-600)]/45 flex items-center justify-center text-white">
+                        <Check className="w-4 h-4" strokeWidth={2} />
                       </div>
                     )}
                   </button>
@@ -371,23 +362,23 @@ export default function ImageUploadInput({
             value={urlInput}
             onChange={(e) => setUrlInput(e.target.value)}
             placeholder={placeholder}
-            className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono text-[11px]"
+            className="admin-input flex-1 text-[13px]"
           />
           <button
             type="button"
             onClick={handleApplyUrl}
-            className="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-semibold transition text-xs flex items-center gap-1"
+            className="admin-btn-primary !min-h-[40px] shrink-0"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check className="w-4 h-4" strokeWidth={1.75} />
             <span>Terapkan</span>
           </button>
         </div>
       )}
 
       {/* Preset Quick Selection Buttons */}
-      <div className="space-y-1">
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-          Pilihan Cepat Aset Resmi Sekolah:
+      <div className="space-y-1.5">
+        <span className="text-[12px] font-semibold text-[var(--text-secondary)] block">
+          Pilihan cepat aset resmi sekolah
         </span>
         <div className="flex flex-wrap gap-1.5">
           {defaultPresets.map((p, idx) => (
@@ -399,7 +390,7 @@ export default function ImageUploadInput({
                 setUrlInput(p.url);
                 setFileName("");
               }}
-              className="text-[10.5px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-800 border border-slate-200 transition font-medium"
+              className="text-[12px] px-3 py-1 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--brand-50)] text-[var(--text)] hover:text-[var(--brand-700)] border border-[var(--hairline)] transition-colors font-medium"
             >
               {p.label}
             </button>
@@ -409,8 +400,8 @@ export default function ImageUploadInput({
 
       {/* Image Preview & Delete Action */}
       {value && (
-        <div className="relative mt-2 p-2 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3 overflow-hidden">
-          <div className="w-20 h-16 rounded-xl bg-slate-900 overflow-hidden flex-shrink-0 relative">
+        <div className="relative mt-2 p-2.5 rounded-[16px] bg-white border border-[var(--hairline)] shadow-[var(--shadow-sm)] flex items-center gap-3 overflow-hidden">
+          <div className="w-20 h-16 rounded-[12px] bg-[var(--surface-secondary)] overflow-hidden flex-shrink-0 border border-[var(--hairline)]">
             <img
               src={value}
               alt="Pratinjau Foto"
@@ -422,11 +413,11 @@ export default function ImageUploadInput({
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-emerald-700 font-bold text-xs">
-              <Check className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="flex items-center gap-1.5 text-[var(--brand-700)] font-semibold text-[13px]">
+              <Check className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.75} />
               <span>Foto Terpasang</span>
             </div>
-            <p className="text-[10px] text-slate-400 truncate font-mono mt-0.5">
+            <p className="text-[11.5px] text-[var(--text-secondary)] truncate mt-0.5">
               {value.startsWith("data:") ? `DataURL Base64 (${value.slice(0, 32)}...)` : value}
             </p>
           </div>
@@ -435,9 +426,9 @@ export default function ImageUploadInput({
             type="button"
             onClick={handleClear}
             title="Hapus foto ini"
-            className="p-2 rounded-xl text-rose-500 hover:bg-rose-50 transition border border-transparent hover:border-rose-200 flex-shrink-0"
+            className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors flex-shrink-0"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
       )}

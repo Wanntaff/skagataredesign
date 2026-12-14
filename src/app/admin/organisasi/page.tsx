@@ -2,24 +2,18 @@
 
 import React, { useState, useEffect } from "react";
 import ImageUploadInput from "@/components/admin/ImageUploadInput";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import {
-  Network,
   Plus,
   Search,
   Edit2,
   Trash2,
   CheckCircle2,
-  AlertCircle,
-  User,
-  Shield,
   Layers,
-  ArrowUpDown,
   RefreshCw,
   Eye,
   EyeOff,
-  Briefcase,
   X,
-  Sparkles,
 } from "lucide-react";
 
 interface OrgNode {
@@ -38,10 +32,10 @@ interface OrgNode {
 }
 
 const LEVEL_NAMES: Record<number, { label: string; badge: string; color: string }> = {
-  1: { label: "Level 1: Pucuk Pimpinan & Komite", badge: "Puncak", color: "bg-emerald-100 text-emerald-800 border-emerald-300" },
-  2: { label: "Level 2: Wakil Kepala Sekolah & KTU", badge: "Manajemen", color: "bg-blue-100 text-blue-800 border-blue-300" },
-  3: { label: "Level 3: Ketua Program Keahlian (Kaprogli)", badge: "Vokasi", color: "bg-purple-100 text-purple-800 border-purple-300" },
-  4: { label: "Level 4: Unit Pelaksana & Koordinator", badge: "Unit", color: "bg-amber-100 text-amber-800 border-amber-300" },
+  1: { label: "Level 1: Pucuk Pimpinan & Komite", badge: "Puncak", color: "bg-[var(--brand-50)] text-[var(--brand-700)] border-[var(--hairline)]" },
+  2: { label: "Level 2: Wakil Kepala Sekolah & KTU", badge: "Manajemen", color: "bg-[var(--surface-secondary)] text-[var(--brand-900)] border-[var(--hairline)]" },
+  3: { label: "Level 3: Ketua Program Keahlian (Kaprogli)", badge: "Vokasi", color: "bg-[var(--brand-50)] text-[var(--brand-ink)] border-[var(--hairline)]" },
+  4: { label: "Level 4: Unit Pelaksana & Koordinator", badge: "Unit", color: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]" },
 };
 
 export default function AdminOrganisasiPage() {
@@ -211,123 +205,104 @@ export default function AdminOrganisasiPage() {
   });
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="admin-page space-y-6">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 bg-emerald-700 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold animate-in fade-in slide-in-from-top-4">
-          <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+        <div className="fixed top-20 right-6 z-50 bg-[var(--brand-700)] text-white px-5 py-3 rounded-full shadow-[var(--shadow-float)] border border-white/20 flex items-center gap-2.5 text-[13px] font-medium">
+          <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Header */}
-      <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-sm relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-              <Network className="w-4 h-4" />
-              <span>Tata Kelola & Organisasi Sekolah</span>
-            </div>
-            <h1 className="font-display font-black text-2xl sm:text-3xl text-white">
-              Bagan Struktur Organisasi SKAGATA
-            </h1>
-            <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl font-light">
-              Kelola hierarki pejabat sekolah secara hierarkis (Kepala Sekolah, Komite, 4 Wakasek, KTU,
-              8 Kepala Program Keahlian, dan Koordinator Unit Khusus) yang terhubung langsung ke laman profil publik.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={fetchNodes}
-              disabled={loading}
-              className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl text-xs transition flex items-center gap-2 border border-slate-700"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
+      <AdminPageHeader
+        eyebrow="Tata Kelola & Organisasi Sekolah"
+        title="Bagan Struktur Organisasi SKAGATA"
+        description="Kelola hierarki pejabat sekolah secara terstruktur (Kepala Sekolah, Komite, 4 Wakasek, KTU, 8 Kepala Program Keahlian, dan Koordinator Unit Khusus) yang terhubung ke laman profil publik."
+        actions={
+          <>
+            <button onClick={fetchNodes} disabled={loading} className="admin-btn-secondary">
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[var(--brand-600)]" : ""}`} strokeWidth={1.5} />
               <span>Segarkan</span>
             </button>
-            <button
-              onClick={openCreateModal}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-emerald-950/40 flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
+            <button onClick={openCreateModal} className="admin-btn-primary">
+              <Plus className="w-4 h-4" strokeWidth={1.75} />
               <span>Tambah Posisi Pejabat</span>
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500">Total Posisi Bagan</span>
+        <div className="admin-card p-5">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Total Posisi Bagan</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display font-black text-2xl text-slate-900">{nodes.length}</span>
-            <span className="text-xs text-slate-400">Pejabat</span>
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">{nodes.length}</span>
+            <span className="text-[12px] text-[var(--text-secondary)]">Pejabat</span>
           </div>
-          <span className="text-[11px] text-slate-400 mt-1 block">Tersimpan di DB</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Tersimpan di DB</span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500">Pimpinan & Wakasek</span>
+        <div className="admin-card p-5">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Pimpinan &amp; Wakasek</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display font-black text-2xl text-emerald-600">
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">
               {nodes.filter((n) => n.level <= 2).length}
             </span>
-            <span className="text-xs text-slate-400">Posisi</span>
+            <span className="text-[12px] text-[var(--text-secondary)]">Posisi</span>
           </div>
-          <span className="text-[11px] text-emerald-600/80 mt-1 block">Level 1 & 2 Manajerial</span>
+          <span className="text-[12px] text-[var(--brand-ink)] mt-1.5 block">Level 1 &amp; 2 Manajerial</span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500">Ketua Jurusan (Kaprogli)</span>
+        <div className="admin-card p-5">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Ketua Jurusan (Kaprogli)</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display font-black text-2xl text-purple-600">
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">
               {nodes.filter((n) => n.level === 3).length}
             </span>
-            <span className="text-xs text-slate-400">Konsentrasi</span>
+            <span className="text-[12px] text-[var(--text-secondary)]">Konsentrasi</span>
           </div>
-          <span className="text-[11px] text-slate-400 mt-1 block">Level 3 Vokasi</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Level 3 Vokasi</span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500">Unit Pelaksana Khusus</span>
+        <div className="admin-card p-5">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Unit Pelaksana Khusus</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display font-black text-2xl text-amber-600">
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[#92400E]">
               {nodes.filter((n) => n.level === 4).length}
             </span>
-            <span className="text-xs text-slate-400">Unit</span>
+            <span className="text-[12px] text-[var(--text-secondary)]">Unit</span>
           </div>
-          <span className="text-[11px] text-slate-400 mt-1 block">BKK, Perpustakaan, Taruna</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">BKK, Perpustakaan, Taruna</span>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
+      <div className="admin-card p-4 rounded-[20px] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari berdasarkan nama pejabat, jabatan, atau divisi..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="admin-input pl-10"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-slate-500 font-semibold">
-            <Layers className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-1.5 text-[var(--text-secondary)] text-[13px] font-medium">
+            <Layers className="w-4 h-4" strokeWidth={1.5} />
             <span>Tingkat Level:</span>
           </div>
           <select
             value={filterLevel}
             onChange={(e) => setFilterLevel(Number(e.target.value))}
-            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="admin-input !w-auto min-w-[210px]"
           >
             <option value={0}>Semua Hierarki Level</option>
-            <option value={1}>Level 1: Pucuk Pimpinan & Komite</option>
-            <option value={2}>Level 2: Wakasek & KTU</option>
+            <option value={1}>Level 1: Pucuk Pimpinan &amp; Komite</option>
+            <option value={2}>Level 2: Wakasek &amp; KTU</option>
             <option value={3}>Level 3: Kaprogli Kejuruan</option>
             <option value={4}>Level 4: Unit Pelaksana Khusus</option>
           </select>
@@ -336,13 +311,13 @@ export default function AdminOrganisasiPage() {
 
       {/* Grouped Organization Hierarchy List */}
       {loading ? (
-        <div className="p-16 bg-white rounded-3xl border border-slate-200 text-center text-slate-400">
-          <RefreshCw className="w-6 h-6 animate-spin mx-auto text-emerald-600 mb-2" />
+        <div className="admin-card p-16 text-center text-[var(--text-secondary)] text-[14px]">
+          <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[var(--brand-600)] mb-2" strokeWidth={1.5} />
           <span>Memuat data struktur organisasi...</span>
         </div>
       ) : filteredNodes.length === 0 ? (
-        <div className="p-16 bg-white rounded-3xl border border-slate-200 text-center text-slate-400">
-          <Network className="w-10 h-10 mx-auto text-slate-300 mb-2" />
+        <div className="admin-card p-16 text-center text-[var(--text-secondary)] text-[14px]">
+          <Layers className="w-10 h-10 mx-auto text-[var(--text-secondary)]/50 mb-2" strokeWidth={1.5} />
           <span>Tidak ada posisi organisasi yang cocok dengan pencarian.</span>
         </div>
       ) : (
@@ -356,17 +331,17 @@ export default function AdminOrganisasiPage() {
               const lvlMeta = LEVEL_NAMES[lvl];
 
               return (
-                <div key={lvl} className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${lvlMeta.color}`}>
+                <div key={lvl} className="admin-card p-5 sm:p-6 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${lvlMeta.color}`}>
                         {lvlMeta.badge}
                       </span>
-                      <h2 className="font-display font-bold text-base text-slate-900">
+                      <h2 className="font-semibold text-[16px] text-[var(--brand-900)]">
                         {lvlMeta.label}
                       </h2>
                     </div>
-                    <span className="text-xs text-slate-400 font-mono">
+                    <span className="text-[12.5px] text-[var(--text-secondary)] tabular-nums">
                       {levelNodes.length} Posisi
                     </span>
                   </div>
@@ -375,82 +350,82 @@ export default function AdminOrganisasiPage() {
                     {levelNodes.map((node) => (
                       <div
                         key={node.id}
-                        className={`p-4 rounded-2xl border transition relative flex flex-col justify-between ${
+                        className={`p-4 rounded-[18px] border transition-colors flex flex-col justify-between ${
                           node.isActive
-                            ? "bg-slate-50/60 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/20"
-                            : "bg-slate-100/60 border-slate-200 opacity-60"
+                            ? "bg-[var(--surface-secondary)] border-[var(--hairline)] hover:border-[var(--brand-600)]/40"
+                            : "bg-[var(--surface-secondary)]/50 border-[var(--hairline)] opacity-60"
                         }`}
                       >
                         <div className="space-y-3">
                           <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
                               {node.photo ? (
                                 <img
                                   src={node.photo}
                                   alt={node.name}
-                                  className="w-12 h-12 rounded-xl object-cover border border-slate-200"
+                                  className="w-12 h-12 rounded-[12px] object-cover border border-[var(--hairline)] shrink-0"
                                 />
                               ) : (
-                                <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
+                                <div className="w-12 h-12 rounded-[12px] bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--hairline)] flex items-center justify-center font-semibold text-[13px] shrink-0">
                                   {node.name.slice(0, 2).toUpperCase()}
                                 </div>
                               )}
 
-                              <div>
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+                              <div className="min-w-0">
+                                <span className="text-[11.5px] font-semibold text-[var(--brand-ink)] block truncate">
                                   {node.department || "SKAGATA"}
                                 </span>
-                                <h3 className="font-display font-bold text-sm text-slate-900 leading-snug">
+                                <h3 className="font-semibold text-[14.5px] text-[var(--brand-900)] leading-snug">
                                   {node.position}
                                 </h3>
                               </div>
                             </div>
 
-                            <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-500">
-                              Urut #{node.order}
+                            <span className="text-[11px] tabular-nums bg-white px-2.5 py-0.5 rounded-full border border-[var(--hairline)] text-[var(--text-secondary)] shrink-0">
+                              Urut {node.order}
                             </span>
                           </div>
 
                           <div>
-                            <p className="text-xs font-semibold text-slate-800">{node.name}</p>
-                            <p className="text-[11px] text-slate-500 font-mono mt-0.5">
+                            <p className="text-[13.5px] font-semibold text-[var(--brand-900)]">{node.name}</p>
+                            <p className="text-[12px] text-[var(--text-secondary)] tabular-nums mt-0.5">
                               {node.nip ? `NIP: ${node.nip}` : "NIP: -"}
                             </p>
                             {node.task && (
-                              <p className="text-[11px] text-slate-600 mt-2 line-clamp-2 bg-white/70 p-2 rounded-lg border border-slate-100">
+                              <p className="text-[12.5px] text-[var(--text-secondary)] mt-2 line-clamp-2 bg-white p-2.5 rounded-[10px] border border-[var(--hairline)]">
                                 {node.task}
                               </p>
                             )}
                           </div>
                         </div>
 
-                        <div className="mt-4 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                        <div className="mt-4 pt-3 border-t border-[var(--hairline)] flex items-center justify-between text-[12px]">
                           <button
                             onClick={() => handleToggleStatus(node)}
-                            className={`flex items-center gap-1.5 text-[11px] font-semibold px-2 py-1 rounded-lg transition ${
+                            className={`flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full transition-colors ${
                               node.isActive
-                                ? "text-emerald-700 bg-emerald-100/60 hover:bg-emerald-100"
-                                : "text-slate-500 bg-slate-200/60 hover:bg-slate-200"
+                                ? "text-[var(--brand-700)] bg-[var(--brand-50)] border border-[var(--hairline)] hover:bg-white"
+                                : "text-[var(--text-secondary)] bg-white border border-[var(--hairline)]"
                             }`}
                           >
-                            {node.isActive ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                            {node.isActive ? <Eye className="w-3.5 h-3.5" strokeWidth={1.5} /> : <EyeOff className="w-3.5 h-3.5" strokeWidth={1.5} />}
                             <span>{node.isActive ? "Aktif di Web" : "Disembunyikan"}</span>
                           </button>
 
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => openEditModal(node)}
-                              className="p-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-white transition"
+                              className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[var(--brand-700)] hover:bg-white transition-colors"
                               title="Edit Data Posisi"
                             >
-                              <Edit2 className="w-3.5 h-3.5" />
+                              <Edit2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                             </button>
                             <button
                               onClick={() => handleDelete(node.id, node.name)}
-                              className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition"
+                              className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors"
                               title="Hapus Posisi"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                             </button>
                           </div>
                         </div>
@@ -465,123 +440,109 @@ export default function AdminOrganisasiPage() {
 
       {/* Modal Dialog Form */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-panel max-w-xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
               <div>
-                <h3 className="font-display font-bold text-lg text-slate-900">
+                <h3 className="font-semibold text-[18px] text-[var(--brand-900)]">
                   {editingNode ? "Edit Posisi Struktur Organisasi" : "Tambah Posisi Pejabat Baru"}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-[12.5px] text-[var(--text-secondary)]">
                   Perubahan akan langsung tercermin pada bagan hierarki profil publik.
                 </p>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500"
+                className="w-9 h-9 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--bg-alt)] flex items-center justify-center text-[var(--text-secondary)]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <form onSubmit={handleFormSubmit} className="space-y-4 text-xs">
+            <form onSubmit={handleFormSubmit} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Nama Pejabat & Gelar *
-                  </label>
+                  <label className="admin-label">Nama Pejabat &amp; Gelar *</label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Contoh: Drs. Agus Triyono, M.T."
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="admin-input"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    NIP / Identitas Pegawai
-                  </label>
+                  <label className="admin-label">NIP / Identitas Pegawai</label>
                   <input
                     type="text"
                     value={formData.nip}
                     onChange={(e) => setFormData({ ...formData, nip: e.target.value })}
                     placeholder="Contoh: 19680512 199403 1 008"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="admin-input tabular-nums"
                   />
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Jabatan Struktural *
-                  </label>
+                  <label className="admin-label">Jabatan Struktural *</label>
                   <input
                     type="text"
                     required
                     value={formData.position}
                     onChange={(e) => setFormData({ ...formData, position: e.target.value })}
                     placeholder="Contoh: Wakil Kepala Sekolah Bidang Kurikulum"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="admin-input"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Bagian / Divisi / Konsentrasi
-                  </label>
+                  <label className="admin-label">Bagian / Divisi / Konsentrasi</label>
                   <input
                     type="text"
                     value={formData.department}
                     onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                     placeholder="Contoh: Kurikulum & Akademik"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="admin-input"
                   />
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Tingkat Hierarki (Level) *
-                  </label>
+                  <label className="admin-label">Tingkat Hierarki (Level) *</label>
                   <select
                     value={formData.level}
                     onChange={(e) => setFormData({ ...formData, level: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                    className="admin-input"
                   >
-                    <option value={1}>Level 1: Pucuk Pimpinan & Komite</option>
-                    <option value={2}>Level 2: Wakasek & KTU</option>
+                    <option value={1}>Level 1: Pucuk Pimpinan &amp; Komite</option>
+                    <option value={2}>Level 2: Wakasek &amp; KTU</option>
                     <option value={3}>Level 3: Kaprogli Kejuruan</option>
                     <option value={4}>Level 4: Unit Pelaksana Khusus</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Nomor Urut Tampil
-                  </label>
+                  <label className="admin-label">Nomor Urut Tampil</label>
                   <input
                     type="number"
                     value={formData.order}
                     onChange={(e) => setFormData({ ...formData, order: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="admin-input tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Periode Jabatan
-                  </label>
+                  <label className="admin-label">Periode Jabatan</label>
                   <input
                     type="text"
                     value={formData.period}
                     onChange={(e) => setFormData({ ...formData, period: e.target.value })}
                     placeholder="2025/2026"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="admin-input tabular-nums"
                   />
                 </div>
               </div>
@@ -599,44 +560,34 @@ export default function AdminOrganisasiPage() {
               />
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Uraian Tugas Pokok & Fungsi (Tupoksi)
-                </label>
+                <label className="admin-label">Uraian Tugas Pokok &amp; Fungsi (Tupoksi)</label>
                 <textarea
                   rows={3}
                   value={formData.task}
                   onChange={(e) => setFormData({ ...formData, task: e.target.value })}
                   placeholder="Ringkasan mandat, tanggung jawab utama, dan fokus kerja bidang ini..."
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="admin-input"
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-2">
+              <div className="flex items-center gap-2.5 pt-1">
                 <input
                   type="checkbox"
                   id="isActiveToggle"
                   checked={formData.isActive}
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                  className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
+                  className="w-4 h-4 accent-[var(--brand-600)] rounded"
                 />
-                <label htmlFor="isActiveToggle" className="font-semibold text-slate-700 cursor-pointer">
+                <label htmlFor="isActiveToggle" className="text-[13px] font-semibold text-[var(--brand-900)] cursor-pointer">
                   Tampilkan posisi ini di bagan publik website
                 </label>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold"
-                >
+              <div className="pt-4 border-t border-[var(--hairline)] flex items-center justify-end gap-2.5">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="admin-btn-secondary">
                   Batal
                 </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shadow"
-                >
+                <button type="submit" disabled={submitting} className="admin-btn-primary">
                   {submitting ? "Menyimpan..." : editingNode ? "Simpan Perubahan" : "Tambahkan Posisi"}
                 </button>
               </div>
