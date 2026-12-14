@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { MAJORS_DATA, POSTS_DATA, SERVICES_DATA, TEACHERS_DATA } from "@/lib/data-initial";
-import { prisma } from "@/lib/prisma";
+import { getServerCMSData } from "@/lib/server-cms";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -22,19 +24,16 @@ export async function GET(request: Request) {
   let sourceTeachers = TEACHERS_DATA;
 
   try {
-    const record = await prisma.cmsData.findUnique({
-      where: { id: "singleton" },
-    });
-    if (record && record.data) {
-      const parsed = JSON.parse(record.data);
+    const { data: parsed } = await getServerCMSData();
+    if (parsed) {
       if (parsed.majors && Array.isArray(parsed.majors)) sourceMajors = parsed.majors;
       if (parsed.posts && Array.isArray(parsed.posts)) sourcePosts = parsed.posts;
       if (parsed.services && Array.isArray(parsed.services)) sourceServices = parsed.services;
-      if (parsed.teachers && Array.isArray(parsed.teachers) && parsed.teachers.length > 10) {
+      if (parsed.teachers && Array.isArray(parsed.teachers) && parsed.teachers.length > 0) {
         sourceTeachers = parsed.teachers;
       }
     }
-  } catch (e) {
+  } catch {
     // fallback
   }
 

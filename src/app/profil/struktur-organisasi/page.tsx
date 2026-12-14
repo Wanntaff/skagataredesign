@@ -89,7 +89,7 @@ export default function StrukturOrganisasiPage() {
                   position: "Kepala Sekolah",
                   name: SCHOOL_INFO.headmaster,
                   nip: "19680512 199403 1 008",
-                  photo: "/media/school/kepala-sekolah.webp",
+                  photo: "/media/school/staff-331f777f37.webp",
                   task: "Penanggung jawab utama seluruh kebijakan manajerial dan akuntabilitas sekolah.",
                   level: 1,
                   order: 1,

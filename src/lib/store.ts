@@ -113,6 +113,17 @@ export function getDefaultCMSState(): CMSState {
   };
 }
 
+function migrateMediaUrl(url?: string): string {
+  if (!url) return "";
+  if (url.includes("MESIN-2023")) return "/media/school/mesin-cover.webp";
+  if (url.includes("BC-2023")) return "/media/school/bp-cover.webp";
+  if (url.includes("Job-fair-4")) return "/media/school/karir-4.webp";
+  if (url.includes("WhatsApp-Image-2026-08-20")) return "/media/school/festa-1.webp";
+  if (url.includes("WhatsApp-Image-2026-08-31")) return "/media/school/budaya-1.webp";
+  if (url.includes("kepala-sekolah.jpg") || url.includes("kepala-sekolah.webp")) return "/media/school/staff-331f777f37.webp";
+  return url;
+}
+
 export function getInitialCMSState(): CMSState {
   const defaults = getDefaultCMSState();
   if (typeof window === "undefined") {
@@ -129,16 +140,30 @@ export function getInitialCMSState(): CMSState {
           ? parsed.majors
           : MAJORS_DATA,
         services: parsed.services || SERVICES_DATA,
-        posts: parsed.posts || POSTS_DATA,
+        posts: (parsed.posts || POSTS_DATA).map((p: PostData) => ({
+          ...p,
+          coverImage: migrateMediaUrl(p.coverImage),
+        })),
         teachers: (Array.isArray(parsed.teachers) && parsed.teachers.length > 0)
           ? parsed.teachers
           : TEACHERS_DATA,
         jobs: parsed.jobs || JOBS_DATA,
-        careerSettings: parsed.careerSettings || DEFAULT_CAREER_SETTINGS,
+        careerSettings: parsed.careerSettings
+          ? { ...parsed.careerSettings, photoUrl: migrateMediaUrl(parsed.careerSettings.photoUrl) }
+          : DEFAULT_CAREER_SETTINGS,
         videos: parsed.videos || VIDEOS_DATA,
-        timeline: parsed.timeline || INITIAL_TIMELINE,
-        archivePhotos: parsed.archivePhotos || INITIAL_ARCHIVE_PHOTOS,
-        facilities: parsed.facilities || INITIAL_FACILITIES,
+        timeline: (parsed.timeline || INITIAL_TIMELINE).map((t: TimelineItem) => ({
+          ...t,
+          image: t.image ? migrateMediaUrl(t.image) : t.image,
+        })),
+        archivePhotos: (parsed.archivePhotos || INITIAL_ARCHIVE_PHOTOS).map((a: ArchivePhoto) => ({
+          ...a,
+          image: migrateMediaUrl(a.image),
+        })),
+        facilities: (parsed.facilities || INITIAL_FACILITIES).map((f: FacilityItem) => ({
+          ...f,
+          image: migrateMediaUrl(f.image),
+        })),
         profile: {
           ...INITIAL_PROFILE,
           ...(parsed.profile || {}),
@@ -147,7 +172,7 @@ export function getInitialCMSState(): CMSState {
             ...((parsed.profile && parsed.profile.headmasterGreeting) || {}),
             photo:
               (parsed.profile?.headmasterGreeting?.photo?.includes("unsplash.com") ||
-               parsed.profile?.headmasterGreeting?.photo === "https://smkn3jogja.sch.id/wp-content/uploads/2021/07/kepala-sekolah.jpg")
+               parsed.profile?.headmasterGreeting?.photo?.includes("kepala-sekolah"))
                 ? INITIAL_PROFILE.headmasterGreeting.photo
                 : (parsed.profile?.headmasterGreeting?.photo || INITIAL_PROFILE.headmasterGreeting.photo),
           },
@@ -158,6 +183,9 @@ export function getInitialCMSState(): CMSState {
           historyHero: {
             ...INITIAL_PROFILE.historyHero,
             ...((parsed.profile && parsed.profile.historyHero) || {}),
+            image: migrateMediaUrl(
+              parsed.profile?.historyHero?.image || INITIAL_PROFILE.historyHero?.image
+            ),
           },
         },
         socialLinks: parsed.socialLinks || INITIAL_SOCIAL_LINKS,
@@ -286,7 +314,7 @@ export function useCMS() {
     // 2. Fetch latest server database state without competing with initial LCP & critical resources
     if (typeof window !== "undefined") {
       const isAdmin = window.location.pathname.startsWith("/admin");
-      const delay = isAdmin ? 200 : 4500;
+      const delay = isAdmin ? 150 : 650;
       const timer = setTimeout(() => {
         fetchSharedCMSState().then((serverState) => {
           if (!serverState) return;
@@ -325,8 +353,17 @@ export function useCMS() {
       sharedServerState = next;
       setState(next);
     };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY) {
+        handleUpdate();
+      }
+    };
     window.addEventListener("skagata_cms_updated", handleUpdate);
-    return () => window.removeEventListener("skagata_cms_updated", handleUpdate);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("skagata_cms_updated", handleUpdate);
+      window.removeEventListener("storage", handleStorage);
+    };
   }, []);
 
   const updatePosts = (newPosts: PostData[]) => {

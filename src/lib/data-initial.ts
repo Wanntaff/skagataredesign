@@ -102,7 +102,7 @@ export const DEFAULT_CAREER_SETTINGS: CareerSettings = {
   title: "Bursa Kerja Khusus SMKN 3 Yogyakarta",
   description:
     "Layanan informasi lowongan kerja, magang industri, dan penyaluran kerja bagi siswa tingkat akhir dan alumni SMK Negeri 3 Yogyakarta, termasuk program magang teknisi ke Jepang.",
-  photoUrl: "https://smkn3jogja.sch.id/wp-content/uploads/2025/09/Job-fair-4-260x195.jpg",
+  photoUrl: "/media/school/karir-4.webp",
   photoBadge: "Dokumentasi Career Day",
   photoTitle: "Walk-in Interview Bersama Mitra Industri",
 };
@@ -1005,7 +1005,7 @@ export const POSTS_DATA: PostData[] = [
       <p>Kepala Sekolah dalam amanatnya menekankan bahwa kemajuan penguasaan teknologi vokasi 4.0 harus berakar kuat pada nilai-nilai budaya dan adab luhur. "Teknisi Skagata tidak hanya cerdas merakit mesin dan memprogram komputer, tetapi juga memiliki tata krama, unggah-ungguh, dan kehalusan budi pekerti khas Yogyakarta," tuturnya.</p>
     `,
     category: "Berita",
-    coverImage: "https://smkn3jogja.sch.id/wp-content/uploads/2026/08/WhatsApp-Image-2026-08-31-at-18.30.44-2-260x195.jpeg",
+    coverImage: "/media/school/budaya-1.webp",
     author: "Tim Publikasi Budaya",
     publishedAt: "2026-08-31",
     views: 980,
@@ -1034,7 +1034,7 @@ export const POSTS_DATA: PostData[] = [
       <p>YOGYAKARTA – Semarak perayaan ulang tahun Festa Mangajapa di kampus STM 2 Jetis Yogyakarta berlangsung meriah dengan partisipasi lebih dari 2.000 siswa. Berbagai kesenian tradisional dipadukan dengan pameran prototipe teknologi bengkel 8 jurusan, menumbuhkan rasa bangga almamater.</p>
     `,
     category: "Berita",
-    coverImage: "https://smkn3jogja.sch.id/wp-content/uploads/2026/08/WhatsApp-Image-2026-08-20-at-21.07.59-1-260x195.jpeg",
+    coverImage: "/media/school/festa-1.webp",
     author: "OSIS & MPK Skagata",
     publishedAt: "2026-08-20",
     views: 890,
@@ -1077,7 +1077,7 @@ export const POSTS_DATA: PostData[] = [
       <p>YOGYAKARTA – Bursa Kerja Khusus (BKK) SMK Negeri 3 Yogyakarta sukses menghelat Skagata Career Day yang dihadiri oleh 40 lebih mitra industri bonafide. Ratusan alumni dan siswa kelas XII langsung mengikuti proses rekrutmen kerja dan psikotes di tempat.</p>
     `,
     category: "Artikel",
-    coverImage: "https://smkn3jogja.sch.id/wp-content/uploads/2025/09/Job-fair-4-260x195.jpg",
+    coverImage: "/media/school/karir-4.webp",
     author: "Koordinator BKK",
     publishedAt: "2025-09-19",
     views: 1280,
@@ -1242,7 +1242,7 @@ export const INITIAL_TIMELINE: TimelineItem[] = [
     badge: "Tonggak Sejarah",
     description:
       "Didirikan sebagai salah satu Sekolah Menengah Teknik Negeri pertama di Yogyakarta dan Indonesia. Berlokasi di Jalan Robert Wolter Monginsidi No. 2 Jetis, sekitar 1 km utara Tugu Yogyakarta. Awalnya memfokuskan pendidikan pada keahlian mesin bubut dan konstruksi bangunan guna mengisi tenaga teknik pasca-kemerdekaan.",
-    image: "https://smkn3jogja.sch.id/wp-content/uploads/2026/08/WhatsApp-Image-2026-08-20-at-21.07.59-1-260x195.jpeg",
+    image: "/media/school/festa-1.webp",
   },
   {
     id: "hist-2",
@@ -1292,7 +1292,7 @@ export const INITIAL_ARCHIVE_PHOTOS: ArchivePhoto[] = [
     title: "Gedung Heritage Pintu Masuk STM 2 Jetis",
     caption: "Pintu gerbang utama bergaya arsitektur kolonial tropis di Jl. RW Monginsidi No. 2 Yogyakarta.",
     year: "Era 1960",
-    image: "https://smkn3jogja.sch.id/wp-content/uploads/2026/08/WhatsApp-Image-2026-08-20-at-21.07.59-1-260x195.jpeg",
+    image: "/media/school/festa-1.webp",
     tag: "Arsitektur Heritage",
   },
   {
@@ -1308,7 +1308,7 @@ export const INITIAL_ARCHIVE_PHOTOS: ArchivePhoto[] = [
     title: "Upacara Adat Gagrag Ngayogyakarta Taruna",
     caption: "Tradisi busana adat Mataram Ngayogyakarta dan kedisiplinan taruna di Lapangan Utama Jetis.",
     year: "Keistimewaan",
-    image: "https://smkn3jogja.sch.id/wp-content/uploads/2026/08/WhatsApp-Image-2026-08-31-at-18.30.44-2-260x195.jpeg",
+    image: "/media/school/budaya-1.webp",
     tag: "Ketarunaan & Budaya",
   },
   {
@@ -1326,7 +1326,7 @@ export const INITIAL_FACILITIES: FacilityItem[] = [
     id: "fac-1",
     title: "Bengkel CNC Machining Center 5-Axis",
     category: "Pemesinan",
-    image: "https://smkn3jogja.sch.id/wp-content/uploads/2023/04/MESIN-2023-1024x683.jpg",
+    image: "/media/school/mesin-cover.webp",
     desc: "Bengkel standar industri dirgantara dengan 12 unit mesin CNC Milling & Turning Fanuc/Siemens, mesin bubut presisi tinggi, dan mesin gerinda datar.",
     equipment: ["CNC Milling 5-Axis", "CNC Turning Lathe", "Surface Grinding", "CMM Inspection Tool"],
   },
@@ -1334,7 +1334,7 @@ export const INITIAL_FACILITIES: FacilityItem[] = [
     id: "fac-2",
     title: "Studio Skagata TV & Sound Stage Broadcast",
     category: "Broadcasting",
-    image: "https://smkn3jogja.sch.id/wp-content/uploads/2023/04/BC-2023-1024x683.jpg",
+    image: "/media/school/bp-cover.webp",
     desc: "Studio rekaman akustik berstandar siaran TV digital, switcher multicam 4K Blackmagic Design, lighting grid DMX, dan lab editing DaVinci Resolve.",
     equipment: ["Kamera 4K Broadcast", "Blackmagic ATEM Switcher", "Teleprompter Pro", "Soundproofing Studio"],
   },
@@ -1441,8 +1441,7 @@ export const INITIAL_PROFILE: SchoolProfile = {
     title: "Perjalanan Sejarah SMK Negeri 3 Yogyakarta (STM 2 Jetis)",
     subtitle:
       "Menelusuri lebih dari tujuh dekade dedikasi tanpa henti dalam mencetak ratusan ribu teknisi handal, insinyur, akademisi, dan pemimpin industri yang mewarnai pembangunan infrastruktur dan manufaktur Indonesia.",
-    image:
-      "https://smkn3jogja.sch.id/wp-content/uploads/2026/08/WhatsApp-Image-2026-08-20-at-21.07.59-1-260x195.jpeg",
+    image: "/media/school/festa-1.webp",
     imageTag: "Arsip Tradisi Skagata",
     imageCaption: "Semarak Perayaan 61 Tahun Festa Mangajapa",
   },

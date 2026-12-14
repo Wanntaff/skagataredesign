@@ -12,7 +12,9 @@ import {
   ClipboardList,
   Cloud,
   ExternalLink,
+  GraduationCap,
 } from "lucide-react";
+import { useCMS } from "@/lib/store";
 
 interface DigitalPortalItem {
   id: string;
@@ -22,6 +24,21 @@ interface DigitalPortalItem {
   url: string;
   Icon: React.ElementType;
 }
+
+const SERVICE_ICON_MAP: Record<string, React.ElementType> = {
+  GraduationCap,
+  Chalkboard: Laptop,
+  Laptop,
+  Tv: Video,
+  Video,
+  BookOpen,
+  Database,
+  Award,
+  Calculator: ClipboardList,
+  ClipboardList,
+  Cloud,
+  ShieldCheck,
+};
 
 const PORTALS: DigitalPortalItem[] = [
   {
@@ -91,10 +108,23 @@ const PORTALS: DigitalPortalItem[] = [
 ];
 
 export default function DigitalBento() {
+  const { services } = useCMS();
   const [filterQuery, setFilterQuery] = useState("");
 
+  const activePortals: DigitalPortalItem[] =
+    services && services.length > 0
+      ? services.map((s) => ({
+          id: s.id,
+          name: s.name,
+          badge: s.badge,
+          desc: s.description,
+          url: s.url,
+          Icon: SERVICE_ICON_MAP[s.icon] || Laptop,
+        }))
+      : PORTALS;
+
   const q = filterQuery.trim().toLowerCase();
-  const filteredPortals = PORTALS.filter(
+  const filteredPortals = activePortals.filter(
     (s) =>
       s.name.toLowerCase().includes(q) ||
       s.desc.toLowerCase().includes(q) ||

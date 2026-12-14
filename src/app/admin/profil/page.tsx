@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   GraduationCap,
   Check,
@@ -24,7 +24,9 @@ export default function AdminProfilPage() {
     updatePortalItems,
     tokohQuotes,
     updateTokohQuotes,
+    updatedAt: cmsUpdatedAt,
   } = useCMS();
+  const syncedAtRef = useRef<number>(-1);
   const [activeTab, setActiveTab] = useState<
     "identitas" | "sambutan" | "visi" | "ketarunaan" | "portal" | "tokoh"
   >("identitas");
@@ -81,6 +83,25 @@ export default function AdminProfilPage() {
 
   // Ketarunaan State
   const [ketarunaan, setKetarunaan] = useState([...profile.ketarunaanValues]);
+
+  useEffect(() => {
+    const ver = Number(cmsUpdatedAt) || 0;
+    if (ver > 0 && ver !== syncedAtRef.current) {
+      syncedAtRef.current = ver;
+      setPortalForm(portalItems);
+      setTokohForm(tokohQuotes);
+      if (profile.identity) setIdentityForm(profile.identity);
+      setSambutanForm({
+        title: profile.headmasterGreeting.title,
+        subtitle: profile.headmasterGreeting.subtitle,
+        photo: profile.headmasterGreeting.photo,
+        content: [...profile.headmasterGreeting.content],
+      });
+      setVisi(profile.vision);
+      setMissions([...profile.missions]);
+      setKetarunaan([...profile.ketarunaanValues]);
+    }
+  }, [cmsUpdatedAt, profile, portalItems, tokohQuotes]);
 
   const notifySaved = (msg: string) => {
     setSavedMessage(msg);

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   History,
   Plus,
@@ -20,9 +20,10 @@ import ImageUploadInput from "@/components/admin/ImageUploadInput";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export default function AdminSejarahPage() {
-  const { timeline, archivePhotos, profile, updateTimeline, updateArchivePhotos, updateProfile } = useCMS();
+  const { timeline, archivePhotos, profile, updatedAt: cmsUpdatedAt, updateTimeline, updateArchivePhotos, updateProfile } = useCMS();
   const [activeTab, setActiveTab] = useState<"header" | "timeline" | "archive">("header");
   const [savedMessage, setSavedMessage] = useState("");
+  const syncedAtRef = useRef<number>(-1);
 
   // Hero Header Editing State
   const [headerForm, setHeaderForm] = useState({
@@ -33,10 +34,25 @@ export default function AdminSejarahPage() {
       "Menelusuri lebih dari tujuh dekade dedikasi tanpa henti dalam mencetak ratusan ribu teknisi handal, insinyur, akademisi, dan pemimpin industri yang mewarnai pembangunan infrastruktur dan manufaktur Indonesia.",
     image:
       profile.historyHero?.image ||
-      "https://smkn3jogja.sch.id/wp-content/uploads/2026/08/WhatsApp-Image-2026-08-20-at-21.07.59-1-260x195.jpeg",
+      "/media/school/festa-1.webp",
     imageTag: profile.historyHero?.imageTag || "Arsip Tradisi Skagata",
     imageCaption: profile.historyHero?.imageCaption || "Semarak Perayaan 61 Tahun Festa Mangajapa",
   });
+
+  useEffect(() => {
+    const ver = Number(cmsUpdatedAt) || 0;
+    if (ver > 0 && ver !== syncedAtRef.current && profile.historyHero) {
+      syncedAtRef.current = ver;
+      setHeaderForm({
+        badge: profile.historyHero.badge || "Rekam Jejak Kejuruan Sejak 1952",
+        title: profile.historyHero.title || "Perjalanan Sejarah SMK Negeri 3 Yogyakarta (STM 2 Jetis)",
+        subtitle: profile.historyHero.subtitle || "",
+        image: profile.historyHero.image || "",
+        imageTag: profile.historyHero.imageTag || "Arsip Tradisi Skagata",
+        imageCaption: profile.historyHero.imageCaption || "",
+      });
+    }
+  }, [cmsUpdatedAt, profile.historyHero]);
 
   // Timeline Editing State
   const [editingItem, setEditingItem] = useState<TimelineItem | null>(null);

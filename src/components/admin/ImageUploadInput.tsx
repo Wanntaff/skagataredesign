@@ -174,11 +174,11 @@ export default function ImageUploadInput({
     },
     {
       label: "Foto Kepala Sekolah",
-      url: "/media/school/kepala-sekolah.webp",
+      url: "/media/school/staff-331f777f37.webp",
     },
     {
       label: "Gerbang STM 2 Jetis",
-      url: "/media/school/gerbang-utama.webp",
+      url: "/media/school/gerbang.webp",
     },
     {
       label: "Video Profil Utama",
@@ -186,11 +186,11 @@ export default function ImageUploadInput({
     },
     {
       label: "Studio Skagata TV",
-      url: "/media/school/broadcast.webp",
+      url: "/media/school/bp-cover.webp",
     },
     {
       label: "Lab Jaringan TJKT",
-      url: "/media/school/tjkt.webp",
+      url: "/media/school/tjkt-cover.webp",
     },
   ];
 

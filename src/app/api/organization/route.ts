@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getOrgNodes } from "@/lib/organization-store";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const nodes = await prisma.organizationNode.findMany({
-      where: { isActive: true },
-      orderBy: [{ level: "asc" }, { order: "asc" }, { createdAt: "asc" }],
-    });
+    const nodes = await getOrgNodes(true);
 
     return NextResponse.json(
       {
@@ -16,7 +15,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+          "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
         },
       }
     );

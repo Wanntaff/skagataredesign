@@ -15,8 +15,7 @@ export default function SejarahPage() {
     title: "Perjalanan Sejarah SMK Negeri 3 Yogyakarta (STM 2 Jetis)",
     subtitle:
       "Menelusuri lebih dari tujuh dekade dedikasi tanpa henti dalam mencetak ratusan ribu teknisi handal, insinyur, akademisi, dan pemimpin industri yang mewarnai pembangunan infrastruktur dan manufaktur Indonesia.",
-    image:
-      "https://smkn3jogja.sch.id/wp-content/uploads/2026/08/WhatsApp-Image-2026-08-20-at-21.07.59-1-260x195.jpeg",
+    image: "/media/school/festa-1.webp",
     imageTag: "Arsip Tradisi Skagata",
     imageCaption: "Semarak Perayaan 61 Tahun Festa Mangajapa",
   };

@@ -3,12 +3,21 @@
 import React from "react";
 import Link from "next/link";
 import { Building2, Globe, ShieldCheck } from "lucide-react";
+import { useCMS } from "@/lib/store";
+import { DEFAULT_CAREER_SETTINGS } from "@/lib/data-initial";
 
 export default function CareerBanner() {
+  const { careerSettings, jobs } = useCMS();
+  const career = careerSettings || DEFAULT_CAREER_SETTINGS;
+  const activeJobsCount = jobs ? jobs.length : 0;
+
   const highlights = [
     {
       title: "120+ Mitra Industri",
-      desc: "Kerja sama DUDIKA dan penyaluran kerja lulusan secara berkala.",
+      desc:
+        activeJobsCount > 0
+          ? `Kerja sama DUDIKA dan ${activeJobsCount} lowongan aktif yang dapat ditelusuri alumni.`
+          : "Kerja sama DUDIKA dan penyaluran kerja lulusan secara berkala.",
       Icon: Building2,
     },
     {
@@ -34,16 +43,17 @@ export default function CareerBanner() {
           {/* Left: Mission & Actions */}
           <div className="lg:col-span-7 reveal-left delay-1">
             <span className="text-[13px] sm:text-[15px] font-semibold text-[var(--brand-ink)] block mb-1.5 sm:mb-2">
-              Bursa Kerja Khusus (BKK Skagata)
+              {career.badge || "Bursa Kerja Khusus (BKK Skagata)"}
             </span>
             <h2
               id="career-heading"
               className="font-semibold text-[clamp(28px,4.2vw,48px)] leading-[1.08] tracking-[-0.025em] text-[var(--text)]"
             >
-              Penyaluran Kerja &amp; Magang Alumni
+              {career.title || "Penyaluran Kerja & Magang Alumni"}
             </h2>
             <p className="mt-2.5 sm:mt-4 text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.47] text-[var(--text-secondary)] max-w-[60ch]">
-              Menghubungkan lulusan SMK Negeri 3 Yogyakarta dengan lowongan kerja industri nasional, program magang ke Jepang, dan sertifikasi BNSP.
+              {career.description ||
+                "Menghubungkan lulusan SMK Negeri 3 Yogyakarta dengan lowongan kerja industri nasional, program magang ke Jepang, dan sertifikasi BNSP."}
             </p>
 
             <div className="mt-5 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">

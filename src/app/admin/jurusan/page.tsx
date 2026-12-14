@@ -750,13 +750,13 @@ export default function AdminJurusanPage() {
                       helperText="Unggah foto suasana bengkel kejuruan dari penyimpanan laptop/HP. Gambar ini tampil di hero showcase halaman jurusan."
                       presets={[
                         { label: "Bengkel Otomotif Skagata (TKRO)", url: "/media/school/otomotif-cover.webp" },
-                        { label: "Bengkel Pemesinan CNC (TP)", url: "/media/school/pemesinan-cover.webp" },
+                        { label: "Bengkel Pemesinan CNC (TP)", url: "/media/school/mesin-cover.webp" },
                         { label: "Lab Komputer & Fiber Optik (TJKT)", url: "/media/school/tjkt-cover.webp" },
-                        { label: "Studio Broadcasting (BP)", url: "/media/school/broadcasting-cover.webp" },
-                        { label: "Lab Instalasi Listrik (TITL)", url: "/media/school/titl-cover.webp" },
+                        { label: "Studio Broadcasting (BP)", url: "/media/school/bp-cover.webp" },
+                        { label: "Lab Instalasi Listrik (TITL)", url: "/media/school/listrik-cover.webp" },
                         { label: "Studio Gambar BIM (DPIB)", url: "/media/school/dpib-cover.webp" },
-                        { label: "Workshop Konstruksi Kayu/Baja (TKP)", url: "/media/school/tkp-cover.webp" },
-                        { label: "Lab Elektronika & IoT (TE)", url: "/media/school/te-cover.webp" },
+                        { label: "Workshop Konstruksi Kayu/Baja (TKP)", url: "/media/school/tkp-info-1.webp" },
+                        { label: "Lab Elektronika & IoT (TE)", url: "/media/school/elektronika-cover.webp" },
                       ]}
                     />
                   </div>

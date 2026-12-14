@@ -551,11 +551,11 @@ export default function AdminOrganisasiPage() {
                 label="Foto Pejabat Struktural (Opsional)"
                 value={formData.photo}
                 onChange={(url) => setFormData({ ...formData, photo: url })}
-                placeholder="/media/school/kepala-sekolah.webp atau unggah dari penyimpanan komputer"
+                placeholder="/media/school/staff-331f777f37.webp atau unggah dari penyimpanan komputer"
                 helperText="Pilih foto dari penyimpanan laptop / HP atau pilih dari galeri media sekolah."
                 presets={[
-                  { label: "Kepala Sekolah", url: "/media/school/kepala-sekolah.webp" },
-                  { label: "Pimpinan / Staff", url: "/media/school/staff-331f777f37.webp" },
+                  { label: "Kepala Sekolah / Pimpinan", url: "/media/school/staff-331f777f37.webp" },
+                  { label: "Gedung Kampus Skagata", url: "/media/school/gerbang.webp" },
                 ]}
               />
 

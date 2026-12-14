@@ -266,7 +266,7 @@ export default function AdminKarirPage() {
                 presets={[
                   {
                     label: "Job Fair Gong Ceremony (Asli)",
-                    url: "https://smkn3jogja.sch.id/wp-content/uploads/2025/09/Job-fair-4-260x195.jpg",
+                    url: "/media/school/karir-4.webp",
                   },
                   { label: "Dokumentasi Karir 1", url: "/media/school/karir-1.webp" },
                   { label: "Dokumentasi Karir 2", url: "/media/school/karir-2.webp" },

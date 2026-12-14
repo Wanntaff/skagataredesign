@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Sparkles,
@@ -22,7 +22,8 @@ import { useCMS } from "@/lib/store";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 export default function AdminAiChatbotPage() {
-  const { chatbotSettings, updateChatbotSettings, quizQuestions } = useCMS();
+  const { chatbotSettings, updateChatbotSettings, quizQuestions, updatedAt: cmsUpdatedAt } = useCMS();
+  const syncedAtRef = useRef<number>(-1);
 
   const [form, setForm] = useState({
     enabled: chatbotSettings?.enabled ?? true,
@@ -65,6 +66,30 @@ export default function AdminAiChatbotPage() {
     },
   ]);
   const [previewLoading, setPreviewLoading] = useState(false);
+
+  useEffect(() => {
+    const ver = Number(cmsUpdatedAt) || 0;
+    if (ver > 0 && ver !== syncedAtRef.current && chatbotSettings) {
+      syncedAtRef.current = ver;
+      setForm({
+        enabled: chatbotSettings.enabled ?? true,
+        provider: (chatbotSettings.provider || "gemini") as "gemini" | "groq" | "openrouter",
+        apiKey: chatbotSettings.apiKey || "",
+        groqApiKey: chatbotSettings.groqApiKey || "",
+        openRouterApiKey: chatbotSettings.openRouterApiKey || "",
+        model: chatbotSettings.model || "gemini-1.5-flash",
+        botName: chatbotSettings.botName || "Skagata Bot AI",
+        greeting: chatbotSettings.greeting || "",
+        systemPrompt: chatbotSettings.systemPrompt || "",
+        quickPrompts: chatbotSettings.quickPrompts || [],
+      });
+      setPreviewMessages((prev) =>
+        prev.length === 1 && prev[0].source === "preview"
+          ? [{ sender: "bot", text: chatbotSettings.greeting || prev[0].text, source: "preview" }]
+          : prev
+      );
+    }
+  }, [cmsUpdatedAt, chatbotSettings]);
 
   // Sync default model when provider changes if model isn't matching
   const handleProviderChange = (newProvider: "gemini" | "groq" | "openrouter") => {

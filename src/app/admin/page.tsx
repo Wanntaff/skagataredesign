@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -100,6 +100,7 @@ export default function AdminOverviewPage() {
     services,
     announcement,
     activeVideoId,
+    updatedAt: cmsUpdatedAt,
     updateAnnouncement,
     setActiveVideoId,
   } = useCMS();
@@ -126,9 +127,18 @@ export default function AdminOverviewPage() {
       .catch(() => {});
   }, []);
 
-  // Announcement Banner form state
+  // Announcement Banner form state synced cleanly with CMS hydration
   const [bannerForm, setBannerForm] = useState(announcement);
   const [bannerToast, setBannerToast] = useState(false);
+  const syncedAtRef = useRef<number>(-1);
+
+  useEffect(() => {
+    const ver = Number(cmsUpdatedAt) || 0;
+    if (ver > 0 && ver !== syncedAtRef.current) {
+      syncedAtRef.current = ver;
+      setBannerForm(announcement);
+    }
+  }, [cmsUpdatedAt, announcement]);
 
   // Video switcher state
   const [videoToast, setVideoToast] = useState(false);

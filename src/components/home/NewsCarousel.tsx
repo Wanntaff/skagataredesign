@@ -105,7 +105,7 @@ const FALLBACK_ARTIKEL_ITEMS: NewsItem[] = [
 ];
 
 export default function NewsCarousel() {
-  const { posts } = useCMS();
+  const { posts, announcement } = useCMS();
   const [activeTab, setActiveTab] = useState<"berita" | "pengumuman" | "artikel">("berita");
   const carouselRef = useRef<HTMLDivElement>(null);
 
@@ -175,6 +175,45 @@ export default function NewsCarousel() {
       className="bg-[var(--bg)] py-[var(--section-py)] border-t-[0.5px] border-[var(--hairline)] w-full max-w-full"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-6 w-full">
+        {announcement?.enabled && announcement.text && (
+          <div
+            role="status"
+            className="mb-6 sm:mb-10 rounded-[20px] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] hairline-border shadow-[var(--shadow-sm)] px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <span
+                aria-hidden="true"
+                className={`w-2 h-2 rounded-full shrink-0 mt-1.5 sm:mt-0 ${
+                  announcement.theme === "amber"
+                    ? "bg-[#D97706]"
+                    : announcement.theme === "indigo"
+                    ? "bg-[#2563EB]"
+                    : "bg-[var(--brand-600)]"
+                }`}
+              />
+              <div className="min-w-0">
+                {announcement.badge && (
+                  <span className="text-[12px] font-semibold text-[var(--brand-ink)] block sm:inline sm:mr-2">
+                    {announcement.badge}
+                  </span>
+                )}
+                <span className="text-[14px] text-[var(--text)] leading-snug">
+                  {announcement.text}
+                </span>
+              </div>
+            </div>
+            {announcement.linkUrl && (
+              <Link
+                href={announcement.linkUrl}
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--brand-ink)] hover:underline underline-offset-4 shrink-0"
+              >
+                <span>{announcement.linkText || "Selengkapnya"}</span>
+                <ChevronRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+        )}
+
         {/* Header & Segmented Tabs */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-10 reveal-up">
           <div className="max-w-[60ch]">

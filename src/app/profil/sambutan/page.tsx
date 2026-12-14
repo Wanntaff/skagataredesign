@@ -7,8 +7,17 @@ import { useCMS } from "@/lib/store";
 import Eyebrow from "@/components/ui/Eyebrow";
 
 export default function SambutanPage() {
-  const { profile } = useCMS();
+  const { profile, schoolInfo } = useCMS();
   const greeting = profile.headmasterGreeting;
+  const headmasterName = schoolInfo?.headmaster || "Widada, S.Pd., M.Pd.";
+  const speechParagraphs =
+    greeting.content && greeting.content.length > 0
+      ? greeting.content
+      : [
+          "Era revolusi Industri 4.0 menuju ke 5.0 dengan ditandainya kemajuan ilmu pengetahuan dan teknologi digital yang pesat serta perubahannya dalam hitungan detik akan berimbas pada aspek kehidupan masyarakat, karenanya harus ada upaya sungguh-sungguh untuk mengantisipasinya dan mengikutinya.",
+          "Dunia pendidikan mempunyai tanggung jawab yang besar untuk menyiapkan sumber daya manusia yang mumpuni, kompetitif dan unggul sehingga mampu hidup dengan perubahan yang ada tetap menjaga nilai-nilai kearifan budaya lokal.",
+          "Pendidikan investasi masa depan, sekolah sebagai sarana untuk mengembangkan minat, bakat dan potensi serta membekali karakter, pengetahuan dan keterampilan untuk menyongsong permasalahan kekinian. Mari kita Kerja keras, kerja cerdas, kerja tuntas, kerja berkualitas dan kerja ikhlas untuk mensukseskan masa depan peserta didik.",
+        ];
 
   return (
     <div className="bg-slate-50 dark:bg-slate-950 py-12 lg:py-20 transition-colors duration-300">
@@ -38,14 +47,14 @@ export default function SambutanPage() {
                       ? greeting.photo
                       : "/media/school/staff-331f777f37.webp"
                   }
-                  alt="Widada, S.Pd, M.Pd - Kepala SMKN 3 Yogyakarta"
+                  alt={`${headmasterName} - Kepala SMKN 3 Yogyakarta`}
                   className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500 ease-apple motion-reduce:transform-none"
                 />
               </div>
 
               <div className="mt-4 space-y-1">
                 <h3 className="font-display font-semibold text-base text-[var(--text)]">
-                  Widada, S.Pd, M.Pd
+                  {headmasterName}
                 </h3>
                 <p className="text-[13px] text-[var(--brand-ink)] font-semibold">
                   Kepala Sekolah SMK Negeri 3 Yogyakarta
@@ -73,7 +82,7 @@ export default function SambutanPage() {
                   Pesan kepala sekolah
                 </Eyebrow>
                 <h1 className="font-display font-semibold text-3xl sm:text-4xl text-[var(--brand-900)] mt-2 leading-tight tracking-[-0.025em]">
-                  Sambutan Kepala Sekolah
+                  {greeting.title || "Sambutan Kepala Sekolah"}
                 </h1>
               </div>
 
@@ -87,17 +96,11 @@ export default function SambutanPage() {
                 </p>
               </div>
 
-              <p className="leading-relaxed">
-                Era revolusi Industri 4.0 menuju ke 5.0 dengan ditandainya kemajuan ilmu pengetahuan dan teknologi digital yang pesat serta perubahannya dalam hitungan detik akan berimbas pada aspek kehidupan masyarakat, karenanya harus ada upaya sungguh-sungguh untuk mengantisipasinya dan mengikutinya.
-              </p>
-
-              <p className="leading-relaxed">
-                Dunia pendidikan mempunyai tanggung jawab yang besar untuk menyiapkan sumber daya manusia yang mumpuni, kompetitif dan unggul sehingga mampu hidup dengan perubahan yang ada tetap menjaga nilai-nilai kearifan budaya lokal.
-              </p>
-
-              <p className="leading-relaxed">
-                Pendidikan investasi masa depan, sekolah sebagai sarana untuk mengembangkan minat, bakat dan potensi serta membekali karakter, pengetahuan dan keterampilan untuk menyongsong permasalahan kekinian. Mari kita Kerja keras, kerja cerdas, kerja tuntas, kerja berkualitas dan kerja ikhlas untuk mensukseskan masa depan peserta didik.
-              </p>
+              {speechParagraphs.map((paragraph, index) => (
+                <p key={index} className="leading-relaxed">
+                  {paragraph}
+                </p>
+              ))}
 
               <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -105,13 +108,13 @@ export default function SambutanPage() {
                     Wassalamualaikum Warrahmatullahi Wabarakatuh
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Yogyakarta, SMK Negeri 3 Yogyakarta
+                    Yogyakarta, {schoolInfo?.name || "SMK Negeri 3 Yogyakarta"}
                   </p>
                 </div>
                 <div className="text-left sm:text-right">
                   <span className="text-xs text-slate-400 block">Kepala Sekolah</span>
-                  <span className="font-display font-black text-slate-900 dark:text-emerald-300 text-base sm:text-lg block">
-                    Widada, S.Pd, M.Pd
+                  <span className="font-display font-semibold text-slate-900 dark:text-emerald-300 text-base sm:text-lg block">
+                    {headmasterName}
                   </span>
                 </div>
               </div>

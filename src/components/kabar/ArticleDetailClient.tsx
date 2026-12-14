@@ -16,7 +16,7 @@ import { formatDate } from "@/lib/utils";
 import Tag from "@/components/ui/Tag";
 
 interface ArticleDetailClientProps {
-  initialPost: PostData;
+  initialPost: PostData | null;
   slug: string;
 }
 
@@ -25,7 +25,30 @@ export default function ArticleDetailClient({ initialPost, slug }: ArticleDetail
 
   // Dynamic lookup from CMS posts with fallback to initial static post
   const post = (posts && posts.length > 0 ? posts.find((p) => p.slug === slug) : null) || initialPost;
-  const postList = posts && posts.length > 0 ? posts : [initialPost];
+  const postList = posts && posts.length > 0 ? posts : initialPost ? [initialPost] : [];
+
+  if (!post) {
+    return (
+      <div className="bg-[var(--bg)] py-20 min-h-[60vh] flex items-center justify-center px-5">
+        <div className="bg-[var(--surface)] rounded-[24px] p-8 border-[0.5px] border-[var(--hairline)] max-w-md w-full text-center space-y-4">
+          <h1 className="font-display font-semibold text-2xl text-[var(--brand-900)]">
+            Artikel Tidak Ditemukan
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Publikasi yang Anda cari belum tersedia atau telah dihapus oleh pengelola.
+          </p>
+          <Link
+            href="/kabar"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full bg-[var(--brand-600)] text-white text-sm font-semibold"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Kembali ke Pusat Kabar</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const relatedPosts = postList.filter((p) => p.slug !== post.slug).slice(0, 2);
 
   return (

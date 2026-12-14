@@ -292,25 +292,27 @@ export default function MobileDrawer({
                     />
                   )}
                 </Link>
-                <Link
-                  href="/kuis-jurusan"
-                  aria-current={pathname === "/kuis-jurusan" ? "page" : undefined}
-                  onClick={onClose}
-                  className={`flex items-center justify-between min-h-[44px] py-1.5 px-2 rounded-[10px] text-[16px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 ${
-                    pathname === "/kuis-jurusan"
-                      ? "text-white"
-                      : "text-white/85 hover:text-white"
-                  }`}
-                >
-                  <span>Kuis Minat Jurusan</span>
-                  {pathname === "/kuis-jurusan" && (
-                    <Check
-                      className="w-4 h-4 text-white shrink-0"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  )}
-                </Link>
+                {isNavVisible("quiz") && (
+                  <Link
+                    href="/kuis-jurusan"
+                    aria-current={pathname === "/kuis-jurusan" ? "page" : undefined}
+                    onClick={onClose}
+                    className={`flex items-center justify-between min-h-[44px] py-1.5 px-2 rounded-[10px] text-[16px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 ${
+                      pathname === "/kuis-jurusan"
+                        ? "text-white"
+                        : "text-white/85 hover:text-white"
+                    }`}
+                  >
+                    <span>Kuis Minat Jurusan</span>
+                    {pathname === "/kuis-jurusan" && (
+                      <Check
+                        className="w-4 h-4 text-white shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </Link>
+                )}
                 {[
                   { href: "/jurusan/broadcasting-perfilman", label: "Broadcasting & Perfilman" },
                   { href: "/jurusan/teknik-jaringan-komputer-telekomunikasi", label: "Teknik Jaringan Komputer (TJKT)" },

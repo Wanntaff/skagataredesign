@@ -1003,13 +1003,15 @@ export default function Navbar({
                       </span>
                     </div>
                     <div className="flex items-center gap-5">
-                      <Link
-                        href="/kuis-jurusan"
-                        onClick={closePanel}
-                        className="text-[13px] font-semibold text-[var(--brand-ink)] hover:underline underline-offset-4"
-                      >
-                        Kuis Minat Jurusan
-                      </Link>
+                      {isNavVisible("quiz") && (
+                        <Link
+                          href="/kuis-jurusan"
+                          onClick={closePanel}
+                          className="text-[13px] font-semibold text-[var(--brand-ink)] hover:underline underline-offset-4"
+                        >
+                          Kuis Minat Jurusan
+                        </Link>
+                      )}
                       <Link
                         href="/jurusan"
                         onClick={closePanel}

@@ -109,7 +109,7 @@ function KabarContent() {
                     decoding="async"
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-apple motion-reduce:transform-none"
                     onError={(e) => {
-                      e.currentTarget.src = "/media/school/kegiatan-1.webp";
+                      e.currentTarget.src = "/media/school/gerbang.webp";
                     }}
                   />
                 </div>

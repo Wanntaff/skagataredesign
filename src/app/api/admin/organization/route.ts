@@ -1,197 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { getServerSession } from "@/lib/auth-server";
 import { logAuditAction } from "@/lib/audit";
+import {
+  getOrgNodes,
+  createOrgNode,
+  updateOrgNode,
+  deleteOrgNode,
+} from "@/lib/organization-store";
 
-const DEFAULT_ORG_NODES = [
-  {
-    name: "Widada, S.Pd., M.Pd.",
-    nip: "19680512 199403 1 008",
-    position: "Kepala Sekolah",
-    department: "Pucuk Pimpinan",
-    level: 1,
-    order: 1,
-    photo: "/media/school/kepala-sekolah.webp",
-    task: "Penanggung jawab utama seluruh kebijakan manajerial, edukasi, dan akuntabilitas SMK Negeri 3 Yogyakarta.",
-    isActive: true,
-  },
-  {
-    name: "Drs. H. Sukardi",
-    nip: "Komite Sekolah & Tokoh Industri",
-    position: "Ketua Komite Sekolah",
-    department: "Dewan Pertimbangan",
-    level: 1,
-    order: 2,
-    photo: null,
-    task: "Memberikan masukan, pertimbangan, dan pengawasan kemitraan masyarakat serta industri pendukung.",
-    isActive: true,
-  },
-  {
-    name: "Drs. Agus Triyono, M.T.",
-    nip: "19710315 199802 1 003",
-    position: "Wakil Kepala Sekolah Bidang Kurikulum",
-    department: "Manajemen Akademik",
-    level: 2,
-    order: 1,
-    photo: null,
-    task: "Pengembangan Kurikulum Merdeka Vokasi, Penjadwalan Pembelajaran, Uji Kompetensi Keahlian (UKK).",
-    isActive: true,
-  },
-  {
-    name: "Budi Santosa, S.Pd., M.Eng.",
-    nip: "19750820 200212 1 004",
-    position: "Wakil Kepala Sekolah Bidang Kesiswaan & Ketarunaan",
-    department: "Ketarunaan & Kesiswaan",
-    level: 2,
-    order: 2,
-    photo: null,
-    task: "Pembinaan karakter Taruna Skagata, tata tertib kedisiplinan, OSIS, dan 25+ ekstrakurikuler unggulan.",
-    isActive: true,
-  },
-  {
-    name: "Rina Wijayanti, S.Pd., M.Hum.",
-    nip: "19800412 200604 2 015",
-    position: "Wakil Kepala Sekolah Bidang Humas & Hubin",
-    department: "Kemitraan Industri & BKK",
-    level: 2,
-    order: 3,
-    photo: null,
-    task: "Kerja sama 120+ DUDIKA nasional/internasional, Prakerin, Penyaluran Kerja Jepang, dan Skagata TV.",
-    isActive: true,
-  },
-  {
-    name: "Heri Purwanto, S.T.",
-    nip: "19780918 200501 1 009",
-    position: "Wakil Kepala Sekolah Bidang Sarana & Prasarana",
-    department: "Sarana & Prasarana",
-    level: 2,
-    order: 4,
-    photo: null,
-    task: "Modernisasi bengkel mesin CNC, lab fiber optik, keselamatan kerja (K3), dan pemeliharaan gedung kampus Jetis.",
-    isActive: true,
-  },
-  {
-    name: "Siti Rahmawati, S.AP.",
-    nip: "19821105 200801 2 007",
-    position: "Kepala Sub Bagian Tata Usaha (KTU)",
-    department: "Tata Usaha & Administrasi",
-    level: 2,
-    order: 5,
-    photo: null,
-    task: "Pengelolaan administrasi kepegawaian, surat-menyurat dinas, keuangan sekolah, dan kearsipan.",
-    isActive: true,
-  },
-  {
-    name: "Ketua Program Keahlian Penyiaran & Perfilman (BP)",
-    nip: "Guru Pengampu BP",
-    position: "Kepala Program Keahlian BP",
-    department: "Broadcasting & Perfilman",
-    level: 3,
-    order: 1,
-    photo: null,
-    task: "Koordinator kurikulum penyiaran, produksi film, studio Skagata TV, dan kemitraan TVRI/Jogja TV.",
-    isActive: true,
-  },
-  {
-    name: "Ketua Program Keahlian TJKT",
-    nip: "Guru Pengampu TJKT",
-    position: "Kepala Program Keahlian TJKT",
-    department: "Teknik Jaringan Komputer & Telko",
-    level: 3,
-    order: 2,
-    photo: null,
-    task: "Koordinator Cisco Academy, MikroTik Academy, dan fiber optic training center Telkom.",
-    isActive: true,
-  },
-  {
-    name: "Ketua Program Keahlian DPIB & TKP",
-    nip: "Guru Pengampu Konstruksi",
-    position: "Kepala Program Keahlian DPIB & Konstruksi",
-    department: "Desain Pemodelan & Bangunan",
-    level: 3,
-    order: 3,
-    photo: null,
-    task: "Koordinator BIM (Building Information Modeling) dan kemitraan PT Adhi Karya / PP.",
-    isActive: true,
-  },
-  {
-    name: "Ketua Program Keahlian Ketenagalistrikan & Elektronika",
-    nip: "Guru Pengampu Listrik & Elektro",
-    position: "Kepala Program Keahlian TITL & TE",
-    department: "Teknik Elektro & Ketenagalistrikan",
-    level: 3,
-    order: 4,
-    photo: null,
-    task: "Koordinator otomasi industri PLC, instalasi tenaga listrik Schneider, dan panel surya.",
-    isActive: true,
-  },
-  {
-    name: "Ketua Program Keahlian Otomotif & Pemesinan",
-    nip: "Guru Pengampu Otomotif & Mesin",
-    position: "Kepala Program Keahlian TKRO & Mesin",
-    department: "Otomotif & Teknik Mesin",
-    level: 3,
-    order: 5,
-    photo: null,
-    task: "Koordinator Kelas Industri Daihatsu/Toyota dan standarisasi bengkel CNC Machining Center.",
-    isActive: true,
-  },
-  {
-    name: "Koordinator Bursa Kerja Khusus (BKK)",
-    nip: "Tim Khusus BKK",
-    position: "Koordinator BKK & Kemitraan Karir",
-    department: "Unit Layanan Karir",
-    level: 4,
-    order: 1,
-    photo: null,
-    task: "Penyelenggaraan rekrutmen kerja industri langsung di kampus dan seleksi magang luar negeri.",
-    isActive: true,
-  },
-  {
-    name: "Koordinator Perpustakaan 'Widura'",
-    nip: "Pustakawan Ahli",
-    position: "Kepala Perpustakaan Digital",
-    department: "Unit Perpustakaan",
-    level: 4,
-    order: 2,
-    photo: null,
-    task: "Pengembangan e-library, literasi taruna, dan repositori karya ilmiah guru/siswa.",
-    isActive: true,
-  },
-  {
-    name: "Komandan Batalyon Ketarunaan",
-    nip: "Instruktur Taruna",
-    position: "Koordinator Satuan Pembina Taruna",
-    department: "Unit Ketarunaan",
-    level: 4,
-    order: 3,
-    photo: null,
-    task: "Penegakan kedisiplinan apel pagi, PBB, defile, dan ketahanan fisik mental peserta didik.",
-    isActive: true,
-  },
-];
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    let nodes = await prisma.organizationNode.findMany({
-      orderBy: [{ level: "asc" }, { order: "asc" }, { createdAt: "asc" }],
-      include: {
-        children: {
-          orderBy: { order: "asc" },
-        },
-      },
-    });
-
-    // Auto-seed if database is empty
-    if (nodes.length === 0) {
-      for (const item of DEFAULT_ORG_NODES) {
-        await prisma.organizationNode.create({ data: item });
-      }
-      nodes = await prisma.organizationNode.findMany({
-        orderBy: [{ level: "asc" }, { order: "asc" }],
-        include: { children: { orderBy: { order: "asc" } } },
-      });
-    }
+    const nodes = await getOrgNodes(false);
 
     return NextResponse.json({
       status: "success",
@@ -229,20 +50,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const newNode = await prisma.organizationNode.create({
-      data: {
-        name: String(name).trim(),
-        nip: nip ? String(nip).trim() : null,
-        position: String(position).trim(),
-        department: department ? String(department).trim() : null,
-        level: Number(level) || 1,
-        order: Number(order) || 0,
-        photo: photo ? String(photo).trim() : null,
-        task: task ? String(task).trim() : null,
-        parentId: parentId || null,
-        isActive: isActive !== false,
-        period: period || "2025/2026",
-      },
+    const newNode = await createOrgNode({
+      name: String(name).trim(),
+      nip: nip ? String(nip).trim() : null,
+      position: String(position).trim(),
+      department: department ? String(department).trim() : null,
+      level: Number(level) || 1,
+      order: Number(order) || 0,
+      photo: photo ? String(photo).trim() : null,
+      task: task ? String(task).trim() : null,
+      parentId: parentId || null,
+      isActive: isActive !== false,
+      period: period || "2025/2026",
     });
 
     await logAuditAction({
@@ -289,22 +108,26 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const updated = await prisma.organizationNode.update({
-      where: { id },
-      data: {
-        name: name !== undefined ? String(name).trim() : undefined,
-        nip: nip !== undefined ? (nip ? String(nip).trim() : null) : undefined,
-        position: position !== undefined ? String(position).trim() : undefined,
-        department: department !== undefined ? (department ? String(department).trim() : null) : undefined,
-        level: level !== undefined ? Number(level) : undefined,
-        order: order !== undefined ? Number(order) : undefined,
-        photo: photo !== undefined ? (photo ? String(photo).trim() : null) : undefined,
-        task: task !== undefined ? (task ? String(task).trim() : null) : undefined,
-        parentId: parentId !== undefined ? (parentId || null) : undefined,
-        isActive: isActive !== undefined ? Boolean(isActive) : undefined,
-        period: period !== undefined ? String(period) : undefined,
-      },
+    const updated = await updateOrgNode(id, {
+      ...(name !== undefined ? { name: String(name).trim() } : {}),
+      ...(nip !== undefined ? { nip: nip ? String(nip).trim() : null } : {}),
+      ...(position !== undefined ? { position: String(position).trim() } : {}),
+      ...(department !== undefined ? { department: department ? String(department).trim() : null } : {}),
+      ...(level !== undefined ? { level: Number(level) } : {}),
+      ...(order !== undefined ? { order: Number(order) } : {}),
+      ...(photo !== undefined ? { photo: photo ? String(photo).trim() : null } : {}),
+      ...(task !== undefined ? { task: task ? String(task).trim() : null } : {}),
+      ...(parentId !== undefined ? { parentId: parentId || null } : {}),
+      ...(isActive !== undefined ? { isActive: Boolean(isActive) } : {}),
+      ...(period !== undefined ? { period: String(period) } : {}),
     });
+
+    if (!updated) {
+      return NextResponse.json(
+        { status: "error", message: "Node organisasi tidak ditemukan." },
+        { status: 404 }
+      );
+    }
 
     await logAuditAction({
       actor: session.email,
@@ -350,8 +173,7 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    const existing = await prisma.organizationNode.findUnique({ where: { id } });
-    await prisma.organizationNode.delete({ where: { id } });
+    const existing = await deleteOrgNode(id);
 
     await logAuditAction({
       actor: session.email,

@@ -4,11 +4,29 @@ import { getServerSession } from "@/lib/auth-server";
 import { logAuditAction } from "@/lib/audit";
 import fs from "fs";
 import path from "path";
+import os from "os";
+
+export const dynamic = "force-dynamic";
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "media", "uploads");
+const TMP_MEDIA_FILE = path.join(os.tmpdir(), "skagata-media-store.json");
 
-// Initial school media items to seed into database if empty
-const INITIAL_ASSETS = [
+interface MediaRecord {
+  id: string;
+  filename: string;
+  originalName: string;
+  url: string;
+  mimeType: string;
+  size: number;
+  width?: number | null;
+  height?: number | null;
+  category: string;
+  alt?: string | null;
+  usageContext?: string | null;
+  createdAt: string;
+}
+
+const INITIAL_ASSETS: Omit<MediaRecord, "id" | "createdAt">[] = [
   {
     filename: "logo.webp",
     originalName: "Logo SMK Negeri 3 Yogyakarta.webp",
@@ -20,9 +38,9 @@ const INITIAL_ASSETS = [
     usageContext: "Header, Footer, Dokumen Resmi",
   },
   {
-    filename: "kepala-sekolah.webp",
+    filename: "staff-331f777f37.webp",
     originalName: "Kepala Sekolah Widada.webp",
-    url: "/media/school/kepala-sekolah.webp",
+    url: "/media/school/staff-331f777f37.webp",
     mimeType: "image/webp",
     size: 65400,
     category: "teacher",
@@ -30,9 +48,9 @@ const INITIAL_ASSETS = [
     usageContext: "Sambutan Kepala Sekolah & Profil",
   },
   {
-    filename: "gerbang-utama.webp",
+    filename: "gerbang.webp",
     originalName: "Gerbang Kampus STM 2 Jetis.webp",
-    url: "/media/school/gerbang-utama.webp",
+    url: "/media/school/gerbang.webp",
     mimeType: "image/webp",
     size: 112000,
     category: "facility",
@@ -49,7 +67,57 @@ const INITIAL_ASSETS = [
     alt: "Thumbnail Video Profil Kampus SKAGATA",
     usageContext: "Beranda Utama & Video Profil",
   },
+  {
+    filename: "bp-cover.webp",
+    originalName: "Studio Broadcasting Skagata TV.webp",
+    url: "/media/school/bp-cover.webp",
+    mimeType: "image/webp",
+    size: 94000,
+    category: "major",
+    alt: "Studio Broadcasting & Perfilman",
+    usageContext: "Program Keahlian BP",
+  },
+  {
+    filename: "tjkt-cover.webp",
+    originalName: "Lab Jaringan TKJT.webp",
+    url: "/media/school/tjkt-cover.webp",
+    mimeType: "image/webp",
+    size: 98000,
+    category: "major",
+    alt: "Lab Jaringan Komputer & Telekomunikasi",
+    usageContext: "Program Keahlian TJKT",
+  },
 ];
+
+let memoryMediaCache: MediaRecord[] | null = null;
+
+function readFallbackMedia(): MediaRecord[] {
+  if (memoryMediaCache) return memoryMediaCache;
+  try {
+    if (fs.existsSync(TMP_MEDIA_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(TMP_MEDIA_FILE, "utf-8"));
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        memoryMediaCache = parsed;
+        return parsed;
+      }
+    }
+  } catch {}
+
+  const seeded: MediaRecord[] = INITIAL_ASSETS.map((a, idx) => ({
+    ...a,
+    id: `media-seed-${idx + 1}`,
+    createdAt: new Date(0).toISOString(),
+  }));
+  writeFallbackMedia(seeded);
+  return seeded;
+}
+
+function writeFallbackMedia(items: MediaRecord[]) {
+  memoryMediaCache = items;
+  try {
+    fs.writeFileSync(TMP_MEDIA_FILE, JSON.stringify(items), "utf-8");
+  } catch {}
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -57,19 +125,24 @@ export async function GET(req: NextRequest) {
     const category = searchParams.get("category");
     const search = searchParams.get("search");
 
-    let items = await prisma.mediaItem.findMany({
-      orderBy: { createdAt: "desc" },
-    });
+    let items: MediaRecord[];
+    try {
+      let dbItems = await prisma.mediaItem.findMany({
+        orderBy: { createdAt: "desc" },
+      });
 
-    // Auto-seed baseline assets if empty
-    if (items.length === 0) {
-      for (const asset of INITIAL_ASSETS) {
-        await prisma.mediaItem.create({ data: asset });
+      if (dbItems.length === 0) {
+        for (const asset of INITIAL_ASSETS.slice(0, 4)) {
+          await prisma.mediaItem.create({ data: asset });
+        }
+        dbItems = await prisma.mediaItem.findMany({ orderBy: { createdAt: "desc" } });
       }
-      items = await prisma.mediaItem.findMany({ orderBy: { createdAt: "desc" } });
+      items = dbItems.map((i) => ({ ...i, createdAt: i.createdAt.toISOString() }));
+      writeFallbackMedia(items);
+    } catch {
+      items = readFallbackMedia();
     }
 
-    // Filter in-memory
     let filtered = items;
     if (category && category !== "ALL") {
       filtered = filtered.filter((i) => i.category.toLowerCase() === category.toLowerCase());
@@ -124,7 +197,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Validate MIME type
     const validMimes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
     if (!validMimes.includes(file.type)) {
       return NextResponse.json(
@@ -133,7 +205,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Max 5MB
     if (file.size > 5 * 1024 * 1024) {
       return NextResponse.json(
         { status: "error", message: "Ukuran file melebihi batas maksimum 5MB." },
@@ -141,27 +212,43 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Ensure uploads directory exists
-    if (!fs.existsSync(UPLOAD_DIR)) {
-      fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-    }
-
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Sanitize filename
     const cleanOriginal = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
     const ext = path.extname(cleanOriginal) || ".webp";
     const uniqueName = `upload-${Date.now()}-${Math.random().toString(36).substring(2, 8)}${ext}`;
-    const filePath = path.join(UPLOAD_DIR, uniqueName);
 
-    fs.writeFileSync(filePath, buffer);
+    let publicUrl = "";
+    try {
+      if (!fs.existsSync(UPLOAD_DIR)) {
+        fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+      }
+      fs.writeFileSync(path.join(UPLOAD_DIR, uniqueName), buffer);
+      publicUrl = `/media/uploads/${uniqueName}`;
+    } catch {
+      // Read-only filesystem (Vercel): return portable base64 data URI
+      publicUrl = `data:${file.type};base64,${buffer.toString("base64")}`;
+    }
 
-    const publicUrl = `/media/uploads/${uniqueName}`;
-
-    // Save to Prisma
-    const record = await prisma.mediaItem.create({
-      data: {
+    let record: MediaRecord;
+    try {
+      const dbRec = await prisma.mediaItem.create({
+        data: {
+          filename: uniqueName,
+          originalName: file.name,
+          url: publicUrl,
+          mimeType: file.type,
+          size: file.size,
+          category,
+          alt: alt || file.name,
+          usageContext: usageContext || null,
+        },
+      });
+      record = { ...dbRec, createdAt: dbRec.createdAt.toISOString() };
+    } catch {
+      record = {
+        id: `media-${Date.now()}`,
         filename: uniqueName,
         originalName: file.name,
         url: publicUrl,
@@ -170,8 +257,11 @@ export async function POST(req: NextRequest) {
         category,
         alt: alt || file.name,
         usageContext: usageContext || null,
-      },
-    });
+        createdAt: new Date().toISOString(),
+      };
+      const existing = readFallbackMedia();
+      writeFallbackMedia([record, ...existing]);
+    }
 
     await logAuditAction({
       actor: session.email,
@@ -217,14 +307,37 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const updated = await prisma.mediaItem.update({
-      where: { id },
-      data: {
-        alt: alt !== undefined ? String(alt).trim() : undefined,
-        category: category !== undefined ? String(category).trim() : undefined,
-        usageContext: usageContext !== undefined ? String(usageContext).trim() : undefined,
-      },
-    });
+    let updated: MediaRecord | null = null;
+    try {
+      const dbRec = await prisma.mediaItem.update({
+        where: { id },
+        data: {
+          alt: alt !== undefined ? String(alt).trim() : undefined,
+          category: category !== undefined ? String(category).trim() : undefined,
+          usageContext: usageContext !== undefined ? String(usageContext).trim() : undefined,
+        },
+      });
+      updated = { ...dbRec, createdAt: dbRec.createdAt.toISOString() };
+    } catch {
+      const existing = readFallbackMedia();
+      const target = existing.find((i) => i.id === id);
+      if (target) {
+        updated = {
+          ...target,
+          ...(alt !== undefined ? { alt: String(alt).trim() } : {}),
+          ...(category !== undefined ? { category: String(category).trim() } : {}),
+          ...(usageContext !== undefined ? { usageContext: String(usageContext).trim() } : {}),
+        };
+        writeFallbackMedia(existing.map((i) => (i.id === id ? updated! : i)));
+      }
+    }
+
+    if (!updated) {
+      return NextResponse.json(
+        { status: "error", message: "Media tidak ditemukan." },
+        { status: 404 }
+      );
+    }
 
     await logAuditAction({
       actor: session.email,
@@ -270,27 +383,35 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    const item = await prisma.mediaItem.findUnique({ where: { id } });
+    let item: MediaRecord | null = null;
+    try {
+      const dbItem = await prisma.mediaItem.findUnique({ where: { id } });
+      if (dbItem) {
+        item = { ...dbItem, createdAt: dbItem.createdAt.toISOString() };
+        if (dbItem.url.startsWith("/media/uploads/")) {
+          const filePath = path.join(process.cwd(), "public", dbItem.url);
+          if (fs.existsSync(filePath)) {
+            try {
+              fs.unlinkSync(filePath);
+            } catch {}
+          }
+        }
+        await prisma.mediaItem.delete({ where: { id } });
+      }
+    } catch {
+      const existing = readFallbackMedia();
+      item = existing.find((i) => i.id === id) || null;
+      if (item) {
+        writeFallbackMedia(existing.filter((i) => i.id !== id));
+      }
+    }
+
     if (!item) {
       return NextResponse.json(
         { status: "error", message: "File media tidak ditemukan." },
         { status: 404 }
       );
     }
-
-    // Protect system assets in /media/school from filesystem deletion
-    if (item.url.startsWith("/media/uploads/")) {
-      const filePath = path.join(process.cwd(), "public", item.url);
-      if (fs.existsSync(filePath)) {
-        try {
-          fs.unlinkSync(filePath);
-        } catch (unlinkErr) {
-          console.warn("Failed to delete local file:", unlinkErr);
-        }
-      }
-    }
-
-    await prisma.mediaItem.delete({ where: { id } });
 
     await logAuditAction({
       actor: session.email,

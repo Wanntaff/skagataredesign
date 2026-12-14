@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Check,
@@ -46,6 +46,7 @@ export default function AdminPengaturanPage() {
     activeVideoId,
     videos,
     navLinks: cmsNavLinks,
+    updatedAt: cmsUpdatedAt,
     updateSchoolInfo,
     updateSocialLinks,
     updateNavLinks,
@@ -53,6 +54,8 @@ export default function AdminPengaturanPage() {
     updateVideos,
     resetToDefaults,
   } = useCMS();
+
+  const syncedAtRef = useRef<number>(-1);
 
   const [form, setForm] = useState({
     name: schoolInfo.name,
@@ -140,6 +143,27 @@ export default function AdminPengaturanPage() {
     }
   }, [cmsNavLinks]);
 
+  useEffect(() => {
+    const ver = Number(cmsUpdatedAt) || 0;
+    if (ver > 0 && ver !== syncedAtRef.current) {
+      syncedAtRef.current = ver;
+      setForm((prev) => ({
+        ...prev,
+        name: schoolInfo.name || prev.name,
+        motto: schoolInfo.motto || prev.motto,
+        phone: schoolInfo.phone || prev.phone,
+        fax: schoolInfo.fax || prev.fax,
+        email: schoolInfo.email || prev.email,
+        address: schoolInfo.address || prev.address,
+        headmaster: schoolInfo.headmaster || prev.headmaster,
+        logoUrl: schoolInfo.logoUrl || prev.logoUrl,
+        faviconUrl: schoolInfo.faviconUrl || prev.faviconUrl,
+        mendengarUrl: schoolInfo.mendengarUrl || prev.mendengarUrl,
+      }));
+      setSocials(socialLinks);
+    }
+  }, [cmsUpdatedAt, schoolInfo, socialLinks]);
+
   const resetVideoForm = () => {
     setVideoForm({
       id: "",
@@ -206,6 +230,7 @@ export default function AdminPengaturanPage() {
           socialTwitter: socials.twitter,
           socialInstagram: socials.instagram,
           socialYoutube: socials.youtube,
+          mendengarUrl: form.mendengarUrl,
           activeVideoId,
           navLinks: navMenus,
         }),
@@ -309,7 +334,7 @@ export default function AdminPengaturanPage() {
                   helperText="Format: WebP, PNG, SVG (transparan disarankan). Digunakan pada header & navbar."
                   presets={[
                     { label: "Logo Skagata Asli (WebP)", url: "/media/school/logo.webp" },
-                    { label: "Logo Kemendikbud", url: "/media/school/logo-kemendikbud.webp" },
+                    { label: "Logo Skagata Compact (480px)", url: "/media/school/logo-480.webp" },
                   ]}
                 />
 
