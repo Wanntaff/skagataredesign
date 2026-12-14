@@ -9,7 +9,7 @@ import React, {
   useMemo,
 } from "react";
 import Link from "next/link";
-import { Play, Pause, X, ExternalLink } from "lucide-react";
+import { Play, X, ExternalLink } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import Eyebrow from "@/components/ui/Eyebrow";
 import FactList, { FactItem } from "@/components/ui/FactList";
@@ -83,7 +83,6 @@ export default function HeroSection({
   const [isClientMounted, setIsClientMounted] = useState(false);
   const [isGuardSettled, setIsGuardSettled] = useState(false);
   const [isAmbientReady, setIsAmbientReady] = useState(false);
-  const [isAmbientPausedByUser, setIsAmbientPausedByUser] = useState(false);
   const [isStageInView, setIsStageInView] = useState(true);
   const [isStageCovered, setIsStageCovered] = useState(false);
 
@@ -149,7 +148,7 @@ export default function HeroSection({
     setIsClientMounted(true);
   }, []);
 
-  // Pause hero ambient video when offscreen, covered by cover sheet, tab hidden, modal open, or paused by user
+  // Pause hero ambient video when offscreen, covered by cover sheet, tab hidden, or modal open
   useEffect(() => {
     const stageEl = stageMediaRef.current;
     if (!isClipActive || !stageEl) return;
@@ -171,7 +170,7 @@ export default function HeroSection({
 
     const syncPlayback = () => {
       const shouldPlay =
-        isStageInView && !isStageCovered && !document.hidden && !isModalOpen && !isAmbientPausedByUser;
+        isStageInView && !isStageCovered && !document.hidden && !isModalOpen;
       if (shouldPlay) {
         videoEl.play().catch(() => {});
       } else {
@@ -185,7 +184,7 @@ export default function HeroSection({
     syncPlayback();
     document.addEventListener("visibilitychange", syncPlayback);
     return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [isClipActive, isStageInView, isStageCovered, isModalOpen, isAmbientPausedByUser]);
+  }, [isClipActive, isStageInView, isStageCovered, isModalOpen]);
 
   // Dev-time validator & dev-only ?p=0..1 state freeze param (stripped in production builds)
   useEffect(() => {
@@ -1269,21 +1268,6 @@ export default function HeroSection({
                     )}
                   </div>
                 </div>
-                {isClipActive && isAmbientReady && (
-                  <button
-                    type="button"
-                    aria-pressed={isAmbientPausedByUser}
-                    aria-label={isAmbientPausedByUser ? "Putar kembali video latar" : "Jeda video latar"}
-                    onClick={() => setIsAmbientPausedByUser((prev) => !prev)}
-                    className="hero-glass-pill absolute bottom-3.5 right-3.5 min-[900px]:bottom-5 min-[900px]:right-5 z-[5] w-11 h-11 rounded-full text-[var(--brand-900)] flex items-center justify-center shadow-[var(--shadow-sm)] transition-[transform,opacity] duration-200 ease-apple hover:scale-105 active:scale-95"
-                  >
-                    {isAmbientPausedByUser ? (
-                      <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.5} aria-hidden="true" />
-                    ) : (
-                      <Pause className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                    )}
-                  </button>
-                )}
               </div>
 
               {activePhoto.caption && (
