@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
   Newspaper,
@@ -23,10 +23,13 @@ import {
   Wrench,
   GraduationCap,
   Bot,
-  Compass,
   Network,
   Image as ImageIcon,
   FileText,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronDown,
+  ExternalLink,
 } from "lucide-react";
 import { getAdminSession, clearAdminSession, AdminUser } from "@/lib/auth";
 
@@ -34,10 +37,63 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [railTooltip, setRailTooltip] = useState<{ label: string; badge?: string; top: number } | null>(null);
   const [session, setSession] = useState<AdminUser | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const isLoginPage = pathname === "/admin/login";
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("skagata_admin_sidebar_collapsed");
+      if (saved === "true") {
+        setSidebarCollapsed(true);
+      }
+    } catch {}
+  }, []);
+
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("skagata_admin_sidebar_collapsed", String(next));
+      } catch {}
+      setRailTooltip(null);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    setProfileMenuOpen(false);
+    setSidebarOpen(false);
+    setRailTooltip(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setProfileMenuOpen(false);
+        setSidebarOpen(false);
+        setRailTooltip(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   useEffect(() => {
     if (isLoginPage) {
@@ -177,16 +233,35 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col antialiased">
       {/* Admin Header: Emerald Liquid Glass bar matching public landing navbar */}
       <header className="fixed top-0 inset-x-0 h-16 liquid-glass-nav liquid-glass-nav-scrolled border-b border-white/20 text-white px-4 sm:px-6 flex items-center justify-between z-40 shadow-[var(--shadow-sm)]">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          {/* Mobile Drawer Trigger */}
           <button
+            type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="md:hidden w-10 h-10 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-            aria-label="Toggle Sidebar"
+            className="md:hidden w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            aria-label={sidebarOpen ? "Tutup Sidebar" : "Buka Sidebar"}
+            aria-expanded={sidebarOpen}
           >
             {sidebarOpen ? (
               <X className="w-5 h-5" strokeWidth={1.5} />
             ) : (
               <Menu className="w-5 h-5" strokeWidth={1.5} />
+            )}
+          </button>
+
+          {/* Desktop Sidebar Collapse / Expand Trigger */}
+          <button
+            type="button"
+            onClick={toggleSidebarCollapse}
+            className="hidden md:inline-flex w-9 h-9 rounded-full hover:bg-white/15 items-center justify-center text-white/90 hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white shrink-0"
+            aria-label={sidebarCollapsed ? "Perluas Sidebar Navigasi" : "Ciutkan Sidebar Navigasi"}
+            aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? "Buka Sidebar" : "Tutup Sidebar"}
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="w-[18px] h-[18px]" strokeWidth={1.6} />
+            ) : (
+              <PanelLeftClose className="w-[18px] h-[18px]" strokeWidth={1.6} />
             )}
           </button>
 
@@ -213,61 +288,180 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white bg-white/15 hover:bg-white/25 px-3.5 h-9 rounded-full border border-white/20 transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 text-[13px] font-medium text-white bg-white/15 hover:bg-white/25 px-3.5 h-9 rounded-full border border-white/20 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span className="hidden sm:inline">Lihat Web Publik</span>
+            <span>Lihat Web Publik</span>
           </Link>
 
-          {/* User profile & Logout */}
-          <div className="flex items-center gap-2.5 pl-2.5 border-l border-white/20">
-            <div className="hidden sm:flex flex-col text-right">
-              <span className="font-semibold text-white text-[13px] leading-tight">
-                {session.name}
-              </span>
-              <span className="text-[11px] text-white/80 leading-tight mt-0.5">
-                {session.email}
-              </span>
-            </div>
-
-            <div
-              aria-hidden="true"
-              className="w-9 h-9 rounded-full bg-white text-[var(--brand-700)] flex items-center justify-center font-semibold text-[12px] shadow-sm shrink-0"
-            >
-              {initials}
-            </div>
-
+          {/* Profile Trigger & Account Dropdown */}
+          <div ref={profileMenuRef} className="relative pl-1 sm:pl-2.5 sm:border-l sm:border-white/20">
             <button
-              onClick={handleLogout}
-              title="Keluar / Logout Sesi"
-              className="h-9 px-3 rounded-full text-white/90 hover:text-white hover:bg-white/15 transition-colors inline-flex items-center gap-1.5 text-[13px] font-medium"
+              type="button"
+              onClick={() => setProfileMenuOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={profileMenuOpen}
+              aria-label="Menu Akun Pengelola"
+              className={`group flex items-center gap-2.5 rounded-full py-1 px-1.5 sm:pl-3 sm:pr-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+                profileMenuOpen ? "bg-white/20" : "hover:bg-white/15"
+              }`}
             >
-              <LogOut className="w-4 h-4" strokeWidth={1.5} />
-              <span className="hidden md:inline">Keluar</span>
+              <div className="hidden sm:flex flex-col text-right min-w-0">
+                <span className="font-semibold text-white text-[13px] leading-tight truncate max-w-[180px]">
+                  {session.name}
+                </span>
+                <span className="text-[11px] text-white/80 leading-tight mt-0.5 truncate max-w-[180px]">
+                  {session.email}
+                </span>
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="w-9 h-9 rounded-full bg-white text-[var(--brand-700)] flex items-center justify-center font-semibold text-[12px] shadow-sm shrink-0"
+              >
+                {initials}
+              </div>
+
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-white/85 transition-transform duration-200 shrink-0 ${
+                  profileMenuOpen ? "rotate-180" : ""
+                }`}
+                strokeWidth={1.75}
+              />
             </button>
+
+            <AnimatePresence>
+              {profileMenuOpen && (
+                <motion.div
+                  role="menu"
+                  aria-label="Opsi Akun Pengelola"
+                  initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute right-0 top-[calc(100%+10px)] w-72 bg-[var(--surface)] text-[var(--text)] rounded-[20px] border border-[var(--hairline)] shadow-[var(--shadow-float)] p-1.5 z-50 origin-top-right"
+                >
+                  {/* Account Identity Summary */}
+                  <div className="px-3.5 py-3 flex items-center gap-3">
+                    <div
+                      aria-hidden="true"
+                      className="w-10 h-10 rounded-full bg-[var(--brand-50)] border border-[var(--hairline)] text-[var(--brand-700)] flex items-center justify-center font-semibold text-[13px] shrink-0"
+                    >
+                      {initials}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13.5px] font-semibold text-[var(--brand-900)] truncate leading-tight">
+                        {session.name}
+                      </p>
+                      <p className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5 leading-tight">
+                        {session.email}
+                      </p>
+                      <span className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-semibold text-[var(--brand-ink)] bg-[var(--brand-50)] px-2 py-0.5 rounded-full">
+                        <ShieldCheck className="w-3 h-3" strokeWidth={1.75} />
+                        <span>{session.role}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="my-1 border-t border-[var(--hairline)]" />
+
+                  <div className="space-y-0.5">
+                    <Link
+                      href="/admin/pengaturan"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[13px] font-medium text-[var(--brand-900)] hover:bg-[var(--surface-secondary)] transition-colors"
+                    >
+                      <Settings className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+                      <span>Pengaturan Situs &amp; Akun</span>
+                    </Link>
+
+                    <Link
+                      href="/admin/audit-log"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[13px] font-medium text-[var(--brand-900)] hover:bg-[var(--surface-secondary)] transition-colors"
+                    >
+                      <FileText className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+                      <span>Log Aktivitas Sistem</span>
+                    </Link>
+
+                    <Link
+                      href="/"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="sm:hidden flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[13px] font-medium text-[var(--brand-900)] hover:bg-[var(--surface-secondary)] transition-colors"
+                    >
+                      <ExternalLink className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+                      <span>Lihat Web Publik</span>
+                    </Link>
+                  </div>
+
+                  <div className="my-1 border-t border-[var(--hairline)]" />
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      handleLogout();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[13px] font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors text-left"
+                  >
+                    <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+                    <span>Keluar dari Portal</span>
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </header>
 
       {/* Mobile Backdrop Overlay */}
-      {sidebarOpen && (
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 bg-[#0F2E22]/45 backdrop-blur-sm z-40 md:hidden"
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Collapsed Rail Floating Tooltip (rendered outside scrollable aside so never clipped) */}
+      {sidebarCollapsed && railTooltip && (
         <div
-          onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-[#0F2E22]/45 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"
-          aria-hidden="true"
-        />
+          role="tooltip"
+          style={{ top: railTooltip.top }}
+          className="hidden md:flex fixed left-[82px] -translate-y-1/2 z-50 pointer-events-none items-center gap-2 px-3 py-1.5 rounded-[10px] bg-[var(--brand-900)] text-white text-[12.5px] font-medium shadow-[var(--shadow-float)] whitespace-nowrap"
+        >
+          <span>{railTooltip.label}</span>
+          {railTooltip.badge && (
+            <span className="px-1.5 py-0.5 rounded-full bg-white/15 text-[10.5px] font-semibold">
+              {railTooltip.badge}
+            </span>
+          )}
+        </div>
       )}
 
       {/* Main Admin Body */}
       <div className="flex flex-1 min-h-[calc(100vh-4rem)] relative">
-        {/* Sidebar: Crisp Frost surface matching public card hierarchy */}
+        {/* Sidebar: Scrollbar-free Frost surface with smooth desktop rail collapse */}
         <aside
-          className={`fixed top-0 md:top-16 bottom-0 left-0 w-72 max-w-[85vw] bg-[var(--surface)] text-[var(--text)] z-50 md:z-30 border-r border-[var(--hairline)] p-4 flex flex-col justify-between shrink-0 transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-y-auto ${
+          aria-label="Sidebar Utama Pengelola"
+          className={`fixed top-0 md:top-16 bottom-0 left-0 bg-[var(--surface)] text-[var(--text)] z-50 md:z-30 border-r border-[var(--hairline)] flex flex-col justify-between shrink-0 overflow-y-auto no-scrollbar transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            sidebarCollapsed ? "w-72 max-w-[85vw] md:w-[72px] p-3 md:px-2.5 md:py-3" : "w-72 max-w-[85vw] md:w-[264px] p-3.5"
+          } ${
             sidebarOpen ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full md:translate-x-0"
           }`}
         >
           {/* Mobile Drawer Top Bar with Close Button */}
-          <div className="flex md:hidden items-center justify-between pb-3 mb-3 border-b border-[var(--hairline)] shrink-0">
+          <div className="flex md:hidden items-center justify-between pb-3 mb-2 border-b border-[var(--hairline)] shrink-0">
             <div className="flex items-center gap-2.5">
               <img
                 src="/media/school/logo.webp"
@@ -281,6 +475,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </span>
             </div>
             <button
+              type="button"
               onClick={() => setSidebarOpen(false)}
               className="w-9 h-9 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--bg-alt)] text-[var(--brand-900)] flex items-center justify-center transition-colors"
               aria-label="Tutup Menu"
@@ -289,10 +484,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </button>
           </div>
 
-          <nav aria-label="Navigasi Pengelola CMS" className="space-y-5 flex-1 pt-1">
+          <nav aria-label="Navigasi Pengelola CMS" className="space-y-2.5 flex-1">
             {navGroups.map((group, gIdx) => (
-              <div key={gIdx} className="space-y-1">
-                <div className="px-3 py-1 text-[12px] font-semibold text-[var(--text-secondary)]">
+              <div key={gIdx} className="space-y-0.5">
+                {sidebarCollapsed ? (
+                  gIdx > 0 && (
+                    <div
+                      aria-hidden="true"
+                      className="hidden md:block mx-auto w-6 h-[1px] bg-[var(--hairline)] my-2"
+                    />
+                  )
+                ) : null}
+                <div
+                  className={`px-3 pt-1 pb-0.5 text-[11px] font-semibold text-[var(--text-secondary)] truncate ${
+                    sidebarCollapsed ? "md:hidden" : ""
+                  }`}
+                >
                   {group.title}
                 </div>
                 {group.items.map((item) => {
@@ -303,8 +510,35 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       key={item.href}
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
+                      aria-label={item.label}
                       onClick={() => setSidebarOpen(false)}
-                      className={`relative flex items-center justify-between px-3 py-2.5 rounded-[12px] text-[13.5px] transition-colors duration-150 ${
+                      onMouseEnter={(e) => {
+                        if (sidebarCollapsed) {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          setRailTooltip({
+                            label: item.label,
+                            badge: item.badge,
+                            top: rect.top + rect.height / 2,
+                          });
+                        }
+                      }}
+                      onMouseLeave={() => setRailTooltip(null)}
+                      onFocus={(e) => {
+                        if (sidebarCollapsed) {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          setRailTooltip({
+                            label: item.label,
+                            badge: item.badge,
+                            top: rect.top + rect.height / 2,
+                          });
+                        }
+                      }}
+                      onBlur={() => setRailTooltip(null)}
+                      className={`relative flex items-center h-[35px] rounded-[10px] text-[13px] transition-colors duration-150 ${
+                        sidebarCollapsed
+                          ? "justify-between px-3 md:justify-center md:px-0 md:w-11 md:mx-auto"
+                          : "justify-between px-3"
+                      } ${
                         isActive
                           ? "bg-[var(--brand-50)] text-[var(--brand-700)] font-semibold"
                           : "text-[var(--text-secondary)] font-medium hover:bg-[var(--surface-secondary)] hover:text-[var(--brand-900)]"
@@ -313,28 +547,46 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       {isActive && (
                         <span
                           aria-hidden="true"
-                          className="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] rounded-full bg-[var(--brand-600)]"
+                          className={`absolute left-0 top-2 bottom-2 w-[2.5px] rounded-full bg-[var(--brand-600)] ${
+                            sidebarCollapsed ? "md:hidden" : ""
+                          }`}
                         />
                       )}
-                      <div className="flex items-center gap-2.5 truncate">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <Icon
-                          className={`w-4 h-4 shrink-0 ${
+                          className={`w-[17px] h-[17px] shrink-0 ${
                             isActive ? "text-[var(--brand-600)]" : "text-[var(--text-secondary)]"
                           }`}
-                          strokeWidth={1.5}
+                          strokeWidth={1.6}
                         />
-                        <span className="truncate">{item.label}</span>
-                      </div>
-                      {item.badge && (
                         <span
-                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                            isActive
-                              ? "bg-white text-[var(--brand-700)] border border-[var(--hairline)]"
-                              : "bg-[var(--surface-secondary)] text-[var(--brand-ink)]"
+                          className={`truncate whitespace-nowrap ${
+                            sidebarCollapsed ? "md:hidden" : ""
                           }`}
                         >
-                          {item.badge}
+                          {item.label}
                         </span>
+                      </div>
+                      {item.badge && (
+                        <>
+                          <span
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                              sidebarCollapsed ? "md:hidden" : ""
+                            } ${
+                              isActive
+                                ? "bg-white text-[var(--brand-700)] border border-[var(--hairline)]"
+                                : "bg-[var(--surface-secondary)] text-[var(--brand-ink)]"
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                          {sidebarCollapsed && (
+                            <span
+                              aria-hidden="true"
+                              className="hidden md:block absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-[var(--brand-600)]"
+                            />
+                          )}
+                        </>
                       )}
                     </Link>
                   );
@@ -343,13 +595,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             ))}
           </nav>
 
-          <div className="pt-4 mt-4 border-t border-[var(--hairline)] shrink-0">
-            <div className="p-3.5 bg-[var(--surface-secondary)] rounded-[16px] border border-[var(--hairline)] space-y-1">
+          <div className="pt-3 mt-3 border-t border-[var(--hairline)] shrink-0">
+            {sidebarCollapsed ? (
+              <div
+                onMouseEnter={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setRailTooltip({
+                    label: "Proteksi Sesi & WAF Aktif (24/7)",
+                    top: rect.top + rect.height / 2,
+                  });
+                }}
+                onMouseLeave={() => setRailTooltip(null)}
+                className="hidden md:flex w-11 h-9 mx-auto rounded-[10px] bg-[var(--surface-secondary)] border border-[var(--hairline)] items-center justify-center text-[var(--brand-700)]"
+              >
+                <ShieldCheck className="w-4 h-4" strokeWidth={1.6} />
+              </div>
+            ) : null}
+            <div
+              className={`px-3 py-2.5 bg-[var(--surface-secondary)] rounded-[14px] border border-[var(--hairline)] space-y-0.5 ${
+                sidebarCollapsed ? "md:hidden" : ""
+              }`}
+            >
               <div className="flex items-center gap-1.5 text-[var(--brand-700)] text-[12px] font-semibold">
-                <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                 <span>Proteksi Sesi &amp; WAF Aktif</span>
               </div>
-              <p className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed">
+              <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
                 Audit aktivitas dan penyaringan lalu lintas berjalan otomatis 24/7.
               </p>
             </div>
@@ -357,7 +628,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </aside>
 
         {/* Content Area matched cleanly to public landing page --bg */}
-        <main className="flex-1 md:ml-72 w-full min-w-0 max-w-full p-4 sm:p-8 pt-20 sm:pt-24 bg-[var(--bg)] min-h-screen">
+        <main
+          className={`flex-1 w-full min-w-0 max-w-full p-4 sm:p-8 pt-20 sm:pt-24 bg-[var(--bg)] min-h-screen transition-[margin-left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            sidebarCollapsed ? "md:ml-[72px]" : "md:ml-[264px]"
+          }`}
+        >
           <motion.div
             key={pathname}
             initial={{ opacity: 0, y: 8 }}
