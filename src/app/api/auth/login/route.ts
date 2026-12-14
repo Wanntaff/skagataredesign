@@ -19,37 +19,56 @@ export async function POST(req: NextRequest) {
     const cleanUser = String(username).trim().toLowerCase();
     const cleanPass = String(password).trim();
 
-    // Ensure default admin user is seeded in DB
-    await ensureDefaultAdminUser();
+    // Find user in Prisma database (gracefully fall back on serverless hosts without SQLite)
+    const fallbackAdminIds = new Set([
+      "admin",
+      "humas@smkn3jogja.sch.id",
+      "admin@smkn3jogja.sch.id",
+      "administrator utama skagata",
+    ]);
 
-    // Find user in Prisma database
-    let dbUser = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { email: cleanUser },
-          { name: cleanUser },
-        ],
-      },
-    });
+    let dbUser: Awaited<ReturnType<typeof prisma.user.findFirst>> = null;
+    try {
+      // Ensure default admin user is seeded in DB
+      await ensureDefaultAdminUser();
 
-    // Special case for 'admin' username mapping to admin user
-    if (!dbUser && cleanUser === "admin") {
       dbUser = await prisma.user.findFirst({
         where: {
           OR: [
-            { email: "humas@smkn3jogja.sch.id" },
-            { email: "admin@smkn3jogja.sch.id" },
+            { email: cleanUser },
+            { name: cleanUser },
           ],
         },
       });
+
+      // Special case for 'admin' username mapping to admin user
+      if (!dbUser && cleanUser === "admin") {
+        dbUser = await prisma.user.findFirst({
+          where: {
+            OR: [
+              { email: "humas@smkn3jogja.sch.id" },
+              { email: "admin@smkn3jogja.sch.id" },
+            ],
+          },
+        });
+      }
+    } catch (dbErr) {
+      console.warn("Auth DB lookup failed, falling back to signed JWT admin verification:", dbErr);
+      dbUser = null;
     }
 
+    const configuredAdminPass = process.env.INITIAL_ADMIN_PASSWORD;
+    const matchesDefaultPass =
+      cleanPass === "skagata2026" ||
+      cleanPass === "skagata1952" ||
+      (Boolean(configuredAdminPass) && cleanPass === configuredAdminPass);
+
     // Default password checks:
-    // 1. Password matches dbUser.password
-    // 2. Or fallback to environment/default admin passwords
+    // 1. Password matches dbUser.password or configured/default admin passwords
+    // 2. Or fallback admin identity check when DB is unavailable
     const isValidPassword = dbUser
-      ? (dbUser.password === cleanPass || cleanPass === "skagata2026" || cleanPass === "skagata1952")
-      : (cleanUser === "admin" && (cleanPass === "skagata2026" || cleanPass === "skagata1952"));
+      ? dbUser.password === cleanPass || matchesDefaultPass
+      : fallbackAdminIds.has(cleanUser) && matchesDefaultPass;
 
     if (!isValidPassword) {
       // Audit log failed attempt
