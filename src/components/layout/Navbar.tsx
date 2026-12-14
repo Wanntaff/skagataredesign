@@ -81,6 +81,16 @@ export default function Navbar({
   const [openPanel, setOpenPanel] = useState<PanelKey>(null);
   const [hoveredKey, setHoveredKey] = useState<NavKey | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isPastScrollThreshold, setIsPastScrollThreshold] = useState(false);
+  const [isPointerInside, setIsPointerInside] = useState(false);
+  const [isFocusWithinNav, setIsFocusWithinNav] = useState(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(false);
+  const [activeProgressDot, setActiveProgressDot] = useState(0);
+  const [capsuleBounds, setCapsuleBounds] = useState<{
+    full: number;
+    compact: number;
+    dotsOffsetX: number;
+  } | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [navMode, setNavMode] = useState<NavMode>("auto");
   const [indicatorY, setIndicatorY] = useState<number>(37);
@@ -96,6 +106,7 @@ export default function Navbar({
   }>({ x: 0, visible: false });
 
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const collapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openPanelRef = useRef<PanelKey>(null);
   const hoverOpenedRef = useRef<{ key: PanelKey; at: number }>({ key: null, at: 0 });
   const navContainerRef = useRef<HTMLDivElement>(null);
@@ -200,6 +211,8 @@ export default function Navbar({
     if (!barEl || typeof window === "undefined") return;
 
     const vw = window.innerWidth;
+    const isDesktop = vw >= 1224;
+    setIsDesktopViewport(isDesktop);
     const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const envSig = `${vw}|${rootPx.toFixed(2)}`;
 
@@ -212,51 +225,50 @@ export default function Navbar({
     }
 
     const resolvedVisual: "full" | "hamburger" =
-      navMode === "hamburger" || (navMode === "auto" && vw < 1224)
+      navMode === "hamburger" || (navMode === "auto" && !isDesktop)
         ? "hamburger"
         : "full";
 
     if (resolvedVisual !== "hamburger" && navEl && navEl.offsetParent !== null) {
+      const containerEl = navContainerRef.current;
+      const containerW = containerEl ? containerEl.clientWidth : barEl.clientWidth;
       const cs = getComputedStyle(barEl);
       const minBrandGap = parseFloat(cs.getPropertyValue("--nav-gap-min-brand")) || 40;
       const minActionsGap = parseFloat(cs.getPropertyValue("--nav-gap-min-actions")) || 32;
+      const inset = parseFloat(cs.getPropertyValue("--nav-inset")) || 12;
 
-      const brandColRect = brandLinkRef.current?.getBoundingClientRect();
-      const brandTextRect = brandTextRef.current?.getBoundingClientRect();
-      const navRect = navEl.getBoundingClientRect();
-      const actionsRect = actionsRef.current?.getBoundingClientRect();
-      const searchBtnRect = barEl
-        .querySelector<HTMLElement>('button[aria-label="Cari informasi sekolah"]')
-        ?.getBoundingClientRect();
+      const brandW = brandLinkRef.current?.getBoundingClientRect().width || 0;
+      const navW = navEl.scrollWidth;
+      const actionsW = actionsRef.current?.getBoundingClientRect().width || 0;
+      const dotsSlotW = 54;
+      const dotsReserveGap = 28;
+      const computedCompact = Math.min(
+        containerW,
+        Math.ceil(inset * 2 + brandW + dotsReserveGap * 2 + dotsSlotW + actionsW)
+      );
+      const dotsOffsetX = Math.round(((brandW - actionsW) / 2) * 10) / 10;
+      setCapsuleBounds((prev) =>
+        prev &&
+        Math.abs(prev.full - containerW) < 1 &&
+        Math.abs(prev.compact - computedCompact) < 1 &&
+        Math.abs(prev.dotsOffsetX - dotsOffsetX) < 0.5
+          ? prev
+          : { full: containerW, compact: computedCompact, dotsOffsetX }
+      );
 
       const navItems = Array.from(navEl.querySelectorAll<HTMLElement>("a, button"));
-      const firstLabelRect = navItems[0]?.querySelector("span")?.getBoundingClientRect();
-      const lastItem = navItems[navItems.length - 1];
-      const lastRightEl = lastItem?.querySelector("svg") || lastItem?.querySelector("span");
-      const lastVisibleRight = lastRightEl?.getBoundingClientRect().right;
-
       const navOverflows =
-        navEl.scrollWidth > navEl.clientWidth + 1 ||
+        navW > Math.max(0, containerW - inset * 2) ||
         navItems.some((item) => {
           const sp = item.querySelector("span");
           return sp ? sp.getBoundingClientRect().height > rootPx * 1.65 : false;
         });
 
-      const brandTooClose =
-        brandTextRect && firstLabelRect
-          ? firstLabelRect.left - brandTextRect.right < minBrandGap - 1
-          : false;
-
-      const actionsLeftEdge = searchBtnRect ? searchBtnRect.left : actionsRect?.left;
-      const actionsTooClose =
-        lastVisibleRight !== undefined && actionsLeftEdge !== undefined
-          ? actionsLeftEdge - lastVisibleRight < minActionsGap - 1
-          : false;
-
-      const colCollides =
-        Boolean(brandColRect && brandColRect.right > navRect.left - 1) ||
-        Boolean(actionsRect && navRect.right > actionsRect.left - 1) ||
-        barEl.scrollWidth > barEl.clientWidth + 1;
+      const availBrandGap = containerW / 2 - navW / 2 - inset - brandW;
+      const availActionsGap = containerW / 2 - navW / 2 - inset - actionsW;
+      const brandTooClose = availBrandGap < minBrandGap - 1;
+      const actionsTooClose = availActionsGap < minActionsGap - 1;
+      const colCollides = availBrandGap < 0 || availActionsGap < 0;
 
       if (navOverflows || brandTooClose || actionsTooClose || colCollides) {
         closePanel();
@@ -288,7 +300,7 @@ export default function Navbar({
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => evaluateNavSafety());
-      if (barRef.current) ro.observe(barRef.current);
+      if (navContainerRef.current) ro.observe(navContainerRef.current);
       if (navListRef.current) ro.observe(navListRef.current);
       if (document.documentElement) ro.observe(document.documentElement);
     }
@@ -357,13 +369,31 @@ export default function Navbar({
   };
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 12);
+    const syncScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 12);
+      setIsPastScrollThreshold((prev) => {
+        if (y > 130) return true;
+        if (y < 70) return false;
+        return prev;
+      });
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const ratio = Math.max(0, Math.min(1, y / maxScroll));
+      const dotIdx = Math.min(4, Math.floor(ratio * 4.999));
+      setActiveProgressDot((prev) => (prev === dotIdx ? prev : dotIdx));
     };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    syncScroll();
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    window.addEventListener("resize", syncScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", syncScroll);
+      window.removeEventListener("resize", syncScroll);
+      if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     closePanel();
@@ -481,10 +511,53 @@ export default function Navbar({
     paddingRight: "var(--nav-link-px)",
   };
 
+  const isDesktopCompact =
+    navMode === "auto" &&
+    isDesktopViewport &&
+    !prefersReducedMotion &&
+    isPastScrollThreshold &&
+    !isPointerInside &&
+    !isFocusWithinNav &&
+    openPanel === null;
+
+  const isMobileScrolled =
+    (!isDesktopViewport || navMode === "hamburger") && isScrolled;
+
   const isActiveIndicatorVisible =
     activeKey !== null &&
     activeIndicator.measured &&
-    openPanel !== activeKey;
+    openPanel !== activeKey &&
+    !isDesktopCompact;
+
+  const handleContainerPointerEnter = () => {
+    if (collapseTimerRef.current) {
+      clearTimeout(collapseTimerRef.current);
+      collapseTimerRef.current = null;
+    }
+    setIsPointerInside(true);
+  };
+
+  const handleContainerPointerLeave = () => {
+    if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+    collapseTimerRef.current = setTimeout(() => {
+      setIsPointerInside(false);
+    }, 180);
+  };
+
+  const handleContainerFocusCapture = () => {
+    if (collapseTimerRef.current) {
+      clearTimeout(collapseTimerRef.current);
+      collapseTimerRef.current = null;
+    }
+    setIsFocusWithinNav(true);
+  };
+
+  const handleContainerBlurCapture = (e: React.FocusEvent<HTMLDivElement>) => {
+    const nextTarget = e.relatedTarget as Node | null;
+    if (!nextTarget || !navContainerRef.current?.contains(nextTarget)) {
+      setIsFocusWithinNav(false);
+    }
+  };
 
   return (
     <header
@@ -493,13 +566,27 @@ export default function Navbar({
     >
       <div
         ref={navContainerRef}
-        className="relative mx-auto pointer-events-auto"
+        onMouseEnter={handleContainerPointerEnter}
+        onMouseLeave={handleContainerPointerLeave}
+        onFocusCapture={handleContainerFocusCapture}
+        onBlurCapture={handleContainerBlurCapture}
+        className={`nav-layout-anchor relative mx-auto ${
+          isDesktopCompact ? "pointer-events-none" : "pointer-events-auto"
+        }`}
         style={{ width: "min(var(--nav-max), calc(100% - 32px))" }}
       >
         <div
           ref={barRef}
           data-nav-mode={navMode}
-          className={`nav-bar-pill rounded-full transition-[background-color,box-shadow,border-color] duration-200 ${
+          data-nav-compact={isDesktopCompact ? "true" : "false"}
+          data-nav-mobile-scrolled={isMobileScrolled ? "true" : "false"}
+          style={{
+            maxWidth:
+              isDesktopViewport && navMode === "auto" && capsuleBounds
+                ? `${isDesktopCompact ? capsuleBounds.compact : capsuleBounds.full}px`
+                : "100%",
+          }}
+          className={`nav-bar-pill pointer-events-auto rounded-full ${
             isScrolled
               ? "liquid-glass-nav liquid-glass-nav-scrolled shadow-[var(--shadow-float)]"
               : "liquid-glass-nav shadow-[var(--shadow-sm)]"
@@ -766,6 +853,25 @@ export default function Navbar({
               </Link>
             )}
           </nav>
+
+          {/* Compact Scroll Orientation Dots (visible only when scrolled desktop capsule contracts) */}
+          <div
+            aria-hidden="true"
+            className="nav-compact-dots"
+            style={{
+              left: capsuleBounds
+                ? `calc(50% + ${capsuleBounds.dotsOffsetX}px)`
+                : "50%",
+            }}
+          >
+            {[0, 1, 2, 3, 4].map((dotIdx) => (
+              <span
+                key={dotIdx}
+                data-active={activeProgressDot === dotIdx ? "true" : "false"}
+                className="nav-compact-dot"
+              />
+            ))}
+          </div>
 
           {/* Right Column: Actions (40px Search + 12px + 40px SPMB Pill | Hamburger 40px) */}
           <div ref={actionsRef} className="nav-actions-col flex items-center shrink-0">

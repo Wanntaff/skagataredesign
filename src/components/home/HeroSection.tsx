@@ -356,26 +356,32 @@ export default function HeroSection({
     if (!sectionEl) return;
 
     const syncNavGeometry = () => {
+      const anchor =
+        document.querySelector<HTMLElement>(".nav-layout-anchor") ||
+        document.querySelector<HTMLElement>(".nav-bar-pill");
       const pill = document.querySelector<HTMLElement>(".nav-bar-pill");
-      if (!pill) return;
-      const pillRect = pill.getBoundingClientRect();
-      const logoImg =
-        pill.querySelector<HTMLElement>('a[href="/"] img') ||
-        pill.querySelector<HTMLElement>(".nav-brand-col");
-      const logoRect = logoImg?.getBoundingClientRect();
+      if (!anchor || !pill) return;
+      const anchorRect = anchor.getBoundingClientRect();
+      const isCompactNav = pill.getAttribute("data-nav-compact") === "true";
       const isDesktopNow = window.innerWidth >= 900;
 
-      sectionEl.style.setProperty("--hero-edge", `${pillRect.left}px`);
-      sectionEl.style.setProperty("--hero-width", `${pillRect.width}px`);
-      sectionEl.style.setProperty("--hero-nav-bottom", `${pillRect.bottom}px`);
-      if (logoRect) {
-        const offset = isDesktopNow
-          ? Math.max(8, Math.round(logoRect.left - pillRect.left))
-          : Math.max(16, Math.round(logoRect.left));
-        sectionEl.style.setProperty("--hero-pad-x", `${offset}px`);
+      sectionEl.style.setProperty("--hero-edge", `${anchorRect.left}px`);
+      sectionEl.style.setProperty("--hero-width", `${anchorRect.width}px`);
+      sectionEl.style.setProperty("--hero-nav-bottom", `${anchorRect.bottom}px`);
+      if (!isCompactNav) {
+        const logoImg =
+          pill.querySelector<HTMLElement>('a[href="/"] img') ||
+          pill.querySelector<HTMLElement>(".nav-brand-col");
+        const logoRect = logoImg?.getBoundingClientRect();
+        if (logoRect) {
+          const offset = isDesktopNow
+            ? Math.max(8, Math.round(logoRect.left - anchorRect.left))
+            : Math.max(16, Math.round(logoRect.left));
+          sectionEl.style.setProperty("--hero-pad-x", `${offset}px`);
+        }
       }
       if (activePhoto) {
-        const stageW = Math.max(1, pillRect.width);
+        const stageW = Math.max(1, anchorRect.width);
         const capDesktop = activePhoto.width / stageW;
         const requestedPush = activeMotion?.push ?? 1.16;
         const boundedPush = Math.max(1, Math.min(requestedPush, capDesktop));
@@ -412,8 +418,10 @@ export default function HeroSection({
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(syncNavGeometry);
-      const pill = document.querySelector<HTMLElement>(".nav-bar-pill");
-      if (pill) ro.observe(pill);
+      const anchor =
+        document.querySelector<HTMLElement>(".nav-layout-anchor") ||
+        document.querySelector<HTMLElement>(".nav-bar-pill");
+      if (anchor) ro.observe(anchor);
       ro.observe(document.documentElement);
     }
     window.addEventListener("resize", syncNavGeometry, { passive: true });
