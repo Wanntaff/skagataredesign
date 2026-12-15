@@ -414,58 +414,58 @@ export default function VisitorsSecurityPage() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="admin-card p-5 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[var(--surface-secondary)] border border-[var(--hairline)] text-[var(--brand-ink)] flex items-center justify-center shrink-0">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="admin-card p-4 sm:p-5 h-full flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--surface-secondary)] border border-[var(--hairline)] text-[var(--brand-ink)] flex items-center justify-center shrink-0">
             <Globe className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <div className="min-w-0">
-            <div className="text-[13px] font-medium text-[var(--text-secondary)]">
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] sm:text-[13px] font-medium text-[var(--text-secondary)] truncate">
               Total Log Kunjungan
             </div>
-            <div className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-[var(--brand-900)] tabular-nums leading-tight mt-0.5">
+            <div className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[var(--brand-900)] tabular-nums leading-tight mt-0.5">
               {stats.totalVisits}
             </div>
           </div>
         </div>
 
-        <div className="admin-card p-5 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[var(--surface-secondary)] border border-[var(--hairline)] text-[var(--brand-ink)] flex items-center justify-center shrink-0">
+        <div className="admin-card p-4 sm:p-5 h-full flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--surface-secondary)] border border-[var(--hairline)] text-[var(--brand-ink)] flex items-center justify-center shrink-0">
             <Layers className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <div className="min-w-0">
-            <div className="text-[13px] font-medium text-[var(--text-secondary)]">
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] sm:text-[13px] font-medium text-[var(--text-secondary)] truncate">
               IP Unik Terdeteksi
             </div>
-            <div className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-[var(--brand-900)] tabular-nums leading-tight mt-0.5">
+            <div className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[var(--brand-900)] tabular-nums leading-tight mt-0.5">
               {stats.uniqueIps}
             </div>
           </div>
         </div>
 
-        <div className="admin-card p-5 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#FEF3C7]/60 border border-[#F59E0B]/25 text-[#B45309] flex items-center justify-center shrink-0">
+        <div className="admin-card p-4 sm:p-5 h-full flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#FEF3C7]/60 border border-[#F59E0B]/25 text-[#B45309] flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <div className="min-w-0">
-            <div className="text-[13px] font-medium text-[var(--text-secondary)]">
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] sm:text-[13px] font-medium text-[var(--text-secondary)] truncate">
               Lalu Lintas Anomali
             </div>
-            <div className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-[var(--brand-900)] tabular-nums leading-tight mt-0.5">
+            <div className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[var(--brand-900)] tabular-nums leading-tight mt-0.5">
               {stats.suspiciousCount}
             </div>
           </div>
         </div>
 
-        <div className="admin-card p-5 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center shrink-0">
+        <div className="admin-card p-4 sm:p-5 h-full flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center shrink-0">
             <Ban className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <div className="min-w-0">
-            <div className="text-[13px] font-medium text-[var(--text-secondary)]">
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] sm:text-[13px] font-medium text-[var(--text-secondary)] truncate">
               IP Diblokir Permanen
             </div>
-            <div className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-[#B91C1C] tabular-nums leading-tight mt-0.5">
+            <div className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[#B91C1C] tabular-nums leading-tight mt-0.5">
               {blockedIps.length}
             </div>
           </div>
@@ -475,8 +475,8 @@ export default function VisitorsSecurityPage() {
       {/* Main Tabs & Search Filter */}
       <div className="admin-card overflow-hidden">
         {/* Navigation Bar inside card */}
-        <div className="border-b border-[var(--hairline)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="admin-segmented max-w-full">
+        <div className="border-b border-[var(--hairline)] p-4 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+          <div className="admin-segmented max-w-full shrink-0">
             <button
               type="button"
               data-active={activeTab === "visitors"}
@@ -497,9 +497,9 @@ export default function VisitorsSecurityPage() {
           </div>
 
           {activeTab === "visitors" && (
-            <div className="flex flex-wrap items-center gap-2.5 w-full xl:w-auto justify-between xl:justify-end">
+            <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 w-full lg:w-auto lg:flex-1 justify-between lg:justify-end min-w-0">
               {/* Filter Pills */}
-              <div className="admin-segmented max-w-full">
+              <div className="admin-segmented max-w-full shrink-0">
                 {(
                   [
                     { id: "all", label: "Semua" },
@@ -521,9 +521,9 @@ export default function VisitorsSecurityPage() {
               </div>
 
               {/* Search Box */}
-              <div className="relative flex-1 sm:flex-initial min-w-[200px]">
+              <div className="relative flex-1 min-w-[155px] max-w-full lg:max-w-[260px]">
                 <Search
-                  className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] pointer-events-none"
+                  className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] pointer-events-none"
                   strokeWidth={1.5}
                 />
                 <input
@@ -531,7 +531,7 @@ export default function VisitorsSecurityPage() {
                   placeholder="Cari IP, url, browser..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="admin-input pl-9 w-full sm:w-56"
+                  className="admin-input pl-9 w-full"
                 />
               </div>
             </div>

@@ -2740,15 +2740,15 @@ html.reveal-ready .reveal-card.reveal-settled {
   background-color: var(--surface-secondary);
   border: 1px solid var(--hairline);
   border-radius: 14px;
-  padding: 4px;
-  gap: 3px;
+  padding: 3px;
+  gap: 2px;
 }
 
 .admin-segmented-item {
-  min-height: 32px;
-  padding: 0 0.85rem;
+  min-height: 30px;
+  padding: 0 0.7rem;
   border-radius: 10px;
-  font-size: 0.8125rem;
+  font-size: 0.785rem;
   font-weight: 600;
   color: var(--text-secondary);
   white-space: nowrap;

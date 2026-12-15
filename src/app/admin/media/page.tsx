@@ -245,43 +245,43 @@ export default function AdminMediaPage() {
       />
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Total File Media</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Total File Media</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">{mediaList.length}</span>
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">{mediaList.length}</span>
             <span className="text-[12px] text-[var(--text-secondary)]">File</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Tersedia di Server</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block truncate">Tersedia di Server</span>
         </div>
 
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Kapasitas Penyimpanan</span>
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Kapasitas Penyimpanan</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">{totalMB}</span>
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">{totalMB}</span>
             <span className="text-[12px] text-[var(--text-secondary)]">MB Terpakai</span>
           </div>
-          <span className="text-[12px] text-[var(--brand-ink)] tabular-nums mt-1.5 block">{totalKB} KB Total Data</span>
+          <span className="text-[12px] text-[var(--brand-ink)] tabular-nums mt-1.5 block truncate">{totalKB} KB Total Data</span>
         </div>
 
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Format Terdaftar</span>
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Format Terdaftar</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-semibold text-[22px] sm:text-[24px] tracking-[-0.02em] text-[var(--brand-900)] truncate">
               {formatSummary}
             </span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Dari {mediaList.length} file terindeks</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block truncate">Dari {mediaList.length} file terindeks</span>
         </div>
 
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Kelengkapan Alt &amp; Kategori</span>
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Kelengkapan Alt &amp; Kategori</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">
               {altFilledCount}/{mediaList.length}
             </span>
           </div>
-          <span className="text-[12px] text-[var(--brand-ink)] mt-1.5 block tabular-nums">
+          <span className="text-[12px] text-[var(--brand-ink)] mt-1.5 block tabular-nums truncate">
             {activeCategoryCount} Kategori terpakai
           </span>
         </div>

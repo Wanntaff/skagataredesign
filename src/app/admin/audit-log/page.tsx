@@ -152,47 +152,47 @@ export default function AdminAuditLogPage() {
       />
 
       {/* Metric Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Total Log Terekam</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Total Log Terekam</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">{total}</span>
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">{total}</span>
             <span className="text-[12px] text-[var(--text-secondary)]">Entri</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block tabular-nums">Ditampilkan: {logs.length} entri</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block tabular-nums truncate">Ditampilkan: {logs.length} entri</span>
         </div>
 
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Sesi Login</span>
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Sesi Login</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">
               {logs.filter((l) => l.action === "LOGIN").length}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Sesi</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Riwayat masuk akun</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block truncate">Riwayat masuk akun</span>
         </div>
 
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Perubahan Data</span>
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Perubahan Data</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">
               {logs.filter((l) => ["CREATE", "UPDATE", "SETTINGS_CHANGE"].includes(l.action)).length}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Modifikasi</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Tambah &amp; perbarui</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block truncate">Tambah &amp; perbarui</span>
         </div>
 
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Aksi Penghapusan</span>
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Aksi Penghapusan</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[#B91C1C]">
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[#B91C1C]">
               {logs.filter((l) => ["DELETE", "MEDIA_DELETE", "CLEAR_LOGS"].includes(l.action)).length}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Aksi</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Hapus data &amp; media</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block truncate">Hapus data &amp; media</span>
         </div>
       </div>
 

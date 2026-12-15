@@ -233,47 +233,47 @@ export default function AdminOrganisasiPage() {
       />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Total Posisi Bagan</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Total Posisi Bagan</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">{nodes.length}</span>
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">{nodes.length}</span>
             <span className="text-[12px] text-[var(--text-secondary)]">Pejabat</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Tersimpan di DB</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block truncate">Tersimpan di DB</span>
         </div>
 
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Pimpinan &amp; Wakasek</span>
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Pimpinan &amp; Wakasek</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">
               {nodes.filter((n) => n.level <= 2).length}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Posisi</span>
           </div>
-          <span className="text-[12px] text-[var(--brand-ink)] mt-1.5 block">Level 1 &amp; 2 Manajerial</span>
+          <span className="text-[12px] text-[var(--brand-ink)] mt-1.5 block truncate">Level 1 &amp; 2 Manajerial</span>
         </div>
 
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Ketua Jurusan (Kaprogli)</span>
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Ketua Jurusan (Kaprogli)</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">
               {nodes.filter((n) => n.level === 3).length}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Konsentrasi</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Level 3 Vokasi</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block truncate">Level 3 Vokasi</span>
         </div>
 
-        <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Unit Pelaksana Khusus</span>
+        <div className="admin-card p-4 sm:p-5 h-full flex flex-col justify-between min-w-0">
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)] truncate">Unit Pelaksana Khusus</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">
+            <span className="font-semibold text-[24px] sm:text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">
               {nodes.filter((n) => n.level === 4).length}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Unit</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">BKK, Perpustakaan, Taruna</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block truncate">BKK, Perpustakaan, Taruna</span>
         </div>
       </div>
 
