@@ -260,9 +260,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col antialiased">
-      {/* Admin Top Header: Aligned flush beside the full-height sidebar on desktop */}
+      {/* Admin Top Header: Clean calm workspace bar clearly separated from the white sidebar column */}
       <header
-        className={`fixed top-0 right-0 left-0 h-16 bg-[var(--nav-glass-scrolled)] text-white border-b border-white/15 px-4 sm:px-6 flex items-center justify-between md:justify-end z-30 transition-[left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`fixed top-0 right-0 left-0 h-16 bg-[#F1F7F4]/95 backdrop-blur-md text-[var(--brand-900)] border-b border-[var(--hairline)] px-4 sm:px-6 flex items-center justify-between md:justify-end z-30 transition-[left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           sidebarCollapsed ? "md:left-[72px]" : "md:left-[276px]"
         }`}
       >
@@ -270,7 +270,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
-          className="md:hidden w-11 h-11 -ml-1 rounded-full flex items-center justify-center hover:bg-white/15 active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="md:hidden w-11 h-11 -ml-1 rounded-full flex items-center justify-center hover:bg-[var(--surface)] active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-600)]"
           aria-label="Buka Sidebar Navigasi"
         >
           <img
@@ -278,49 +278,49 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             alt="Logo SMK Negeri 3 Yogyakarta"
             width={38}
             height={38}
-            className="w-[38px] h-[38px] object-contain shrink-0 rounded-full ring-1 ring-white/35"
+            className="w-[38px] h-[38px] object-contain shrink-0 rounded-full ring-1 ring-[var(--hairline)] bg-white"
           />
         </button>
 
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <Link
             href="/"
-            className="hidden sm:inline-flex items-center gap-1.5 text-[13px] font-medium text-white bg-white/15 hover:bg-white/25 px-3.5 h-9 rounded-full border border-white/20 transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--brand-900)] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] px-3.5 h-9 rounded-full border border-[var(--hairline)] shadow-[var(--shadow-sm)] transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <ArrowLeft className="w-3.5 h-3.5 text-[var(--brand-700)]" strokeWidth={1.6} />
             <span>Lihat Web Publik</span>
           </Link>
 
           {/* Profile Trigger & Account Dropdown */}
-          <div ref={profileMenuRef} className="relative pl-1 sm:pl-2.5 sm:border-l sm:border-white/20">
+          <div ref={profileMenuRef} className="relative pl-1 sm:pl-2.5 sm:border-l sm:border-[var(--hairline)]">
             <button
               type="button"
               onClick={() => setProfileMenuOpen((prev) => !prev)}
               aria-haspopup="menu"
               aria-expanded={profileMenuOpen}
               aria-label="Menu Akun Pengelola"
-              className={`group flex items-center gap-2.5 rounded-full py-1 px-1.5 sm:pl-3 sm:pr-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
-                profileMenuOpen ? "bg-white/20" : "hover:bg-white/15"
+              className={`group flex items-center gap-2.5 rounded-full py-1 px-1.5 sm:pl-3 sm:pr-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-600)] ${
+                profileMenuOpen ? "bg-[var(--surface)] shadow-[var(--shadow-sm)]" : "hover:bg-white/80"
               }`}
             >
               <div className="hidden sm:flex flex-col text-right min-w-0">
-                <span className="font-semibold text-white text-[13px] leading-tight truncate max-w-[180px]">
+                <span className="font-semibold text-[var(--brand-900)] text-[13px] leading-tight truncate max-w-[180px]">
                   {session.name}
                 </span>
-                <span className="text-[11px] text-white/80 leading-tight mt-0.5 truncate max-w-[180px]">
+                <span className="text-[11px] text-[var(--text-secondary)] leading-tight mt-0.5 truncate max-w-[180px]">
                   {session.email}
                 </span>
               </div>
 
               <div
                 aria-hidden="true"
-                className="w-9 h-9 rounded-full bg-white text-[var(--brand-700)] flex items-center justify-center font-semibold text-[12px] shadow-sm shrink-0"
+                className="w-9 h-9 rounded-full bg-[var(--brand-600)] text-white flex items-center justify-center font-semibold text-[12px] shadow-sm shrink-0"
               >
                 {initials}
               </div>
 
               <ChevronDown
-                className={`w-3.5 h-3.5 text-white/85 transition-transform duration-200 shrink-0 ${
+                className={`w-3.5 h-3.5 text-[var(--text-secondary)] transition-transform duration-200 shrink-0 ${
                   profileMenuOpen ? "rotate-180" : ""
                 }`}
                 strokeWidth={1.75}
@@ -462,8 +462,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             sidebarOpen ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full md:translate-x-0"
           }`}
         >
-          {/* Sidebar Own 64px Top Header: School Logo on left (click to open) + Collapse control inside on right */}
-          <div className="h-16 bg-[var(--nav-glass-scrolled)] text-white border-b border-white/15 flex items-center justify-between pl-[14px] pr-3 shrink-0">
+          {/* Sidebar Own 64px Top Header: Uniform crisp surface matching full sidebar panel */}
+          <div className="h-16 bg-[var(--surface)] border-b border-[var(--hairline)] flex items-center justify-between pl-[14px] pr-3 shrink-0">
             <button
               type="button"
               onClick={handleSchoolLogoClick}
@@ -489,7 +489,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 }
               }}
               onBlur={() => setRailTooltip(null)}
-              className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 hover:bg-white/15 active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 hover:bg-[var(--surface-secondary)] active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-600)]"
               aria-label={sidebarCollapsed ? "Buka Sidebar Navigasi" : "Dashboard Overview"}
               aria-expanded={!sidebarCollapsed}
               title={sidebarCollapsed ? "Buka Sidebar (Ctrl+B)" : "Overview Analytics"}
@@ -499,14 +499,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 alt="Logo SMK Negeri 3 Yogyakarta"
                 width={38}
                 height={38}
-                className="w-[38px] h-[38px] object-contain shrink-0 rounded-full ring-1 ring-white/35"
+                className="w-[38px] h-[38px] object-contain shrink-0 rounded-full ring-1 ring-[var(--hairline)]"
               />
             </button>
 
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden w-8 h-8 rounded-[9px] bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center shrink-0 transition-colors"
+              className="md:hidden w-8 h-8 rounded-[9px] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] border border-[var(--hairline)] text-[var(--brand-900)] flex items-center justify-center shrink-0 transition-colors"
               aria-label="Tutup Sidebar"
             >
               <X className="w-4 h-4" strokeWidth={1.7} />
@@ -516,7 +516,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               type="button"
               onClick={closeDesktopSidebar}
               tabIndex={sidebarCollapsed ? -1 : 0}
-              className={`hidden md:inline-flex w-8 h-8 rounded-[9px] bg-white/10 hover:bg-white/20 border border-white/20 text-white items-center justify-center shrink-0 transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+              className={`hidden md:inline-flex w-8 h-8 rounded-[9px] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] border border-[var(--hairline)] text-[var(--brand-900)] items-center justify-center shrink-0 transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-600)] ${
                 sidebarCollapsed ? "opacity-0 pointer-events-none scale-90" : "opacity-100 scale-100"
               }`}
               aria-label="Tutup Sidebar"
