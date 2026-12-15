@@ -600,7 +600,7 @@ export default function Navbar({
           >
             <img
               src={schoolInfo.logoUrl || "/media/school/logo.webp"}
-              alt="Logo SMK Negeri 3 Yogyakarta"
+              alt={`Logo ${schoolInfo.name || "SMK Negeri 3 Yogyakarta"}`}
               width={40}
               height={40}
               className="w-[40px] h-[40px] object-contain shrink-0 rounded-full ring-1 ring-white/30"
@@ -610,7 +610,7 @@ export default function Navbar({
               className="nav-brand-lockup whitespace-nowrap text-white"
             >
               <span className="nav-brand-primary">SKAGATA</span>
-              <span className="nav-brand-sub">SMK Negeri 3 Yogyakarta</span>
+              <span className="nav-brand-sub">{schoolInfo.name || "SMK Negeri 3 Yogyakarta"}</span>
             </span>
           </Link>
 
@@ -751,7 +751,7 @@ export default function Navbar({
               </div>
             )}
 
-            {isNavVisible("services") && (
+            {isNavVisible("pokja") && (
               <div
                 onMouseEnter={() => {
                   setHoveredKey("pokja");

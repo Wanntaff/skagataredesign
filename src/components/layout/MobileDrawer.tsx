@@ -140,7 +140,7 @@ export default function MobileDrawer({
         >
           <img
             src={schoolInfo.logoUrl || "/media/school/logo.webp"}
-            alt="Logo SMK Negeri 3 Yogyakarta"
+            alt={`Logo ${schoolInfo.name || "SMK Negeri 3 Yogyakarta"}`}
             width={36}
             height={36}
             className="w-9 h-9 object-contain shrink-0 rounded-full ring-1 ring-white/30"
@@ -150,7 +150,7 @@ export default function MobileDrawer({
               SKAGATA
             </span>
             <span className="text-[11px] font-medium tracking-[0.005em] leading-[1.15] text-white/95">
-              SMK Negeri 3 Yogyakarta
+              {schoolInfo.name || "SMK Negeri 3 Yogyakarta"}
             </span>
           </span>
         </Link>
@@ -351,7 +351,7 @@ export default function MobileDrawer({
         )}
 
         {/* Pokja & Unit Accordion */}
-        {isNavVisible("services") && (
+        {isNavVisible("pokja") && (
           <div className="border-b-[0.5px] border-white/15">
             <button
               type="button"

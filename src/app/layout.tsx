@@ -8,6 +8,8 @@ import { VisitorTracker } from "@/components/analytics/VisitorTracker";
 import { isIpBlocked } from "@/lib/security";
 import { extractSmartIp } from "@/lib/ip-detector";
 import { resolveHeroPhoto } from "@/lib/heroMedia.server";
+import { getServerCMSData } from "@/lib/server-cms";
+import { SCHOOL_INFO, SCHOOL_META_DEFAULTS } from "@/lib/data-initial";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -40,26 +42,42 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export const metadata: Metadata = {
-  title: "SMK Negeri 3 Yogyakarta – Konsisten Mencetak Teknisi Unggul (STM 2 Jetis)",
-  description:
-    "Portal Resmi SMK Negeri 3 Yogyakarta (STM 2 Jetis) - SMK Pusat Keunggulan (SMK-PK) D.I. Yogyakarta. 8 Program Keahlian, Pendidikan Berkarakter Ketarunaan, Budaya Luhur, dan Jejaring Industri Dunia.",
-  keywords: [
-    "SMKN 3 Yogyakarta",
-    "STM 2 Jetis",
-    "Skagata",
-    "SMK Pusat Keunggulan",
-    "SMK Jogja",
-    "Pendidikan Vokasi",
-    "Ketarunaan",
-    "SPMB SMKN 3 Jogja",
-  ],
-  authors: [{ name: "Tim ICT & Humas SMKN 3 Yogyakarta" }],
-  icons: {
-    icon: "/media/school/logo.webp",
-    apple: "/media/school/logo.webp",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  let schoolName = SCHOOL_INFO.name;
+  let faviconUrl = SCHOOL_INFO.faviconUrl || "/favicon.ico";
+  let logoUrl = SCHOOL_INFO.logoUrl || "/media/school/logo.webp";
+  let metaTitle = SCHOOL_META_DEFAULTS.metaTitle;
+  let metaDescription = SCHOOL_META_DEFAULTS.metaDescription;
+  let metaKeywordsRaw = SCHOOL_META_DEFAULTS.metaKeywords;
+
+  try {
+    const { data } = await getServerCMSData();
+    if (data?.schoolInfo?.name) schoolName = data.schoolInfo.name;
+    if (data?.schoolInfo?.faviconUrl) faviconUrl = data.schoolInfo.faviconUrl;
+    if (data?.schoolInfo?.logoUrl) logoUrl = data.schoolInfo.logoUrl;
+    if (data?.metaTitle) metaTitle = data.metaTitle;
+    if (data?.metaDescription) metaDescription = data.metaDescription;
+    if (data?.metaKeywords) metaKeywordsRaw = data.metaKeywords;
+  } catch {
+    // Fallback gracefully to authentic school metadata defaults
+  }
+
+  const keywords = String(metaKeywordsRaw)
+    .split(",")
+    .map((k) => k.trim())
+    .filter(Boolean);
+
+  return {
+    title: metaTitle,
+    description: metaDescription,
+    keywords,
+    authors: [{ name: `Tim ICT & Humas ${schoolName}` }],
+    icons: {
+      icon: faviconUrl,
+      apple: logoUrl,
+    },
+  };
+}
 
 export default function RootLayout({
   children,

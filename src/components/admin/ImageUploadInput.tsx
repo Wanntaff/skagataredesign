@@ -31,6 +31,7 @@ interface ImageUploadInputProps {
   placeholder?: string;
   helperText?: string;
   presets?: { label: string; url: string }[];
+  previewFit?: "cover" | "contain";
 }
 
 export default function ImageUploadInput({
@@ -41,6 +42,7 @@ export default function ImageUploadInput({
   placeholder = "https://... atau unggah dari penyimpanan",
   helperText = "Format didukung: WebP, PNG, JPG, GIF, SVG. Maksimal 5 MB.",
   presets,
+  previewFit = "cover",
 }: ImageUploadInputProps) {
   const [activeTab, setActiveTab] = useState<"upload" | "gallery" | "url">("upload");
   const [urlInput, setUrlInput] = useState(value || "");
@@ -214,33 +216,36 @@ export default function ImageUploadInput({
         </label>
 
         {/* Tab Switcher */}
-        <div className="admin-segmented w-fit max-w-full overflow-x-auto">
+        <div className="admin-segmented !grid grid-cols-3 w-full max-w-[340px]">
           <button
             type="button"
             onClick={() => handleTabChange("upload")}
             data-active={activeTab === "upload" ? "true" : "false"}
-            className="admin-segmented-item !min-h-[28px] !px-2.5 text-[12px] inline-flex items-center gap-1.5"
+            title="Unggah gambar dari perangkat"
+            className="admin-segmented-item !min-h-[30px] !px-2 text-[12px] inline-flex items-center justify-center gap-1.5 min-w-0"
           >
-            <Upload className="w-3 h-3" strokeWidth={1.5} />
-            <span>Unggah dari Storage</span>
+            <Upload className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+            <span className="truncate">Unggah</span>
           </button>
           <button
             type="button"
             onClick={() => handleTabChange("gallery")}
             data-active={activeTab === "gallery" ? "true" : "false"}
-            className="admin-segmented-item !min-h-[28px] !px-2.5 text-[12px] inline-flex items-center gap-1.5"
+            title="Pilih dari Galeri Media Server"
+            className="admin-segmented-item !min-h-[30px] !px-2 text-[12px] inline-flex items-center justify-center gap-1.5 min-w-0"
           >
-            <FolderOpen className="w-3 h-3" strokeWidth={1.5} />
-            <span>Galeri Media Server</span>
+            <FolderOpen className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+            <span className="truncate">Galeri</span>
           </button>
           <button
             type="button"
             onClick={() => handleTabChange("url")}
             data-active={activeTab === "url" ? "true" : "false"}
-            className="admin-segmented-item !min-h-[28px] !px-2.5 text-[12px] inline-flex items-center gap-1.5"
+            title="Masukkan tautan URL gambar"
+            className="admin-segmented-item !min-h-[30px] !px-2 text-[12px] inline-flex items-center justify-center gap-1.5 min-w-0"
           >
-            <LinkIcon className="w-3 h-3" strokeWidth={1.5} />
-            <span>URL</span>
+            <LinkIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+            <span className="truncate">URL</span>
           </button>
         </div>
       </div>
@@ -401,11 +406,15 @@ export default function ImageUploadInput({
       {/* Image Preview & Delete Action */}
       {value && (
         <div className="relative mt-2 p-2.5 rounded-[16px] bg-white border border-[var(--hairline)] shadow-[var(--shadow-sm)] flex items-center gap-3 overflow-hidden">
-          <div className="w-20 h-16 rounded-[12px] bg-[var(--surface-secondary)] overflow-hidden flex-shrink-0 border border-[var(--hairline)]">
+          <div
+            className={`w-20 h-16 rounded-[12px] bg-[var(--surface-secondary)] overflow-hidden flex-shrink-0 border border-[var(--hairline)] ${
+              previewFit === "contain" ? "p-1.5 flex items-center justify-center bg-white" : ""
+            }`}
+          >
             <img
               src={value}
               alt="Pratinjau Foto"
-              className="w-full h-full object-cover"
+              className={`w-full h-full ${previewFit === "contain" ? "object-contain" : "object-cover"}`}
               onError={(e) => {
                 (e.target as HTMLElement).style.display = "none";
               }}

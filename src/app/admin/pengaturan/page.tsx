@@ -16,28 +16,17 @@ import {
   Search,
 } from "lucide-react";
 import { useCMS } from "@/lib/store";
-import { VideoData } from "@/lib/data-initial";
+import {
+  VideoData,
+  NavMenuItem,
+  SCHOOL_INFO,
+  SCHOOL_META_DEFAULTS,
+  INITIAL_SOCIAL_LINKS,
+  mergeNavMenuDefaults,
+} from "@/lib/data-initial";
 import { FacebookIcon, TwitterIcon, InstagramIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 import ImageUploadInput from "@/components/admin/ImageUploadInput";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-
-interface NavMenuItem {
-  id: string;
-  label: string;
-  href: string;
-  isVisible: boolean;
-  order: number;
-}
-
-const DEFAULT_NAV_MENUS: NavMenuItem[] = [
-  { id: "home", label: "Beranda", href: "/", isVisible: true, order: 1 },
-  { id: "profile", label: "Profil", href: "/profil", isVisible: true, order: 2 },
-  { id: "majors", label: "8 Konsentrasi Keahlian", href: "/program-keahlian", isVisible: true, order: 3 },
-  { id: "news", label: "Kabar & Berita", href: "/kabar", isVisible: true, order: 4 },
-  { id: "career", label: "Bursa Kerja (BKK)", href: "/karir", isVisible: true, order: 5 },
-  { id: "services", label: "Portal Layanan", href: "/layanan", isVisible: true, order: 6 },
-  { id: "quiz", label: "Kuis Rekomendasi Jurusan", href: "/kuis-jurusan", isVisible: true, order: 7 },
-];
 
 export default function AdminPengaturanPage() {
   const {
@@ -46,16 +35,19 @@ export default function AdminPengaturanPage() {
     activeVideoId,
     videos,
     navLinks: cmsNavLinks,
+    metaTitle: cmsMetaTitle,
+    metaDescription: cmsMetaDescription,
+    metaKeywords: cmsMetaKeywords,
     updatedAt: cmsUpdatedAt,
-    updateSchoolInfo,
-    updateSocialLinks,
     updateNavLinks,
+    updateSiteSettings,
     setActiveVideoId,
     updateVideos,
     resetToDefaults,
   } = useCMS();
 
   const syncedAtRef = useRef<number>(-1);
+  const isDirtyRef = useRef<boolean>(false);
 
   const [form, setForm] = useState({
     name: schoolInfo.name,
@@ -64,13 +56,14 @@ export default function AdminPengaturanPage() {
     fax: schoolInfo.fax,
     email: schoolInfo.email,
     address: schoolInfo.address,
+    mapsUrl: schoolInfo.mapsUrl || SCHOOL_INFO.mapsUrl,
     headmaster: schoolInfo.headmaster,
-    logoUrl: "/media/school/logo.webp",
-    faviconUrl: "/favicon.ico",
+    logoUrl: schoolInfo.logoUrl || "/media/school/logo.webp",
+    faviconUrl: schoolInfo.faviconUrl || "/favicon.ico",
     mendengarUrl: schoolInfo.mendengarUrl || "https://kamimendengar.skagata.sch.id/",
-    metaTitle: "SMK Negeri 3 Yogyakarta | STM 2 Jetis Unggul & Berkarakter",
-    metaDescription: "Website resmi SMK Negeri 3 Yogyakarta (STM 2 Jetis). Konsisten mencetak teknisi unggul berstandar industri dengan 8 konsentrasi keahlian.",
-    metaKeywords: "SMK Negeri 3 Yogyakarta, STM 2 Jetis, SMKN 3 Jogja, SMK Vokasi Yogyakarta, Sekolah Kejuruan Teknik",
+    metaTitle: cmsMetaTitle || SCHOOL_META_DEFAULTS.metaTitle,
+    metaDescription: cmsMetaDescription || SCHOOL_META_DEFAULTS.metaDescription,
+    metaKeywords: cmsMetaKeywords || SCHOOL_META_DEFAULTS.metaKeywords,
   });
 
   const [socials, setSocials] = useState({
@@ -81,7 +74,7 @@ export default function AdminPengaturanPage() {
     email: socialLinks.email,
   });
 
-  const [navMenus, setNavMenus] = useState<NavMenuItem[]>(DEFAULT_NAV_MENUS);
+  const [navMenus, setNavMenus] = useState<NavMenuItem[]>(() => mergeNavMenuDefaults(cmsNavLinks));
   const [savedMessage, setSavedMessage] = useState(false);
   const [videoForm, setVideoForm] = useState<VideoData>({
     id: "",
@@ -102,34 +95,42 @@ export default function AdminPengaturanPage() {
       .then((res) => {
         if (res.status === "success" && res.data) {
           const d = res.data;
-          setForm((prev) => ({
-            ...prev,
-            name: d.schoolName || prev.name,
-            motto: d.tagline || prev.motto,
-            phone: d.phone || prev.phone,
-            email: d.email || prev.email,
-            address: d.address || prev.address,
-            headmaster: d.headmaster || prev.headmaster,
-            logoUrl: d.logoUrl || prev.logoUrl,
-            faviconUrl: d.faviconUrl || prev.faviconUrl,
-            metaTitle: d.metaTitle || prev.metaTitle,
-            metaDescription: d.metaDescription || prev.metaDescription,
-            metaKeywords: d.metaKeywords || prev.metaKeywords,
-          }));
+          const rawMail = d.email || socialLinks.email || SCHOOL_INFO.email;
+          const mailHref = rawMail.startsWith("mailto:") ? rawMail : `mailto:${rawMail}`;
 
-          setSocials({
-            facebook: d.socialFacebook || socialLinks.facebook,
-            twitter: d.socialTwitter || socialLinks.twitter,
-            instagram: d.socialInstagram || socialLinks.instagram,
-            youtube: d.socialYoutube || socialLinks.youtube,
-            email: d.email || socialLinks.email,
-          });
+          if (!isDirtyRef.current) {
+            setForm((prev) => ({
+              ...prev,
+              name: d.schoolName || prev.name,
+              motto: d.tagline || prev.motto,
+              phone: d.phone || prev.phone,
+              fax: d.fax || prev.fax,
+              email: d.email || prev.email,
+              address: d.address || prev.address,
+              mapsUrl: d.mapsUrl || prev.mapsUrl,
+              headmaster: d.headmaster || prev.headmaster,
+              logoUrl: d.logoUrl || prev.logoUrl,
+              faviconUrl: d.faviconUrl || prev.faviconUrl,
+              mendengarUrl: d.mendengarUrl || prev.mendengarUrl,
+              metaTitle: d.metaTitle || prev.metaTitle,
+              metaDescription: d.metaDescription || prev.metaDescription,
+              metaKeywords: d.metaKeywords || prev.metaKeywords,
+            }));
+
+            setSocials({
+              facebook: d.socialFacebook || socialLinks.facebook,
+              twitter: d.socialTwitter || socialLinks.twitter,
+              instagram: d.socialInstagram || socialLinks.instagram,
+              youtube: d.socialYoutube || socialLinks.youtube,
+              email: mailHref,
+            });
+          }
 
           if (d.navLinks) {
             try {
               const parsed = JSON.parse(d.navLinks);
               if (Array.isArray(parsed) && parsed.length > 0) {
-                setNavMenus(parsed);
+                setNavMenus(mergeNavMenuDefaults(parsed));
               }
             } catch {}
           }
@@ -140,7 +141,7 @@ export default function AdminPengaturanPage() {
 
   useEffect(() => {
     if (cmsNavLinks && Array.isArray(cmsNavLinks) && cmsNavLinks.length > 0) {
-      setNavMenus(cmsNavLinks);
+      setNavMenus(mergeNavMenuDefaults(cmsNavLinks));
     }
   }, [cmsNavLinks]);
 
@@ -148,6 +149,7 @@ export default function AdminPengaturanPage() {
     const ver = Number(cmsUpdatedAt) || 0;
     if (ver > 0 && ver !== syncedAtRef.current) {
       syncedAtRef.current = ver;
+      if (isDirtyRef.current) return;
       setForm((prev) => ({
         ...prev,
         name: schoolInfo.name || prev.name,
@@ -156,14 +158,18 @@ export default function AdminPengaturanPage() {
         fax: schoolInfo.fax || prev.fax,
         email: schoolInfo.email || prev.email,
         address: schoolInfo.address || prev.address,
+        mapsUrl: schoolInfo.mapsUrl || prev.mapsUrl,
         headmaster: schoolInfo.headmaster || prev.headmaster,
         logoUrl: schoolInfo.logoUrl || prev.logoUrl,
         faviconUrl: schoolInfo.faviconUrl || prev.faviconUrl,
         mendengarUrl: schoolInfo.mendengarUrl || prev.mendengarUrl,
+        metaTitle: cmsMetaTitle || prev.metaTitle,
+        metaDescription: cmsMetaDescription || prev.metaDescription,
+        metaKeywords: cmsMetaKeywords || prev.metaKeywords,
       }));
       setSocials(socialLinks);
     }
-  }, [cmsUpdatedAt, schoolInfo, socialLinks]);
+  }, [cmsUpdatedAt, schoolInfo, socialLinks, cmsMetaTitle, cmsMetaDescription, cmsMetaKeywords]);
 
   const resetVideoForm = () => {
     setVideoForm({
@@ -194,48 +200,69 @@ export default function AdminPengaturanPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // 1. Update client CMS store
-    updateSchoolInfo({
-      name: form.name,
-      motto: form.motto,
-      phone: form.phone,
-      fax: form.fax,
-      email: form.email,
-      address: form.address,
-      headmaster: form.headmaster,
-      logoUrl: form.logoUrl,
-      faviconUrl: form.faviconUrl,
-      mendengarUrl: form.mendengarUrl,
-    });
-    updateSocialLinks(socials);
-    updateNavLinks(navMenus);
+    const cleanMailHref = form.email.startsWith("mailto:")
+      ? form.email
+      : `mailto:${form.email}`;
+    const syncedSocials = { ...socials, email: cleanMailHref };
+    const normalizedMenus = mergeNavMenuDefaults(navMenus);
 
-    // 2. Persist to server SiteSetting model in PostgreSQL
+    // 1. Update client CMS store atomically (server persisted via /api/admin/settings below)
+    updateSiteSettings(
+      {
+        schoolInfo: {
+          name: form.name,
+          motto: form.motto,
+          phone: form.phone,
+          fax: form.fax,
+          email: form.email,
+          address: form.address,
+          mapsUrl: form.mapsUrl,
+          headmaster: form.headmaster,
+          logoUrl: form.logoUrl,
+          faviconUrl: form.faviconUrl,
+          mendengarUrl: form.mendengarUrl,
+        },
+        socialLinks: syncedSocials,
+        navLinks: normalizedMenus,
+        metaTitle: form.metaTitle,
+        metaDescription: form.metaDescription,
+        metaKeywords: form.metaKeywords,
+      },
+      { syncServer: false }
+    );
+    setSocials(syncedSocials);
+
+    // 2. Persist to server SiteSetting & unified CMS store
     try {
-      await fetch("/api/admin/settings", {
+      const response = await fetch("/api/admin/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           schoolName: form.name,
           tagline: form.motto,
           phone: form.phone,
+          fax: form.fax,
           email: form.email,
           address: form.address,
+          mapsUrl: form.mapsUrl,
           headmaster: form.headmaster,
           logoUrl: form.logoUrl,
           faviconUrl: form.faviconUrl,
           metaTitle: form.metaTitle,
           metaDescription: form.metaDescription,
           metaKeywords: form.metaKeywords,
-          socialFacebook: socials.facebook,
-          socialTwitter: socials.twitter,
-          socialInstagram: socials.instagram,
-          socialYoutube: socials.youtube,
+          socialFacebook: syncedSocials.facebook,
+          socialTwitter: syncedSocials.twitter,
+          socialInstagram: syncedSocials.instagram,
+          socialYoutube: syncedSocials.youtube,
           mendengarUrl: form.mendengarUrl,
           activeVideoId,
-          navLinks: navMenus,
+          navLinks: normalizedMenus,
         }),
       });
+      if (response.ok) {
+        isDirtyRef.current = false;
+      }
     } catch (err) {
       console.warn("Failed to persist settings to server API:", err);
     }
@@ -244,19 +271,66 @@ export default function AdminPengaturanPage() {
     setTimeout(() => setSavedMessage(false), 3000);
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (confirm("Reset seluruh data konten ke data otentik awal SMKN 3 Yogyakarta?")) {
+      isDirtyRef.current = false;
       resetToDefaults();
+      setForm({
+        name: SCHOOL_INFO.name,
+        motto: SCHOOL_INFO.motto,
+        phone: SCHOOL_INFO.phone,
+        fax: SCHOOL_INFO.fax,
+        email: SCHOOL_INFO.email,
+        address: SCHOOL_INFO.address,
+        mapsUrl: SCHOOL_INFO.mapsUrl,
+        headmaster: SCHOOL_INFO.headmaster,
+        logoUrl: SCHOOL_INFO.logoUrl || "/media/school/logo.webp",
+        faviconUrl: SCHOOL_INFO.faviconUrl || "/favicon.ico",
+        mendengarUrl: SCHOOL_INFO.mendengarUrl || "https://kamimendengar.skagata.sch.id/",
+        metaTitle: SCHOOL_META_DEFAULTS.metaTitle,
+        metaDescription: SCHOOL_META_DEFAULTS.metaDescription,
+        metaKeywords: SCHOOL_META_DEFAULTS.metaKeywords,
+      });
+      setSocials(INITIAL_SOCIAL_LINKS);
+      setNavMenus(mergeNavMenuDefaults(null));
+      try {
+        await fetch("/api/admin/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            schoolName: SCHOOL_INFO.name,
+            tagline: SCHOOL_INFO.motto,
+            phone: SCHOOL_INFO.phone,
+            fax: SCHOOL_INFO.fax,
+            email: SCHOOL_INFO.email,
+            address: SCHOOL_INFO.address,
+            mapsUrl: SCHOOL_INFO.mapsUrl,
+            headmaster: SCHOOL_INFO.headmaster,
+            logoUrl: SCHOOL_INFO.logoUrl,
+            faviconUrl: SCHOOL_INFO.faviconUrl,
+            mendengarUrl: SCHOOL_INFO.mendengarUrl,
+            metaTitle: SCHOOL_META_DEFAULTS.metaTitle,
+            metaDescription: SCHOOL_META_DEFAULTS.metaDescription,
+            metaKeywords: SCHOOL_META_DEFAULTS.metaKeywords,
+            socialFacebook: INITIAL_SOCIAL_LINKS.facebook,
+            socialTwitter: INITIAL_SOCIAL_LINKS.twitter,
+            socialInstagram: INITIAL_SOCIAL_LINKS.instagram,
+            socialYoutube: INITIAL_SOCIAL_LINKS.youtube,
+            activeVideoId: "tJhzVg7Nq4g",
+            navLinks: mergeNavMenuDefaults(null),
+          }),
+        });
+      } catch {}
       alert("Konten berhasil di-reset ke data asli sekolah.");
     }
   };
 
   const toggleNavVisibility = (id: string) => {
-    setNavMenus((prev) => {
-      const updated = prev.map((item) => (item.id === id ? { ...item, isVisible: !item.isVisible } : item));
-      updateNavLinks(updated);
-      return updated;
-    });
+    const updated = navMenus.map((item) =>
+      item.id === id ? { ...item, isVisible: !item.isVisible } : item
+    );
+    setNavMenus(updated);
+    updateNavLinks(updated);
   };
 
   return (
@@ -283,7 +357,7 @@ export default function AdminPengaturanPage() {
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Main Settings Form */}
         <div className="lg:col-span-8 min-w-0 space-y-6">
-          <form onSubmit={handleSave} className="space-y-6">
+          <form onChange={() => { isDirtyRef.current = true; }} onSubmit={handleSave} className="space-y-6">
             {/* Section 1: Identitas & Logo */}
             <div className="admin-card p-6 sm:p-8 space-y-5">
               <h2 className="text-[17px] font-semibold text-[var(--brand-900)] pb-3 border-b border-[var(--hairline)] flex items-center gap-2.5">
@@ -330,9 +404,13 @@ export default function AdminPengaturanPage() {
                 <ImageUploadInput
                   label="Logo Resmi Sekolah"
                   value={form.logoUrl}
-                  onChange={(url) => setForm({ ...form, logoUrl: url })}
-                  placeholder="/media/school/logo.webp atau unggah dari penyimpanan komputer"
-                  helperText="Format: WebP, PNG, SVG (transparan disarankan). Digunakan pada header & navbar."
+                  onChange={(url) => {
+                    isDirtyRef.current = true;
+                    setForm({ ...form, logoUrl: url });
+                  }}
+                  placeholder="/media/school/logo.webp"
+                  helperText="Format: WebP, PNG, atau SVG. Digunakan pada navbar utama & drawer HP."
+                  previewFit="contain"
                   presets={[
                     { label: "Logo Skagata Asli (WebP)", url: "/media/school/logo.webp" },
                     { label: "Logo Skagata Compact (480px)", url: "/media/school/logo-480.webp" },
@@ -342,9 +420,13 @@ export default function AdminPengaturanPage() {
                 <ImageUploadInput
                   label="Favicon Website"
                   value={form.faviconUrl}
-                  onChange={(url) => setForm({ ...form, faviconUrl: url })}
-                  placeholder="/favicon.ico atau unggah dari penyimpanan komputer"
+                  onChange={(url) => {
+                    isDirtyRef.current = true;
+                    setForm({ ...form, faviconUrl: url });
+                  }}
+                  placeholder="/favicon.ico"
                   helperText="Format: ICO atau PNG 32x32 / 64x64 piksel untuk tab browser."
+                  previewFit="contain"
                   presets={[
                     { label: "Favicon Skagata Asli", url: "/favicon.ico" },
                   ]}
@@ -396,6 +478,32 @@ export default function AdminPengaturanPage() {
                 />
               </div>
 
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label className="admin-label mb-0">Tautan Peta Kampus (Google Maps)</label>
+                  <a
+                    href={form.mapsUrl || SCHOOL_INFO.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[12px] text-[var(--brand-ink)] hover:underline font-semibold inline-flex items-center gap-1"
+                  >
+                    <span>Uji Buka Peta</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </a>
+                </div>
+                <input
+                  type="url"
+                  required
+                  value={form.mapsUrl}
+                  onChange={(e) => setForm({ ...form, mapsUrl: e.target.value })}
+                  placeholder={SCHOOL_INFO.mapsUrl}
+                  className="admin-input"
+                />
+                <p className="text-[12px] text-[var(--text-secondary)] mt-1.5">
+                  Terhubung ke tautan &quot;Lihat peta kampus&quot; di Footer website publik.
+                </p>
+              </div>
+
               <div className="pt-4 border-t border-[var(--hairline)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <label className="admin-label mb-0">
@@ -420,7 +528,7 @@ export default function AdminPengaturanPage() {
                   className="admin-input"
                 />
                 <p className="text-[12px] text-[var(--text-secondary)] mt-1.5">
-                  Tautan ini otomatis tersinkronisasi ke tombol oranye di Hero Beranda, Topbar, Navbar, Drawer HP, Footer, dan Layanan Publik.
+                  Tautan ini tersinkronisasi ke menu Layanan (Navbar &amp; Drawer HP), halaman Layanan Publik, dan Footer.
                 </p>
               </div>
             </div>
@@ -468,10 +576,15 @@ export default function AdminPengaturanPage() {
 
             {/* Section 3: Navigation Menu Visibility */}
             <div className="admin-card p-6 sm:p-8 space-y-5">
-              <h2 className="text-[17px] font-semibold text-[var(--brand-900)] pb-3 border-b border-[var(--hairline)] flex items-center gap-2.5">
-                <Menu className="w-4 h-4 text-[var(--brand-ink)]" strokeWidth={1.5} />
-                <span>Visibilitas Menu Navigasi Website</span>
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--hairline)]">
+                <h2 className="text-[17px] font-semibold text-[var(--brand-900)] flex items-center gap-2.5">
+                  <Menu className="w-4 h-4 text-[var(--brand-ink)]" strokeWidth={1.5} />
+                  <span>Visibilitas Menu Navigasi Website</span>
+                </h2>
+                <span className="text-[12px] font-medium text-[var(--text-secondary)]">
+                  Navbar desktop &amp; menu HP
+                </span>
+              </div>
 
               <div className="space-y-2.5">
                 {navMenus.map((item, index) => (
@@ -514,14 +627,14 @@ export default function AdminPengaturanPage() {
               </div>
             </div>
 
-            {/* Section 4: 5 Official Social Media Links */}
+            {/* Section 4: Official Social Media Links */}
             <div className="admin-card p-6 sm:p-8 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--hairline)]">
                 <h2 className="text-[17px] font-semibold text-[var(--brand-900)]">
-                  5 Kanal Media Sosial Resmi Sekolah
+                  Kanal Media Sosial Resmi Sekolah
                 </h2>
                 <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-                  Tampil di footer &amp; portal layanan
+                  Tampil di Footer (ikon email memakai Alamat Email Resmi)
                 </span>
               </div>
 
@@ -639,7 +752,7 @@ export default function AdminPengaturanPage() {
             </div>
 
             <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
-              Pilih video default yang langsung dimainkan saat pengunjung membuka halaman beranda:
+              Pilih video aktif untuk pemutar Skagata Cinema dan tombol Putar video profil di halaman beranda:
             </p>
 
             <div className="space-y-2">

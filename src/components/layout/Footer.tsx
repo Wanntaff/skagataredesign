@@ -67,8 +67,10 @@ export default function Footer() {
       icon: YoutubeIcon,
     },
     {
-      href: socialLinks.email,
-      label: "Email Resmi SMKN 3 Yogyakarta",
+      href: (socialLinks.email || schoolInfo.email || "").startsWith("mailto:")
+        ? (socialLinks.email || `mailto:${schoolInfo.email}`)
+        : `mailto:${socialLinks.email || schoolInfo.email}`,
+      label: `Email Resmi ${schoolInfo.name || "SMK Negeri 3 Yogyakarta"}`,
       external: false,
       icon: MailIcon,
     },
@@ -175,7 +177,7 @@ export default function Footer() {
               Sosial
             </h3>
             <p className="text-[13px] leading-[1.47] mb-4">
-              Kanal komunikasi resmi SMK Negeri 3 Yogyakarta.
+              Kanal komunikasi resmi {schoolInfo.name || "SMK Negeri 3 Yogyakarta"}.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {socialButtons.map((soc) => {
@@ -200,7 +202,7 @@ export default function Footer() {
 
         {/* Bottom Copyright Row */}
         <div className="pt-6 pr-20 lg:pr-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-[var(--text-secondary)]">
-          <p>&copy; 2026 SMK Negeri 3 Yogyakarta. Seluruh hak cipta dilindungi.</p>
+          <p>&copy; 2026 {schoolInfo.name || "SMK Negeri 3 Yogyakarta"}. Seluruh hak cipta dilindungi.</p>
           <p>SMK Pusat Keunggulan · Jetis, Daerah Istimewa Yogyakarta</p>
         </div>
       </div>

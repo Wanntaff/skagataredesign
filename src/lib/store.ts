@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   SCHOOL_INFO,
   MAJORS_DATA,
@@ -35,8 +35,10 @@ import {
   INITIAL_QUIZ_QUESTIONS,
   NavMenuItem,
   DEFAULT_NAV_MENUS,
+  mergeNavMenuDefaults,
   CareerSettings,
   DEFAULT_CAREER_SETTINGS,
+  SCHOOL_META_DEFAULTS,
 } from "./data-initial";
 
 export interface AnnouncementBanner {
@@ -69,6 +71,9 @@ export interface CMSState {
   chatbotSettings: ChatbotSettings;
   quizQuestions: QuizQuestion[];
   navLinks: NavMenuItem[];
+  metaTitle: string;
+  metaDescription: string;
+  metaKeywords: string;
   updatedAt?: number;
   source?: string;
 }
@@ -108,6 +113,9 @@ export function getDefaultCMSState(): CMSState {
     chatbotSettings: INITIAL_CHATBOT_SETTINGS,
     quizQuestions: INITIAL_QUIZ_QUESTIONS,
     navLinks: DEFAULT_NAV_MENUS,
+    metaTitle: SCHOOL_META_DEFAULTS.metaTitle,
+    metaDescription: SCHOOL_META_DEFAULTS.metaDescription,
+    metaKeywords: SCHOOL_META_DEFAULTS.metaKeywords,
     updatedAt: 0,
     source: "initial_default",
   };
@@ -135,7 +143,7 @@ export function getInitialCMSState(): CMSState {
     if (cached) {
       const parsed = JSON.parse(cached);
       return {
-        schoolInfo: parsed.schoolInfo || SCHOOL_INFO,
+        schoolInfo: { ...SCHOOL_INFO, ...(parsed.schoolInfo || {}) },
         majors: (Array.isArray(parsed.majors) && parsed.majors.length > 0)
           ? parsed.majors
           : MAJORS_DATA,
@@ -204,9 +212,10 @@ export function getInitialCMSState(): CMSState {
           ...(parsed.chatbotSettings || {}),
         },
         quizQuestions: parsed.quizQuestions || INITIAL_QUIZ_QUESTIONS,
-        navLinks: (Array.isArray(parsed.navLinks) && parsed.navLinks.length > 0)
-          ? parsed.navLinks
-          : DEFAULT_NAV_MENUS,
+        navLinks: mergeNavMenuDefaults(parsed.navLinks),
+        metaTitle: parsed.metaTitle || defaults.metaTitle,
+        metaDescription: parsed.metaDescription || defaults.metaDescription,
+        metaKeywords: parsed.metaKeywords || defaults.metaKeywords,
         updatedAt: Number(parsed.updatedAt) || 0,
         source: parsed.source || "local_storage",
       };
@@ -218,7 +227,7 @@ export function getInitialCMSState(): CMSState {
   return defaults;
 }
 
-export function saveCMSState(state: CMSState) {
+export function saveCMSState(state: CMSState, syncToServer = true) {
   if (typeof window !== "undefined") {
     const updatedState: CMSState = {
       ...state,
@@ -235,15 +244,17 @@ export function saveCMSState(state: CMSState) {
       console.error("Failed to save CMS to localStorage", e);
     }
 
-    // Persist to Server Database (Prisma Postgres / Vercel Lambda) with keepalive
-    fetch("/api/cms", {
-      method: "POST",
-      keepalive: true,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: updatedState }),
-    }).catch((err) => {
-      console.warn("Failed to sync CMS state to server database:", err);
-    });
+    if (syncToServer) {
+      // Persist to Server Database (Prisma Postgres / Vercel Lambda) with keepalive
+      fetch("/api/cms", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: updatedState }),
+      }).catch((err) => {
+        console.warn("Failed to sync CMS state to server database:", err);
+      });
+    }
   }
 }
 
@@ -266,6 +277,10 @@ function fetchSharedCMSState(): Promise<CMSState | null> {
       const serverState: CMSState = {
         ...base,
         ...resData.data,
+        schoolInfo: { ...base.schoolInfo, ...(resData.data.schoolInfo || {}) },
+        metaTitle: resData.data.metaTitle || base.metaTitle,
+        metaDescription: resData.data.metaDescription || base.metaDescription,
+        metaKeywords: resData.data.metaKeywords || base.metaKeywords,
         updatedAt: serverUpdatedAt,
         source: resData.source,
         teachers: (Array.isArray(resData.data.teachers) && resData.data.teachers.length > 0)
@@ -276,9 +291,7 @@ function fetchSharedCMSState(): Promise<CMSState | null> {
           : base.majors,
         careerSettings: resData.data.careerSettings || base.careerSettings || DEFAULT_CAREER_SETTINGS,
         tokohQuotes: resData.data.tokohQuotes || base.tokohQuotes,
-        navLinks: (Array.isArray(resData.data.navLinks) && resData.data.navLinks.length > 0)
-          ? resData.data.navLinks
-          : base.navLinks,
+        navLinks: mergeNavMenuDefaults(resData.data.navLinks),
         profile: {
           ...base.profile,
           ...(resData.data.profile || {}),
@@ -306,6 +319,15 @@ function fetchSharedCMSState(): Promise<CMSState | null> {
 export function useCMS() {
   // Always initialize with SSR-identical defaults so React hydration never mismatches cached localStorage.
   const [state, setState] = useState<CMSState>(getDefaultCMSState);
+  const stateRef = useRef<CMSState>(state);
+  stateRef.current = state;
+
+  const commitState = (builder: (prev: CMSState) => CMSState, syncToServer = true) => {
+    const next = builder(stateRef.current);
+    stateRef.current = next;
+    setState(next);
+    saveCMSState(next, syncToServer);
+  };
 
   useEffect(() => {
     // 1. Hydrate localStorage cache strictly post-hydration
@@ -427,21 +449,61 @@ export function useCMS() {
   };
 
   const updateSocialLinks = (newLinks: Partial<SocialLinks>) => {
-    const next = { ...state, socialLinks: { ...state.socialLinks, ...newLinks } };
-    setState(next);
-    saveCMSState(next);
+    commitState((prev) => ({
+      ...prev,
+      socialLinks: { ...prev.socialLinks, ...newLinks },
+    }));
   };
 
   const updateSchoolInfo = (newInfo: Partial<typeof SCHOOL_INFO>) => {
-    const next = { ...state, schoolInfo: { ...state.schoolInfo, ...newInfo } };
-    setState(next);
-    saveCMSState(next);
+    commitState((prev) => ({
+      ...prev,
+      schoolInfo: { ...prev.schoolInfo, ...newInfo },
+    }));
+  };
+
+  const updateMetaSettings = (newMeta: {
+    metaTitle?: string;
+    metaDescription?: string;
+    metaKeywords?: string;
+  }) => {
+    commitState((prev) => ({
+      ...prev,
+      metaTitle: newMeta.metaTitle ?? prev.metaTitle,
+      metaDescription: newMeta.metaDescription ?? prev.metaDescription,
+      metaKeywords: newMeta.metaKeywords ?? prev.metaKeywords,
+    }));
+  };
+
+  const updateSiteSettings = (
+    patch: {
+      schoolInfo?: Partial<typeof SCHOOL_INFO>;
+      socialLinks?: Partial<SocialLinks>;
+      navLinks?: NavMenuItem[];
+      metaTitle?: string;
+      metaDescription?: string;
+      metaKeywords?: string;
+      activeVideoId?: string;
+    },
+    options?: { syncServer?: boolean }
+  ) => {
+    commitState(
+      (prev) => ({
+        ...prev,
+        schoolInfo: patch.schoolInfo ? { ...prev.schoolInfo, ...patch.schoolInfo } : prev.schoolInfo,
+        socialLinks: patch.socialLinks ? { ...prev.socialLinks, ...patch.socialLinks } : prev.socialLinks,
+        navLinks: patch.navLinks ?? prev.navLinks,
+        metaTitle: patch.metaTitle ?? prev.metaTitle,
+        metaDescription: patch.metaDescription ?? prev.metaDescription,
+        metaKeywords: patch.metaKeywords ?? prev.metaKeywords,
+        activeVideoId: patch.activeVideoId ?? prev.activeVideoId,
+      }),
+      options?.syncServer !== false
+    );
   };
 
   const setActiveVideoId = (videoId: string) => {
-    const next = { ...state, activeVideoId: videoId };
-    setState(next);
-    saveCMSState(next);
+    commitState((prev) => ({ ...prev, activeVideoId: videoId }));
   };
 
   const updateAnnouncement = (newAnnouncement: AnnouncementBanner) => {
@@ -478,9 +540,7 @@ export function useCMS() {
   };
 
   const updateNavLinks = (newLinks: NavMenuItem[]) => {
-    const next = { ...state, navLinks: newLinks };
-    setState(next);
-    saveCMSState(next);
+    commitState((prev) => ({ ...prev, navLinks: newLinks }));
   };
 
   const updateCareerSettings = (newSettings: CareerSettings) => {
@@ -511,6 +571,9 @@ export function useCMS() {
       chatbotSettings: INITIAL_CHATBOT_SETTINGS,
       quizQuestions: INITIAL_QUIZ_QUESTIONS,
       navLinks: DEFAULT_NAV_MENUS,
+      metaTitle: SCHOOL_META_DEFAULTS.metaTitle,
+      metaDescription: SCHOOL_META_DEFAULTS.metaDescription,
+      metaKeywords: SCHOOL_META_DEFAULTS.metaKeywords,
     };
     setState(next);
     saveCMSState(next);
@@ -531,6 +594,8 @@ export function useCMS() {
     updateProfile,
     updateSocialLinks,
     updateSchoolInfo,
+    updateMetaSettings,
+    updateSiteSettings,
     updateAnnouncement,
     updatePortalItems,
     updateTokohQuotes,

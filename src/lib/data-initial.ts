@@ -152,6 +152,14 @@ export const SCHOOL_INFO: SchoolInfo = {
   ],
 };
 
+export const SCHOOL_META_DEFAULTS = {
+  metaTitle: "SMK Negeri 3 Yogyakarta | Konsisten Mencetak Teknisi Unggul (STM 2 Jetis)",
+  metaDescription:
+    "Portal Resmi SMK Negeri 3 Yogyakarta (STM 2 Jetis) - SMK Pusat Keunggulan (SMK-PK) D.I. Yogyakarta. 8 Program Keahlian, Pendidikan Berkarakter Ketarunaan, Budaya Luhur, dan Jejaring Industri Dunia.",
+  metaKeywords:
+    "SMKN 3 Yogyakarta, STM 2 Jetis, Skagata, SMK Pusat Keunggulan, SMK Jogja, Pendidikan Vokasi, Ketarunaan, SPMB SMKN 3 Jogja",
+};
+
 export const PILLARS_DATA = [
   {
     id: "pilar-1",
@@ -1778,11 +1786,27 @@ export interface NavMenuItem {
 export const DEFAULT_NAV_MENUS: NavMenuItem[] = [
   { id: "home", label: "Beranda", href: "/", isVisible: true, order: 1 },
   { id: "profile", label: "Profil", href: "/profil", isVisible: true, order: 2 },
-  { id: "majors", label: "8 Konsentrasi Keahlian", href: "/program-keahlian", isVisible: true, order: 3 },
-  { id: "news", label: "Kabar & Berita", href: "/kabar", isVisible: true, order: 4 },
-  { id: "career", label: "Bursa Kerja (BKK)", href: "/karir", isVisible: true, order: 5 },
-  { id: "services", label: "Portal Layanan", href: "/layanan", isVisible: true, order: 6 },
-  { id: "quiz", label: "Kuis Rekomendasi Jurusan", href: "/kuis-jurusan", isVisible: true, order: 7 },
+  { id: "majors", label: "Program Keahlian", href: "/program-keahlian", isVisible: true, order: 3 },
+  { id: "pokja", label: "Pokja & Unit", href: "/layanan", isVisible: true, order: 4 },
+  { id: "career", label: "Bursa Kerja", href: "/karir", isVisible: true, order: 5 },
+  { id: "services", label: "Layanan", href: "/layanan", isVisible: true, order: 6 },
+  { id: "news", label: "Kabar", href: "/kabar", isVisible: true, order: 7 },
+  { id: "quiz", label: "Kuis Rekomendasi Jurusan", href: "/kuis-jurusan", isVisible: true, order: 8 },
 ];
+
+export function mergeNavMenuDefaults(saved?: NavMenuItem[] | null): NavMenuItem[] {
+  if (!Array.isArray(saved) || saved.length === 0) {
+    return DEFAULT_NAV_MENUS;
+  }
+  const savedById = new Map(saved.map((item) => [item.id, item]));
+  return DEFAULT_NAV_MENUS.map((def) => {
+    const existing = savedById.get(def.id);
+    if (!existing) return def;
+    return {
+      ...def,
+      isVisible: existing.isVisible !== false,
+    };
+  });
+}
 
 

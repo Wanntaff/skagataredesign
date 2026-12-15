@@ -3,46 +3,106 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "@/lib/auth-server";
 import { logAuditAction } from "@/lib/audit";
 import { getServerCMSData, saveServerCMSData } from "@/lib/server-cms";
+import {
+  SCHOOL_INFO,
+  SCHOOL_META_DEFAULTS,
+  INITIAL_SOCIAL_LINKS,
+  mergeNavMenuDefaults,
+} from "@/lib/data-initial";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    let settings = null;
+    const { data: cms, source: cmsSource, updatedAt: cmsUpdatedAt } = await getServerCMSData();
+    const s = { ...SCHOOL_INFO, ...(cms.schoolInfo || {}) };
+    const soc = { ...INITIAL_SOCIAL_LINKS, ...(cms.socialLinks || {}) };
+    const normalizedNavLinks = mergeNavMenuDefaults(cms.navLinks);
+
+    let settings: any = null;
     try {
-      settings = await prisma.siteSetting.findUnique({
+      let dbSettings = await prisma.siteSetting.findUnique({
         where: { id: "default" },
       });
 
-      if (!settings) {
-        settings = await prisma.siteSetting.create({
-          data: { id: "default" },
+      if (!dbSettings) {
+        dbSettings = await prisma.siteSetting.create({
+          data: {
+            id: "default",
+            schoolName: s.name,
+            tagline: s.motto,
+            phone: s.phone,
+            email: s.email,
+            address: s.address,
+            headmaster: s.headmaster,
+            logoUrl: s.logoUrl || "/media/school/logo.webp",
+            faviconUrl: s.faviconUrl || "/favicon.ico",
+            metaTitle: cms.metaTitle || SCHOOL_META_DEFAULTS.metaTitle,
+            metaDescription: cms.metaDescription || SCHOOL_META_DEFAULTS.metaDescription,
+            metaKeywords: cms.metaKeywords || SCHOOL_META_DEFAULTS.metaKeywords,
+            socialInstagram: soc.instagram,
+            socialYoutube: soc.youtube,
+            socialFacebook: soc.facebook,
+            socialTwitter: soc.twitter,
+            activeVideoId: cms.activeVideoId || "tJhzVg7Nq4g",
+            navLinks: JSON.stringify(normalizedNavLinks),
+          },
         });
       }
+
+      const dbUpdatedAt = dbSettings.updatedAt ? new Date(dbSettings.updatedAt).getTime() : 0;
+      const preferCms = cmsSource !== "initial_default" && cmsUpdatedAt >= dbUpdatedAt;
+
+      settings = {
+        ...dbSettings,
+        schoolName: preferCms ? s.name : (dbSettings.schoolName || s.name),
+        tagline: preferCms ? s.motto : (dbSettings.tagline || s.motto),
+        phone: preferCms ? s.phone : (dbSettings.phone || s.phone),
+        fax: s.fax,
+        email: preferCms ? s.email : (dbSettings.email || s.email),
+        address: preferCms ? s.address : (dbSettings.address || s.address),
+        mapsUrl: s.mapsUrl,
+        headmaster: preferCms ? s.headmaster : (dbSettings.headmaster || s.headmaster),
+        logoUrl: preferCms ? (s.logoUrl || "/media/school/logo.webp") : (dbSettings.logoUrl || s.logoUrl),
+        faviconUrl: preferCms ? (s.faviconUrl || "/favicon.ico") : (dbSettings.faviconUrl || s.faviconUrl),
+        mendengarUrl: s.mendengarUrl || "https://kamimendengar.skagata.sch.id/",
+        metaTitle: preferCms ? (cms.metaTitle || SCHOOL_META_DEFAULTS.metaTitle) : (dbSettings.metaTitle || SCHOOL_META_DEFAULTS.metaTitle),
+        metaDescription: preferCms ? (cms.metaDescription || SCHOOL_META_DEFAULTS.metaDescription) : (dbSettings.metaDescription || SCHOOL_META_DEFAULTS.metaDescription),
+        metaKeywords: preferCms ? (cms.metaKeywords || SCHOOL_META_DEFAULTS.metaKeywords) : (dbSettings.metaKeywords || SCHOOL_META_DEFAULTS.metaKeywords),
+        socialFacebook: preferCms ? soc.facebook : (dbSettings.socialFacebook || soc.facebook),
+        socialTwitter: preferCms ? soc.twitter : (dbSettings.socialTwitter || soc.twitter),
+        socialInstagram: preferCms ? soc.instagram : (dbSettings.socialInstagram || soc.instagram),
+        socialYoutube: preferCms ? soc.youtube : (dbSettings.socialYoutube || soc.youtube),
+        activeVideoId: preferCms ? (cms.activeVideoId || "tJhzVg7Nq4g") : (dbSettings.activeVideoId || cms.activeVideoId || "tJhzVg7Nq4g"),
+        navLinks: JSON.stringify(
+          preferCms
+            ? normalizedNavLinks
+            : mergeNavMenuDefaults(dbSettings.navLinks ? JSON.parse(dbSettings.navLinks) : normalizedNavLinks)
+        ),
+      };
     } catch {
-      const { data } = await getServerCMSData();
-      const s = data.schoolInfo || {};
-      const soc = data.socialLinks || {};
       settings = {
         id: "default",
-        schoolName: s.name || "SMK Negeri 3 Yogyakarta",
-        tagline: s.motto || "Konsisten Mencetak Teknisi Unggul, Berkarakter Taruna & Budaya",
-        phone: s.phone || "(0274) 513503",
-        email: s.email || "humas@smkn3jogja.sch.id",
-        address: s.address || "Jl. Robert Wolter Monginsidi No. 2, Yogyakarta",
-        headmaster: s.headmaster || "Widada, S.Pd., M.Pd.",
+        schoolName: s.name,
+        tagline: s.motto,
+        phone: s.phone,
+        fax: s.fax,
+        email: s.email,
+        address: s.address,
+        mapsUrl: s.mapsUrl,
+        headmaster: s.headmaster,
         logoUrl: s.logoUrl || "/media/school/logo.webp",
         faviconUrl: s.faviconUrl || "/favicon.ico",
         mendengarUrl: s.mendengarUrl || "https://kamimendengar.skagata.sch.id/",
-        metaTitle: data.metaTitle || "SMK Negeri 3 Yogyakarta | STM 2 Jetis Unggul & Berkarakter",
-        metaDescription: data.metaDescription || "Website resmi SMK Negeri 3 Yogyakarta (STM 2 Jetis).",
-        metaKeywords: data.metaKeywords || "SMK Negeri 3 Yogyakarta, STM 2 Jetis",
+        metaTitle: cms.metaTitle || SCHOOL_META_DEFAULTS.metaTitle,
+        metaDescription: cms.metaDescription || SCHOOL_META_DEFAULTS.metaDescription,
+        metaKeywords: cms.metaKeywords || SCHOOL_META_DEFAULTS.metaKeywords,
         socialFacebook: soc.facebook || "",
         socialTwitter: soc.twitter || "",
         socialInstagram: soc.instagram || "",
         socialYoutube: soc.youtube || "",
-        activeVideoId: data.activeVideoId || "tJhzVg7Nq4g",
-        navLinks: data.navLinks ? JSON.stringify(data.navLinks) : null,
+        activeVideoId: cms.activeVideoId || "tJhzVg7Nq4g",
+        navLinks: JSON.stringify(normalizedNavLinks),
       };
     }
 
@@ -72,6 +132,50 @@ export async function POST(req: NextRequest) {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "127.0.0.1";
     const body = await req.json();
 
+    const normalizedNav = Array.isArray(body.navLinks)
+      ? mergeNavMenuDefaults(body.navLinks)
+      : undefined;
+
+    // 1. Always synchronize unified CMS store so landing page, navbar, footer & SEO read the latest state
+    const { data: cms } = await getServerCMSData();
+    const resolvedEmail = body.email ?? cms.schoolInfo?.email ?? SCHOOL_INFO.email;
+    const mailtoHref = String(resolvedEmail).startsWith("mailto:")
+      ? String(resolvedEmail)
+      : `mailto:${resolvedEmail}`;
+
+    cms.schoolInfo = {
+      ...SCHOOL_INFO,
+      ...(cms.schoolInfo || {}),
+      name: body.schoolName ?? cms.schoolInfo?.name ?? SCHOOL_INFO.name,
+      motto: body.tagline ?? cms.schoolInfo?.motto ?? SCHOOL_INFO.motto,
+      phone: body.phone ?? cms.schoolInfo?.phone ?? SCHOOL_INFO.phone,
+      fax: body.fax ?? cms.schoolInfo?.fax ?? SCHOOL_INFO.fax,
+      email: resolvedEmail,
+      address: body.address ?? cms.schoolInfo?.address ?? SCHOOL_INFO.address,
+      mapsUrl: body.mapsUrl ?? cms.schoolInfo?.mapsUrl ?? SCHOOL_INFO.mapsUrl,
+      headmaster: body.headmaster ?? cms.schoolInfo?.headmaster ?? SCHOOL_INFO.headmaster,
+      logoUrl: body.logoUrl ?? cms.schoolInfo?.logoUrl ?? SCHOOL_INFO.logoUrl,
+      faviconUrl: body.faviconUrl ?? cms.schoolInfo?.faviconUrl ?? SCHOOL_INFO.faviconUrl,
+      mendengarUrl: body.mendengarUrl ?? cms.schoolInfo?.mendengarUrl ?? SCHOOL_INFO.mendengarUrl,
+    };
+    cms.socialLinks = {
+      ...INITIAL_SOCIAL_LINKS,
+      ...(cms.socialLinks || {}),
+      facebook: body.socialFacebook ?? cms.socialLinks?.facebook ?? INITIAL_SOCIAL_LINKS.facebook,
+      twitter: body.socialTwitter ?? cms.socialLinks?.twitter ?? INITIAL_SOCIAL_LINKS.twitter,
+      instagram: body.socialInstagram ?? cms.socialLinks?.instagram ?? INITIAL_SOCIAL_LINKS.instagram,
+      youtube: body.socialYoutube ?? cms.socialLinks?.youtube ?? INITIAL_SOCIAL_LINKS.youtube,
+      email: mailtoHref,
+    };
+    if (normalizedNav) cms.navLinks = normalizedNav;
+    if (body.activeVideoId) cms.activeVideoId = body.activeVideoId;
+    cms.metaTitle = body.metaTitle ?? cms.metaTitle ?? SCHOOL_META_DEFAULTS.metaTitle;
+    cms.metaDescription = body.metaDescription ?? cms.metaDescription ?? SCHOOL_META_DEFAULTS.metaDescription;
+    cms.metaKeywords = body.metaKeywords ?? cms.metaKeywords ?? SCHOOL_META_DEFAULTS.metaKeywords;
+    cms.updatedAt = Date.now();
+    await saveServerCMSData(cms);
+
+    // 2. Best-effort sync to SiteSetting relational table
     let updated: any = null;
     try {
       updated = await prisma.siteSetting.upsert({
@@ -80,7 +184,7 @@ export async function POST(req: NextRequest) {
           schoolName: body.schoolName,
           tagline: body.tagline,
           phone: body.phone,
-          email: body.email,
+          email: resolvedEmail,
           address: body.address,
           headmaster: body.headmaster,
           logoUrl: body.logoUrl,
@@ -96,61 +200,42 @@ export async function POST(req: NextRequest) {
           activeVideoId: body.activeVideoId,
           spmbActive: body.spmbActive !== undefined ? Boolean(body.spmbActive) : undefined,
           spmbUrl: body.spmbUrl,
-          navLinks: body.navLinks ? JSON.stringify(body.navLinks) : undefined,
+          navLinks: normalizedNav ? JSON.stringify(normalizedNav) : undefined,
         },
         create: {
           id: "default",
-          schoolName: body.schoolName || "SMK Negeri 3 Yogyakarta",
-          tagline: body.tagline || "Konsisten Mencetak Teknisi Unggul, Berkarakter Taruna & Budaya",
-          phone: body.phone || "(0274) 513503",
-          email: body.email || "humas@smkn3jogja.sch.id",
-          address: body.address || "Jl. R.W. Monginsidi No. 2, Jetis, Yogyakarta (STM 2 Jetis)",
-          headmaster: body.headmaster || "Widada, S.Pd., M.Pd.",
-          logoUrl: body.logoUrl || "/media/school/logo.webp",
-          faviconUrl: body.faviconUrl || "/favicon.ico",
-          metaTitle: body.metaTitle || "SMK Negeri 3 Yogyakarta | STM 2 Jetis Unggul & Berkarakter",
-          metaDescription: body.metaDescription || "Website resmi SMK Negeri 3 Yogyakarta (STM 2 Jetis).",
-          metaKeywords: body.metaKeywords || "SMK Negeri 3 Yogyakarta, STM 2 Jetis",
-          socialInstagram: body.socialInstagram || "https://www.instagram.com/smkn3jogja",
-          socialYoutube: body.socialYoutube || "https://www.youtube.com/@smknegeri3yogyakarta",
-          socialTiktok: body.socialTiktok || "https://www.tiktok.com/@smkn3jogja",
-          socialFacebook: body.socialFacebook || "https://www.facebook.com/smkn3jogja",
-          socialTwitter: body.socialTwitter || "https://twitter.com/smkn3jogja",
-          activeVideoId: body.activeVideoId || "tJhzVg7Nq4g",
+          schoolName: cms.schoolInfo.name,
+          tagline: cms.schoolInfo.motto,
+          phone: cms.schoolInfo.phone,
+          email: cms.schoolInfo.email,
+          address: cms.schoolInfo.address,
+          headmaster: cms.schoolInfo.headmaster,
+          logoUrl: cms.schoolInfo.logoUrl || "/media/school/logo.webp",
+          faviconUrl: cms.schoolInfo.faviconUrl || "/favicon.ico",
+          metaTitle: cms.metaTitle,
+          metaDescription: cms.metaDescription,
+          metaKeywords: cms.metaKeywords,
+          socialInstagram: cms.socialLinks.instagram,
+          socialYoutube: cms.socialLinks.youtube,
+          socialTiktok: "https://www.tiktok.com/@smkn3jogja",
+          socialFacebook: cms.socialLinks.facebook,
+          socialTwitter: cms.socialLinks.twitter,
+          activeVideoId: cms.activeVideoId || "tJhzVg7Nq4g",
           spmbActive: body.spmbActive !== false,
           spmbUrl: body.spmbUrl || "https://smkn3jogja.sch.id/pengumuman/",
-          navLinks: body.navLinks ? JSON.stringify(body.navLinks) : null,
+          navLinks: normalizedNav ? JSON.stringify(normalizedNav) : JSON.stringify(mergeNavMenuDefaults(cms.navLinks)),
         },
       });
     } catch {
-      const { data: cms } = await getServerCMSData();
-      cms.schoolInfo = {
-        ...(cms.schoolInfo || {}),
-        name: body.schoolName || cms.schoolInfo?.name,
-        motto: body.tagline || cms.schoolInfo?.motto,
-        phone: body.phone || cms.schoolInfo?.phone,
-        email: body.email || cms.schoolInfo?.email,
-        address: body.address || cms.schoolInfo?.address,
-        headmaster: body.headmaster || cms.schoolInfo?.headmaster,
-        logoUrl: body.logoUrl || cms.schoolInfo?.logoUrl,
-        faviconUrl: body.faviconUrl || cms.schoolInfo?.faviconUrl,
-        mendengarUrl: body.mendengarUrl || cms.schoolInfo?.mendengarUrl,
-      };
-      cms.socialLinks = {
-        ...(cms.socialLinks || {}),
-        facebook: body.socialFacebook ?? cms.socialLinks?.facebook,
-        twitter: body.socialTwitter ?? cms.socialLinks?.twitter,
-        instagram: body.socialInstagram ?? cms.socialLinks?.instagram,
-        youtube: body.socialYoutube ?? cms.socialLinks?.youtube,
-      };
-      if (Array.isArray(body.navLinks)) cms.navLinks = body.navLinks;
-      if (body.activeVideoId) cms.activeVideoId = body.activeVideoId;
-      cms.metaTitle = body.metaTitle || cms.metaTitle;
-      cms.metaDescription = body.metaDescription || cms.metaDescription;
-      cms.metaKeywords = body.metaKeywords || cms.metaKeywords;
-      await saveServerCMSData(cms);
       updated = body;
     }
+
+    updated = {
+      ...(typeof updated === "object" && updated ? updated : {}),
+      fax: cms.schoolInfo.fax,
+      mapsUrl: cms.schoolInfo.mapsUrl,
+      mendengarUrl: cms.schoolInfo.mendengarUrl,
+    };
 
     await logAuditAction({
       actor: session.email,

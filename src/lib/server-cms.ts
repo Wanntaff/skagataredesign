@@ -20,7 +20,9 @@ import {
   INITIAL_CHATBOT_SETTINGS,
   INITIAL_QUIZ_QUESTIONS,
   DEFAULT_NAV_MENUS,
+  mergeNavMenuDefaults,
   DEFAULT_CAREER_SETTINGS,
+  SCHOOL_META_DEFAULTS,
 } from "@/lib/data-initial";
 
 // Paths for persistence
@@ -61,6 +63,9 @@ export function getDefaultCMSState() {
     chatbotSettings: INITIAL_CHATBOT_SETTINGS,
     quizQuestions: INITIAL_QUIZ_QUESTIONS,
     navLinks: DEFAULT_NAV_MENUS,
+    metaTitle: SCHOOL_META_DEFAULTS.metaTitle,
+    metaDescription: SCHOOL_META_DEFAULTS.metaDescription,
+    metaKeywords: SCHOOL_META_DEFAULTS.metaKeywords,
     updatedAt: 0,
   };
 }
@@ -92,14 +97,20 @@ export async function getServerCMSData(): Promise<ServerCMSResult> {
           try {
             const siteSettings = await prisma.siteSetting.findUnique({ where: { id: "default" } });
             if (siteSettings?.navLinks) {
-              parsed.navLinks = JSON.parse(siteSettings.navLinks);
+              parsed.navLinks = mergeNavMenuDefaults(JSON.parse(siteSettings.navLinks));
             } else {
               parsed.navLinks = DEFAULT_NAV_MENUS;
             }
           } catch {
             parsed.navLinks = DEFAULT_NAV_MENUS;
           }
+        } else {
+          parsed.navLinks = mergeNavMenuDefaults(parsed.navLinks);
         }
+        parsed.schoolInfo = { ...SCHOOL_INFO, ...(parsed.schoolInfo || {}) };
+        parsed.metaTitle = parsed.metaTitle || SCHOOL_META_DEFAULTS.metaTitle;
+        parsed.metaDescription = parsed.metaDescription || SCHOOL_META_DEFAULTS.metaDescription;
+        parsed.metaKeywords = parsed.metaKeywords || SCHOOL_META_DEFAULTS.metaKeywords;
         const recordUpdatedAt = record.updatedAt ? new Date(record.updatedAt).getTime() : (parsed.updatedAt || Date.now());
         parsed.updatedAt = recordUpdatedAt;
 
@@ -124,7 +135,11 @@ export async function getServerCMSData(): Promise<ServerCMSResult> {
       const content = fs.readFileSync(TMP_BACKUP_FILE, "utf-8");
       const parsed = JSON.parse(content);
       if (parsed && typeof parsed === "object") {
-        if (!parsed.navLinks) parsed.navLinks = DEFAULT_NAV_MENUS;
+        parsed.navLinks = mergeNavMenuDefaults(parsed.navLinks);
+        parsed.schoolInfo = { ...SCHOOL_INFO, ...(parsed.schoolInfo || {}) };
+        parsed.metaTitle = parsed.metaTitle || SCHOOL_META_DEFAULTS.metaTitle;
+        parsed.metaDescription = parsed.metaDescription || SCHOOL_META_DEFAULTS.metaDescription;
+        parsed.metaKeywords = parsed.metaKeywords || SCHOOL_META_DEFAULTS.metaKeywords;
         const updatedAt = parsed.updatedAt || Date.now();
         inMemoryCmsData = parsed;
         inMemoryUpdatedAt = updatedAt;
@@ -143,7 +158,11 @@ export async function getServerCMSData(): Promise<ServerCMSResult> {
       const content = fs.readFileSync(LOCAL_BACKUP_FILE, "utf-8");
       const parsed = JSON.parse(content);
       if (parsed && typeof parsed === "object") {
-        if (!parsed.navLinks) parsed.navLinks = DEFAULT_NAV_MENUS;
+        parsed.navLinks = mergeNavMenuDefaults(parsed.navLinks);
+        parsed.schoolInfo = { ...SCHOOL_INFO, ...(parsed.schoolInfo || {}) };
+        parsed.metaTitle = parsed.metaTitle || SCHOOL_META_DEFAULTS.metaTitle;
+        parsed.metaDescription = parsed.metaDescription || SCHOOL_META_DEFAULTS.metaDescription;
+        parsed.metaKeywords = parsed.metaKeywords || SCHOOL_META_DEFAULTS.metaKeywords;
         const updatedAt = parsed.updatedAt || Date.now();
         inMemoryCmsData = parsed;
         inMemoryUpdatedAt = updatedAt;
