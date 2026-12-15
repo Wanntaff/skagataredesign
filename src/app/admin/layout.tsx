@@ -218,7 +218,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       title: "Utama & Keamanan",
       items: [
         { label: "Overview Analytics", href: "/admin", icon: LayoutDashboard },
-        { label: "Pengunjung & Keamanan IP", href: "/admin/visitors", icon: ShieldAlert, badge: "WAF" },
+        { label: "Pengunjung & Keamanan", href: "/admin/visitors", icon: ShieldAlert, badge: "WAF" },
       ],
     },
     {
@@ -304,10 +304,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               }`}
             >
               <div className="hidden sm:flex flex-col text-right min-w-0">
-                <span className="font-semibold text-[var(--brand-900)] text-[13px] leading-tight truncate max-w-[180px]">
+                <span className="font-semibold text-[var(--brand-900)] text-[13px] leading-tight truncate max-w-[240px]">
                   {session.name}
                 </span>
-                <span className="text-[11px] text-[var(--text-secondary)] leading-tight mt-0.5 truncate max-w-[180px]">
+                <span className="text-[11px] text-[var(--text-secondary)] leading-tight mt-0.5 truncate max-w-[240px]">
                   {session.email}
                 </span>
               </div>
@@ -674,7 +674,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Content Area matched cleanly to public landing page --bg */}
         <main
-          className={`flex-1 w-full min-w-0 max-w-full p-4 sm:p-8 pt-20 sm:pt-24 bg-[var(--bg)] min-h-screen transition-[margin-left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`flex-1 min-w-0 p-4 sm:p-8 pt-20 sm:pt-24 bg-[var(--bg)] min-h-screen transition-[margin-left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             sidebarCollapsed ? "md:ml-[72px]" : "md:ml-[276px]"
           }`}
         >

@@ -184,7 +184,7 @@ export default function AdminProfilPage() {
       )}
 
       {/* Tabs */}
-      <div className="admin-segmented overflow-x-auto max-w-full">
+      <div className="admin-segmented max-w-full">
         {(
           [
             { id: "identitas", label: "Data Pokok & Identitas" },

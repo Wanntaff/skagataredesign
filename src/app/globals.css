@@ -2734,18 +2734,20 @@ html.reveal-ready .reveal-card.reveal-settled {
 
 .admin-segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  max-width: 100%;
   background-color: var(--surface-secondary);
   border: 1px solid var(--hairline);
-  border-radius: 999px;
-  padding: 3px;
-  gap: 2px;
+  border-radius: 14px;
+  padding: 4px;
+  gap: 3px;
 }
 
 .admin-segmented-item {
-  min-height: 34px;
-  padding: 0 0.875rem;
-  border-radius: 999px;
+  min-height: 32px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-secondary);

@@ -475,8 +475,8 @@ export default function VisitorsSecurityPage() {
       {/* Main Tabs & Search Filter */}
       <div className="admin-card overflow-hidden">
         {/* Navigation Bar inside card */}
-        <div className="border-b border-[var(--hairline)] p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-          <div className="admin-segmented overflow-x-auto self-start max-w-full">
+        <div className="border-b border-[var(--hairline)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="admin-segmented max-w-full">
             <button
               type="button"
               data-active={activeTab === "visitors"}
@@ -497,9 +497,9 @@ export default function VisitorsSecurityPage() {
           </div>
 
           {activeTab === "visitors" && (
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5 w-full xl:w-auto justify-between xl:justify-end">
               {/* Filter Pills */}
-              <div className="admin-segmented">
+              <div className="admin-segmented max-w-full">
                 {(
                   [
                     { id: "all", label: "Semua" },
@@ -521,7 +521,7 @@ export default function VisitorsSecurityPage() {
               </div>
 
               {/* Search Box */}
-              <div className="relative">
+              <div className="relative flex-1 sm:flex-initial min-w-[200px]">
                 <Search
                   className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] pointer-events-none"
                   strokeWidth={1.5}
@@ -531,7 +531,7 @@ export default function VisitorsSecurityPage() {
                   placeholder="Cari IP, url, browser..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="admin-input pl-9 w-48 sm:w-60"
+                  className="admin-input pl-9 w-full sm:w-56"
                 />
               </div>
             </div>

@@ -563,8 +563,8 @@ export default function AdminJurusanPage() {
             </div>
 
             {/* Navigation Tabs */}
-            <div className="px-4 py-2.5 border-b border-[var(--hairline)] bg-[var(--surface)] overflow-x-auto shrink-0 no-scrollbar">
-              <div className="admin-segmented">
+            <div className="px-4 py-2.5 border-b border-[var(--hairline)] bg-[var(--surface)] shrink-0">
+              <div className="admin-segmented w-full sm:w-fit">
                 <button
                   type="button"
                   onClick={() => setActiveTab("info")}

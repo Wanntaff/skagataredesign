@@ -288,8 +288,8 @@ export default function AdminMediaPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="admin-card p-4 rounded-[20px] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        <div className="flex-1 relative">
+      <div className="admin-card p-4 rounded-[20px] flex flex-col gap-3">
+        <div className="relative w-full sm:max-w-md">
           <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
           <input
             type="text"
@@ -300,7 +300,7 @@ export default function AdminMediaPage() {
           />
         </div>
 
-        <div className="admin-segmented overflow-x-auto pb-1 md:pb-0">
+        <div className="admin-segmented w-fit max-w-full">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}

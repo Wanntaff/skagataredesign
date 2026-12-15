@@ -320,7 +320,7 @@ export default function AdminOverviewPage() {
 
       {/* SECTION 1: INTERACTIVE TRAFFIC BAR CHART (DIAGRAM BATANG) */}
       <div className="admin-card p-5 sm:p-7 lg:p-8 space-y-6 w-full max-w-full min-w-0 overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--hairline)]">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-[var(--hairline)]">
           <div>
             <div className="flex items-center gap-2">
               <Activity className="w-5 h-5 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
@@ -340,7 +340,7 @@ export default function AdminOverviewPage() {
             </Link>
 
             {/* Timeframe selector tabs */}
-            <div className="admin-segmented overflow-x-auto max-w-full min-w-0">
+            <div className="admin-segmented max-w-full min-w-0">
               {(
                 [
                   { id: "24h", label: "Hari Ini" },
@@ -647,7 +647,7 @@ export default function AdminOverviewPage() {
 
       {/* SECTION 3: HOMEPAGE ANNOUNCEMENT LIVE CONTROLLER */}
       <div id="pengumuman-live" className="admin-card p-5 sm:p-7 lg:p-8 space-y-6 w-full max-w-full min-w-0 overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--hairline)]">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-[var(--hairline)]">
           <div>
             <div className="flex items-center gap-2">
               <Megaphone className="w-5 h-5 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
