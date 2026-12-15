@@ -37,7 +37,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [railTooltip, setRailTooltip] = useState<{ label: string; badge?: string; top: number } | null>(null);
+  const [railTooltip, setRailTooltip] = useState<{
+    label: string;
+    badge?: string;
+    shortcut?: string;
+    top: number;
+  } | null>(null);
   const [session, setSession] = useState<AdminUser | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const profileMenuRef = useRef<HTMLDivElement>(null);
@@ -96,6 +101,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         setProfileMenuOpen(false);
         setSidebarOpen(false);
         setRailTooltip(null);
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
+        event.preventDefault();
+        setSidebarCollapsed((prev) => {
+          const next = !prev;
+          try {
+            localStorage.setItem("skagata_admin_sidebar_collapsed", String(next));
+          } catch {}
+          setRailTooltip(null);
+          return next;
+        });
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -244,53 +260,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col antialiased">
-      {/* Admin Header: Emerald Liquid Glass bar matching public landing navbar */}
-      <header className="fixed top-0 inset-x-0 h-16 liquid-glass-nav liquid-glass-nav-scrolled border-b border-white/20 text-white pr-4 sm:pr-6 pl-0 flex items-center justify-between z-40 shadow-[var(--shadow-sm)]">
-        <div className="flex items-center min-w-0">
-          {/* School Logo Rail Trigger: Opens sidebar on click */}
-          <div
-            className={`w-16 md:w-[72px] h-16 flex items-center justify-center shrink-0 transition-colors ${
-              sidebarCollapsed ? "md:border-r md:border-white/15" : ""
-            }`}
-          >
-            <button
-              type="button"
-              onClick={handleSchoolLogoClick}
-              onMouseEnter={(e) => {
-                if (sidebarCollapsed) {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  setRailTooltip({
-                    label: "Buka Sidebar",
-                    top: rect.top + rect.height / 2,
-                  });
-                }
-              }}
-              onMouseLeave={() => setRailTooltip(null)}
-              onFocus={(e) => {
-                if (sidebarCollapsed) {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  setRailTooltip({
-                    label: "Buka Sidebar",
-                    top: rect.top + rect.height / 2,
-                  });
-                }
-              }}
-              onBlur={() => setRailTooltip(null)}
-              className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-white/15 active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              aria-label={sidebarCollapsed ? "Buka Sidebar Navigasi" : "Ke Overview Analytics"}
-              aria-expanded={!sidebarCollapsed || sidebarOpen}
-              title={sidebarCollapsed ? "Buka Sidebar" : "Overview Analytics"}
-            >
-              <img
-                src="/media/school/logo.webp"
-                alt="Logo SMK Negeri 3 Yogyakarta"
-                width={38}
-                height={38}
-                className="w-[38px] h-[38px] object-contain shrink-0 rounded-full ring-1 ring-white/35"
-              />
-            </button>
-          </div>
-        </div>
+      {/* Admin Top Header: Aligned flush beside the full-height sidebar on desktop */}
+      <header
+        className={`fixed top-0 right-0 left-0 h-16 bg-[var(--nav-glass-scrolled)] text-white border-b border-white/15 px-4 sm:px-6 flex items-center justify-between md:justify-end z-30 transition-[left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          sidebarCollapsed ? "md:left-[72px]" : "md:left-[276px]"
+        }`}
+      >
+        {/* Mobile Drawer Trigger via School Logo */}
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="md:hidden w-11 h-11 -ml-1 rounded-full flex items-center justify-center hover:bg-white/15 active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          aria-label="Buka Sidebar Navigasi"
+        >
+          <img
+            src="/media/school/logo.webp"
+            alt="Logo SMK Negeri 3 Yogyakarta"
+            width={38}
+            height={38}
+            className="w-[38px] h-[38px] object-contain shrink-0 rounded-full ring-1 ring-white/35"
+          />
+        </button>
 
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <Link
@@ -445,9 +435,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div
           role="tooltip"
           style={{ top: railTooltip.top }}
-          className="hidden md:flex fixed left-[82px] -translate-y-1/2 z-50 pointer-events-none items-center gap-2 px-3 py-1.5 rounded-[10px] bg-[var(--brand-900)] text-white text-[12.5px] font-medium shadow-[var(--shadow-float)] whitespace-nowrap"
+          className="hidden md:flex fixed left-[80px] -translate-y-1/2 z-50 pointer-events-none items-center gap-2 px-3 py-1.5 rounded-[10px] bg-[var(--brand-900)] text-white text-[12px] font-medium shadow-[var(--shadow-float)] whitespace-nowrap"
         >
           <span>{railTooltip.label}</span>
+          {railTooltip.shortcut && (
+            <kbd className="px-1.5 py-0.5 rounded-[5px] bg-white/15 text-white/90 text-[10px] font-semibold tracking-wide">
+              {railTooltip.shortcut}
+            </kbd>
+          )}
           {railTooltip.badge && (
             <span className="px-1.5 py-0.5 rounded-full bg-white/15 text-[10.5px] font-semibold">
               {railTooltip.badge}
@@ -457,63 +452,99 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
 
       {/* Main Admin Body */}
-      <div className="flex flex-1 min-h-[calc(100vh-4rem)] relative">
-        {/* Sidebar: Scrollbar-free Frost surface with smooth desktop rail collapse */}
+      <div className="flex flex-1 min-h-screen relative">
+        {/* Enterprise Full-Height Sidebar: top-0 to bottom-0, seamless smooth width reveal */}
         <aside
           aria-label="Sidebar Utama Pengelola"
-          className={`fixed top-0 md:top-16 bottom-0 left-0 bg-[var(--surface)] text-[var(--text)] z-50 md:z-30 border-r border-[var(--hairline)] flex flex-col justify-between shrink-0 overflow-y-auto no-scrollbar transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            sidebarCollapsed ? "w-72 max-w-[85vw] md:w-[72px] p-3 md:px-2.5 md:py-3" : "w-72 max-w-[85vw] md:w-[264px] p-3.5"
+          className={`fixed inset-y-0 left-0 bg-[var(--surface)] text-[var(--text)] z-50 md:z-40 border-r border-[var(--hairline)] flex flex-col shrink-0 overflow-hidden transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            sidebarCollapsed ? "w-72 max-w-[85vw] md:w-[72px]" : "w-72 max-w-[85vw] md:w-[276px]"
           } ${
             sidebarOpen ? "translate-x-0 shadow-[var(--shadow-float)]" : "-translate-x-full md:translate-x-0"
           }`}
         >
-          {/* Top Bar inside Opened Sidebar (Desktop expanded + Mobile drawer) */}
-          <div
-            className={`flex items-center justify-between pb-2.5 mb-2.5 border-b border-[var(--hairline)] shrink-0 ${
-              sidebarCollapsed ? "md:hidden" : ""
-            }`}
-          >
-            <span className="px-1 text-[12px] font-semibold text-[var(--brand-900)]">
-              Menu Navigasi
-            </span>
+          {/* Sidebar Own 64px Top Header: School Logo on left (click to open) + Collapse control inside on right */}
+          <div className="h-16 bg-[var(--nav-glass-scrolled)] text-white border-b border-white/15 flex items-center justify-between pl-[14px] pr-3 shrink-0">
+            <button
+              type="button"
+              onClick={handleSchoolLogoClick}
+              onMouseEnter={(e) => {
+                if (sidebarCollapsed) {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setRailTooltip({
+                    label: "Buka Sidebar",
+                    shortcut: "Ctrl+B",
+                    top: rect.top + rect.height / 2,
+                  });
+                }
+              }}
+              onMouseLeave={() => setRailTooltip(null)}
+              onFocus={(e) => {
+                if (sidebarCollapsed) {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setRailTooltip({
+                    label: "Buka Sidebar",
+                    shortcut: "Ctrl+B",
+                    top: rect.top + rect.height / 2,
+                  });
+                }
+              }}
+              onBlur={() => setRailTooltip(null)}
+              className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 hover:bg-white/15 active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              aria-label={sidebarCollapsed ? "Buka Sidebar Navigasi" : "Dashboard Overview"}
+              aria-expanded={!sidebarCollapsed}
+              title={sidebarCollapsed ? "Buka Sidebar (Ctrl+B)" : "Overview Analytics"}
+            >
+              <img
+                src="/media/school/logo.webp"
+                alt="Logo SMK Negeri 3 Yogyakarta"
+                width={38}
+                height={38}
+                className="w-[38px] h-[38px] object-contain shrink-0 rounded-full ring-1 ring-white/35"
+              />
+            </button>
+
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden inline-flex items-center gap-1.5 px-2.5 h-8 rounded-[10px] bg-[var(--surface-secondary)] hover:bg-[var(--bg-alt)] text-[var(--brand-900)] text-[12px] font-medium transition-colors"
+              className="md:hidden w-8 h-8 rounded-[9px] bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center shrink-0 transition-colors"
               aria-label="Tutup Sidebar"
             >
-              <X className="w-3.5 h-3.5" strokeWidth={1.6} />
-              <span>Tutup</span>
+              <X className="w-4 h-4" strokeWidth={1.7} />
             </button>
+
             <button
               type="button"
               onClick={closeDesktopSidebar}
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-[10px] bg-[var(--surface-secondary)] hover:bg-[var(--bg-alt)] text-[var(--brand-900)] text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-600)]"
+              tabIndex={sidebarCollapsed ? -1 : 0}
+              className={`hidden md:inline-flex w-8 h-8 rounded-[9px] bg-white/10 hover:bg-white/20 border border-white/20 text-white items-center justify-center shrink-0 transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+                sidebarCollapsed ? "opacity-0 pointer-events-none scale-90" : "opacity-100 scale-100"
+              }`}
               aria-label="Tutup Sidebar"
-              title="Tutup Sidebar"
+              title="Tutup Sidebar (Ctrl+B)"
             >
-              <PanelLeftClose className="w-3.5 h-3.5" strokeWidth={1.6} />
-              <span>Tutup</span>
+              <PanelLeftClose className="w-4 h-4" strokeWidth={1.7} />
             </button>
           </div>
 
-          <nav aria-label="Navigasi Pengelola CMS" className="space-y-2.5 flex-1">
+          <nav aria-label="Navigasi Pengelola CMS" className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-4 py-2 space-y-1">
             {navGroups.map((group, gIdx) => (
               <div key={gIdx} className="space-y-0.5">
-                {sidebarCollapsed ? (
-                  gIdx > 0 && (
-                    <div
-                      aria-hidden="true"
-                      className="hidden md:block mx-auto w-6 h-[1px] bg-[var(--hairline)] my-2"
-                    />
-                  )
-                ) : null}
-                <div
-                  className={`px-3 pt-1 pb-0.5 text-[11px] font-semibold text-[var(--text-secondary)] truncate ${
-                    sidebarCollapsed ? "md:hidden" : ""
-                  }`}
-                >
-                  {group.title}
+                <div className="relative h-5 flex items-center">
+                  <span
+                    aria-hidden="true"
+                    className={`hidden md:block absolute left-1/2 -translate-x-1/2 w-6 h-[1px] bg-[var(--hairline)] transition-opacity duration-200 ${
+                      sidebarCollapsed ? "opacity-100" : "opacity-0 pointer-events-none"
+                    }`}
+                  />
+                  <span
+                    className={`pl-[11px] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-secondary)] whitespace-nowrap transition-opacity duration-200 ${
+                      sidebarCollapsed
+                        ? "opacity-100 md:opacity-0 md:pointer-events-none"
+                        : "opacity-100"
+                    }`}
+                  >
+                    {group.title}
+                  </span>
                 </div>
                 {group.items.map((item) => {
                   const Icon = item.icon;
@@ -547,53 +578,35 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         }
                       }}
                       onBlur={() => setRailTooltip(null)}
-                      className={`relative flex items-center h-[35px] rounded-[10px] text-[13px] transition-colors duration-150 ${
-                        sidebarCollapsed
-                          ? "justify-between px-3 md:justify-center md:px-0 md:w-10 md:h-9 md:rounded-[11px] md:mx-auto"
-                          : "justify-between px-3"
-                      } ${
+                      className={`group relative flex items-center h-[34px] w-full pl-[11px] pr-2.5 rounded-[11px] text-[13px] overflow-hidden transition-colors duration-150 ${
                         isActive
-                          ? sidebarCollapsed
-                            ? "bg-[var(--brand-50)] text-[var(--brand-700)] md:bg-[var(--brand-600)] md:text-white md:shadow-[0_4px_12px_rgba(0,110,69,0.24)] font-semibold"
-                            : "bg-[var(--brand-50)] text-[var(--brand-700)] font-semibold"
+                          ? "bg-[var(--brand-600)] text-white font-semibold shadow-[0_2px_10px_rgba(0,110,69,0.22)]"
                           : "text-[var(--text-secondary)] font-medium hover:bg-[var(--surface-secondary)] hover:text-[var(--brand-900)]"
                       }`}
                     >
-                      {isActive && (
-                        <span
-                          aria-hidden="true"
-                          className={`absolute left-0 top-2 bottom-2 w-[2.5px] rounded-full bg-[var(--brand-600)] ${
-                            sidebarCollapsed ? "md:hidden" : ""
-                          }`}
-                        />
-                      )}
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Icon
-                          className={`w-[17px] h-[17px] shrink-0 ${
-                            isActive
-                              ? sidebarCollapsed
-                                ? "text-[var(--brand-600)] md:text-white"
-                                : "text-[var(--brand-600)]"
-                              : "text-[var(--text-secondary)]"
-                          }`}
-                          strokeWidth={1.6}
-                        />
-                        <span
-                          className={`truncate whitespace-nowrap ${
-                            sidebarCollapsed ? "md:hidden" : ""
-                          }`}
-                        >
-                          {item.label}
-                        </span>
-                      </div>
-                      {item.badge && (
+                      <Icon
+                        className={`w-[18px] h-[18px] shrink-0 transition-colors duration-150 ${
+                          isActive
+                            ? "text-white"
+                            : "text-[var(--text-secondary)] group-hover:text-[var(--brand-900)]"
+                        }`}
+                        strokeWidth={1.65}
+                      />
+                      <span
+                        className={`ml-2.5 truncate whitespace-nowrap transition-opacity duration-200 ${
+                          sidebarCollapsed ? "opacity-100 md:opacity-0" : "opacity-100"
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                      {item.badge ? (
                         <>
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
-                              sidebarCollapsed ? "md:hidden" : ""
+                            className={`ml-auto text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 transition-opacity duration-200 ${
+                              sidebarCollapsed ? "opacity-100 md:opacity-0" : "opacity-100"
                             } ${
                               isActive
-                                ? "bg-white text-[var(--brand-700)] border border-[var(--hairline)]"
+                                ? "bg-white/20 text-white"
                                 : "bg-[var(--surface-secondary)] text-[var(--brand-ink)]"
                             }`}
                           >
@@ -602,12 +615,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                           {sidebarCollapsed && (
                             <span
                               aria-hidden="true"
-                              className={`hidden md:block absolute bottom-1.5 right-1.5 w-1.5 h-1.5 rounded-full ${
+                              className={`hidden md:block absolute bottom-1 right-1.5 w-1.5 h-1.5 rounded-full ${
                                 isActive ? "bg-white" : "bg-[var(--brand-600)]"
                               }`}
                             />
                           )}
                         </>
+                      ) : (
+                        isActive && (
+                          <span
+                            aria-hidden="true"
+                            className={`ml-auto w-1.5 h-1.5 rounded-full bg-white shrink-0 transition-opacity duration-200 ${
+                              sidebarCollapsed ? "opacity-100 md:opacity-0" : "opacity-100"
+                            }`}
+                          />
+                        )
                       )}
                     </Link>
                   );
@@ -616,34 +638,36 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             ))}
           </nav>
 
-          <div className="pt-3 mt-3 border-t border-[var(--hairline)] shrink-0">
-            {sidebarCollapsed ? (
-              <div
-                onMouseEnter={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  setRailTooltip({
-                    label: "Proteksi Sesi & WAF Aktif (24/7)",
-                    top: rect.top + rect.height / 2,
-                  });
-                }}
-                onMouseLeave={() => setRailTooltip(null)}
-                className="hidden md:flex w-11 h-9 mx-auto rounded-[10px] bg-[var(--surface-secondary)] border border-[var(--hairline)] items-center justify-center text-[var(--brand-700)]"
+          {/* Compact Single-Row Status Footer aligned seamlessly with sidebar icons */}
+          <div
+            onMouseEnter={(e) => {
+              if (sidebarCollapsed) {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setRailTooltip({
+                  label: "Proteksi Sesi & WAF Aktif (24/7)",
+                  top: rect.top + rect.height / 2,
+                });
+              }
+            }}
+            onMouseLeave={() => setRailTooltip(null)}
+            className="h-11 px-4 border-t border-[var(--hairline)] flex items-center shrink-0 overflow-hidden"
+          >
+            <div className="flex items-center w-full pl-[11px] pr-0.5 min-w-0">
+              <ShieldCheck className="w-[18px] h-[18px] shrink-0 text-[var(--brand-600)]" strokeWidth={1.7} />
+              <span
+                className={`ml-2.5 text-[12px] font-semibold text-[var(--brand-700)] whitespace-nowrap transition-opacity duration-200 ${
+                  sidebarCollapsed ? "opacity-100 md:opacity-0" : "opacity-100"
+                }`}
               >
-                <ShieldCheck className="w-4 h-4" strokeWidth={1.6} />
-              </div>
-            ) : null}
-            <div
-              className={`px-3 py-2.5 bg-[var(--surface-secondary)] rounded-[14px] border border-[var(--hairline)] space-y-0.5 ${
-                sidebarCollapsed ? "md:hidden" : ""
-              }`}
-            >
-              <div className="flex items-center gap-1.5 text-[var(--brand-700)] text-[12px] font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
-                <span>Proteksi Sesi &amp; WAF Aktif</span>
-              </div>
-              <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
-                Audit aktivitas dan penyaringan lalu lintas berjalan otomatis 24/7.
-              </p>
+                WAF Aktif
+              </span>
+              <span
+                className={`ml-auto text-[10.5px] font-medium text-[var(--text-secondary)] bg-[var(--surface-secondary)] px-1.5 py-0.5 rounded-[6px] border border-[var(--hairline)] whitespace-nowrap transition-opacity duration-200 ${
+                  sidebarCollapsed ? "opacity-100 md:opacity-0" : "opacity-100"
+                }`}
+              >
+                24/7
+              </span>
             </div>
           </div>
         </aside>
@@ -651,7 +675,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Content Area matched cleanly to public landing page --bg */}
         <main
           className={`flex-1 w-full min-w-0 max-w-full p-4 sm:p-8 pt-20 sm:pt-24 bg-[var(--bg)] min-h-screen transition-[margin-left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            sidebarCollapsed ? "md:ml-[72px]" : "md:ml-[264px]"
+            sidebarCollapsed ? "md:ml-[72px]" : "md:ml-[276px]"
           }`}
         >
           <motion.div
