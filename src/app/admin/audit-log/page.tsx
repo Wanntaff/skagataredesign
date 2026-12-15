@@ -90,14 +90,12 @@ export default function AdminAuditLogPage() {
   const getActionBadge = (action: string) => {
     switch (action) {
       case "LOGIN":
+      case "CREATE":
         return "bg-[var(--brand-50)] text-[var(--brand-700)] border-[var(--hairline)]";
       case "LOGOUT":
-        return "bg-[var(--surface-secondary)] text-[var(--text-secondary)] border-[var(--hairline)]";
-      case "CREATE":
-        return "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]";
       case "UPDATE":
       case "SETTINGS_CHANGE":
-        return "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]";
+        return "bg-[var(--surface-secondary)] text-[var(--text-secondary)] border-[var(--hairline)]";
       case "DELETE":
       case "MEDIA_DELETE":
       case "CLEAR_LOGS":
@@ -132,9 +130,9 @@ export default function AdminAuditLogPage() {
       )}
 
       <AdminPageHeader
-        eyebrow="Sistem Keamanan & Audit Trail"
-        title="Log Audit & Riwayat Aktivitas"
-        description="Merekam secara lengkap jejak audit digital: login admin, perubahan data, unggah media, konfigurasi sistem, hingga penghapusan konten secara real-time."
+        eyebrow="Riwayat Sistem"
+        title="Log Audit &amp; Aktivitas Admin"
+        description="Catatan aktivitas login, perubahan konten, unggah media, serta pengaturan website."
         actions={
           <>
             <button onClick={fetchLogs} disabled={loading} className="admin-btn-secondary">
@@ -161,38 +159,40 @@ export default function AdminAuditLogPage() {
             <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">{total}</span>
             <span className="text-[12px] text-[var(--text-secondary)]">Entri</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Tersimpan di PostgreSQL</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block tabular-nums">Ditampilkan: {logs.length} entri</span>
         </div>
 
         <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Sesi Login Terverifikasi</span>
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Sesi Login</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">
               {logs.filter((l) => l.action === "LOGIN").length}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Sesi</span>
           </div>
-          <span className="text-[12px] text-[var(--brand-ink)] mt-1.5 block">JWT Token HttpOnly</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Riwayat masuk akun</span>
         </div>
 
         <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Perubahan Data (CRUD)</span>
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Perubahan Data</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[#92400E]">
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">
               {logs.filter((l) => ["CREATE", "UPDATE", "SETTINGS_CHANGE"].includes(l.action)).length}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Modifikasi</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Sinkronisasi Database</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Tambah &amp; perbarui</span>
         </div>
 
         <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Integritas Keamanan</span>
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Aksi Penghapusan</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">100%</span>
-            <span className="text-[12px] text-[var(--text-secondary)]">Aman</span>
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[#B91C1C]">
+              {logs.filter((l) => ["DELETE", "MEDIA_DELETE", "CLEAR_LOGS"].includes(l.action)).length}
+            </span>
+            <span className="text-[12px] text-[var(--text-secondary)]">Aksi</span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Anti Tamper Proof</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Hapus data &amp; media</span>
         </div>
       </div>
 
@@ -256,15 +256,15 @@ export default function AdminAuditLogPage() {
       {/* Audit Log Table */}
       <div className="admin-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[13px] border-collapse">
+          <table className="w-full min-w-[780px] text-left text-[13px] border-collapse">
             <thead>
               <tr className="bg-[var(--surface-secondary)] border-b border-[var(--hairline)] text-[var(--text-secondary)] font-semibold text-[12px]">
-                <th className="py-3.5 px-4">Waktu (WIB)</th>
-                <th className="py-3.5 px-4">Operator</th>
-                <th className="py-3.5 px-4">Aksi</th>
-                <th className="py-3.5 px-4">Entitas</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Waktu (WIB)</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Operator</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Aksi</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Entitas</th>
                 <th className="py-3.5 px-4">Rincian Perubahan</th>
-                <th className="py-3.5 px-4">Alamat IP</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Alamat IP</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--hairline)]">
@@ -337,7 +337,7 @@ export default function AdminAuditLogPage() {
         </div>
 
         {/* Pagination Bar */}
-        <div className="p-4 border-t border-[var(--hairline)] bg-[var(--surface-secondary)] flex items-center justify-between text-[13px] text-[var(--text-secondary)] tabular-nums">
+        <div className="p-4 border-t border-[var(--hairline)] bg-[var(--surface-secondary)] flex flex-wrap items-center justify-between gap-3 text-[13px] text-[var(--text-secondary)] tabular-nums">
           <span>
             Menampilkan halaman {page} dari {totalPages} ({total} total log)
           </span>

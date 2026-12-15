@@ -9,7 +9,6 @@ import {
   Check,
   Calendar,
   Image as ImageIcon,
-  Sparkles,
   ExternalLink,
   ChevronRight,
 } from "lucide-react";
@@ -24,6 +23,8 @@ export default function AdminSejarahPage() {
   const [activeTab, setActiveTab] = useState<"header" | "timeline" | "archive">("header");
   const [savedMessage, setSavedMessage] = useState("");
   const syncedAtRef = useRef<number>(-1);
+  const timelineFormRef = useRef<HTMLDivElement>(null);
+  const photoFormRef = useRef<HTMLDivElement>(null);
 
   // Hero Header Editing State
   const [headerForm, setHeaderForm] = useState({
@@ -109,6 +110,9 @@ export default function AdminSejarahPage() {
     setEditingItem(item);
     setTimelineForm(item);
     setIsAddingTimeline(true);
+    requestAnimationFrame(() => {
+      timelineFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const handleSaveTimeline = (e: React.FormEvent) => {
@@ -150,6 +154,9 @@ export default function AdminSejarahPage() {
     setEditingPhoto(photo);
     setPhotoForm(photo);
     setIsAddingPhoto(true);
+    requestAnimationFrame(() => {
+      photoFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const handleSavePhoto = (e: React.FormEvent) => {
@@ -205,7 +212,7 @@ export default function AdminSejarahPage() {
           data-active={activeTab === "header" ? "true" : "false"}
           className="admin-segmented-item inline-flex items-center gap-2"
         >
-          <Sparkles className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <History className="w-3.5 h-3.5" strokeWidth={1.5} />
           <span>Foto &amp; Header Utama</span>
         </button>
 
@@ -238,25 +245,25 @@ export default function AdminSejarahPage() {
       {activeTab === "header" && (
         <div className="space-y-6">
           {/* Live Preview Card */}
-          <div className="bg-[var(--surface-dark)] rounded-[28px] p-6 sm:p-8 text-[var(--text-dark)] border border-[var(--hairline-dark)] shadow-[var(--shadow-card)] overflow-hidden">
-            <p className="text-[12px] font-semibold text-[var(--brand-400-dark)] mb-4">
+          <div className="bg-[var(--surface-secondary)] rounded-[24px] p-6 sm:p-8 text-[var(--text)] border border-[var(--hairline)] overflow-hidden">
+            <p className="text-[12px] font-semibold text-[var(--brand-700)] mb-4">
               Pratinjau Header Halaman Sejarah Publik
             </p>
             <div className="grid md:grid-cols-12 gap-6 items-center">
               <div className="md:col-span-7 space-y-2.5">
-                <p className="text-[13px] font-semibold text-[var(--brand-400-dark)]">
+                <p className="text-[13px] font-semibold text-[var(--brand-700)]">
                   {headerForm.badge}
                 </p>
                 <span aria-hidden="true" className="block w-6 h-[2px] rounded-full bg-[var(--gold-500)]" />
-                <h3 className="font-semibold text-[22px] sm:text-[26px] tracking-[-0.02em] text-white leading-tight pt-1">
+                <h3 className="font-semibold text-[22px] sm:text-[26px] tracking-[-0.02em] text-[var(--brand-900)] leading-tight pt-1">
                   {headerForm.title}
                 </h3>
-                <p className="text-[var(--text-2-dark)] text-[14px] leading-relaxed">
+                <p className="text-[var(--text-secondary)] text-[14px] leading-relaxed">
                   {headerForm.subtitle}
                 </p>
               </div>
               <div className="md:col-span-5">
-                <div className="rounded-[20px] overflow-hidden border border-[var(--hairline-dark)] bg-[var(--elevated-dark)]">
+                <div className="rounded-[20px] overflow-hidden border border-[var(--hairline)] bg-[var(--surface)]">
                   <div className="aspect-[4/3] overflow-hidden">
                     <img
                       src={headerForm.image}
@@ -264,11 +271,11 @@ export default function AdminSejarahPage() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="p-3.5 border-t border-[var(--hairline-dark)]">
-                    <span className="text-[11.5px] text-[var(--brand-400-dark)] font-semibold block">
+                  <div className="p-3.5 border-t border-[var(--hairline)]">
+                    <span className="text-[11.5px] text-[var(--brand-700)] font-semibold block">
                       {headerForm.imageTag}
                     </span>
-                    <p className="text-[13px] text-[var(--text-dark)] font-medium mt-0.5">
+                    <p className="text-[13px] text-[var(--brand-900)] font-medium mt-0.5">
                       {headerForm.imageCaption}
                     </p>
                   </div>
@@ -376,7 +383,7 @@ export default function AdminSejarahPage() {
           </div>
 
           {isAddingTimeline && (
-            <div className="admin-card p-6 sm:p-8 space-y-5">
+            <div ref={timelineFormRef} className="admin-card p-6 sm:p-8 space-y-5 scroll-mt-24">
               <div className="flex justify-between items-center pb-3 border-b border-[var(--hairline)]">
                 <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
                   {editingItem ? "Edit Tonggak Sejarah" : "Tambah Tonggak Sejarah Baru"}
@@ -535,7 +542,7 @@ export default function AdminSejarahPage() {
           </div>
 
           {isAddingPhoto && (
-            <div className="admin-card p-6 sm:p-8 space-y-5">
+            <div ref={photoFormRef} className="admin-card p-6 sm:p-8 space-y-5 scroll-mt-24">
               <div className="flex justify-between items-center pb-3 border-b border-[var(--hairline)]">
                 <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
                   {editingPhoto ? "Edit Foto Arsip" : "Upload Foto Arsip Bersejarah"}

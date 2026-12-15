@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import { Plus, Trash2, Edit3, Check, X, Users, UserCheck, Search, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import { TeacherStaffData } from "@/lib/data-initial";
@@ -17,6 +17,7 @@ export default function AdminSDMPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDept, setSelectedDept] = useState("Semua");
   const [currentPage, setCurrentPage] = useState(1);
+  const formRef = useRef<HTMLDivElement>(null);
 
   const [form, setForm] = useState({
     name: "",
@@ -77,7 +78,9 @@ export default function AdminSDMPage() {
     });
     setEditingId(t.id);
     setIsAdding(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const handleDelete = (id: string) => {
@@ -120,7 +123,7 @@ export default function AdminSDMPage() {
 
       {/* Form Add / Edit */}
       {isAdding && (
-        <div className="admin-card p-6 sm:p-8">
+        <div ref={formRef} className="admin-card p-6 sm:p-8 scroll-mt-24">
           <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)] mb-5">
             <h2 className="font-semibold text-[16px] text-[var(--brand-900)]">
               {editingId ? "Edit Data Pendidik" : "Tambah Pendidik Baru"}

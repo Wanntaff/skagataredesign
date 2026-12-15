@@ -398,7 +398,7 @@ export default function AdminMediaPage() {
       {/* Upload Modal */}
       {isUploadOpen && (
         <div className="admin-modal-backdrop">
-          <div className="admin-modal-panel max-w-lg w-full p-6 sm:p-8 space-y-5">
+          <div className="admin-modal-panel max-w-lg w-full p-6 sm:p-8 max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
               <div>
                 <h3 className="font-semibold text-[18px] text-[var(--brand-900)]">
@@ -507,7 +507,7 @@ export default function AdminMediaPage() {
       {/* Edit Metadata Modal */}
       {editingItem && (
         <div className="admin-modal-backdrop">
-          <div className="admin-modal-panel max-w-md w-full p-6 sm:p-8 space-y-4">
+          <div className="admin-modal-panel max-w-md w-full p-6 sm:p-8 max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
               <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
                 Edit Metadata Media
@@ -578,7 +578,7 @@ export default function AdminMediaPage() {
       {/* Full Preview Modal */}
       {previewItem && (
         <div className="admin-modal-backdrop">
-          <div className="admin-modal-panel max-w-2xl w-full p-5 sm:p-6 space-y-4">
+          <div className="admin-modal-panel max-w-2xl w-full p-5 sm:p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between gap-3">
               <span className="font-semibold text-[14px] text-[var(--brand-900)] truncate max-w-md">
                 {previewItem.originalName || previewItem.filename}
@@ -591,11 +591,11 @@ export default function AdminMediaPage() {
               </button>
             </div>
 
-            <div className="rounded-[18px] overflow-hidden bg-[var(--surface-dark)] max-h-[60vh] flex items-center justify-center">
+            <div className="rounded-[18px] overflow-hidden bg-[var(--surface-secondary)] border border-[var(--hairline)] max-h-[56vh] flex items-center justify-center">
               <img
                 src={previewItem.url}
                 alt={previewItem.alt || previewItem.filename}
-                className="max-h-[60vh] w-auto object-contain"
+                className="max-h-[56vh] w-auto object-contain"
               />
             </div>
 

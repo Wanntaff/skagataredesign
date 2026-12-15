@@ -16,7 +16,7 @@ import {
   Layers,
   Unlock,
   X,
-  Zap,
+  ShieldCheck,
 } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
@@ -356,9 +356,9 @@ export default function VisitorsSecurityPage() {
 
       {/* Page Header */}
       <AdminPageHeader
-        eyebrow="Intelijen lalu lintas &amp; proteksi"
-        title="Pengunjung & Keamanan Siber (WAF)"
-        description="Pendeteksi cerdas IP pengunjung asli, intelijen ancaman siber, mitigasi DDoS, dan kontrol daftar blokir."
+        eyebrow="Keamanan &amp; Lalu Lintas"
+        title="Log Pengunjung &amp; Blokir IP"
+        description="Pantau riwayat kunjungan ke website sekolah dan kelola alamat IP yang diblokir."
         actions={
           <>
             <button
@@ -377,7 +377,7 @@ export default function VisitorsSecurityPage() {
               className="admin-btn-danger"
             >
               <Ban className="w-4 h-4" strokeWidth={1.5} />
-              <span>Tendang / Blokir IP Baru</span>
+              <span>Blokir IP Manual</span>
             </button>
 
             <button
@@ -392,32 +392,24 @@ export default function VisitorsSecurityPage() {
         }
       />
 
-      {/* Cyber Defense Banner with Smart Engine */}
-      <div className="bg-[var(--surface-dark)] text-[var(--text-dark)] p-5 sm:p-6 rounded-[24px] border border-[var(--hairline-dark)] shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-[var(--brand-400)] shrink-0">
-            <Zap className="w-5 h-5" strokeWidth={1.5} />
+      {/* Calm Security Summary Strip (unified light theme) */}
+      <div className="admin-card p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[var(--brand-50)] border border-[var(--hairline)] flex items-center justify-center text-[var(--brand-700)] shrink-0">
+            <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-semibold text-[15px] text-white">
-                Smart Threat Intelligence &amp; WAF Engine
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-[var(--brand-400)] border border-white/10">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-400)]" />
-                Profiler aktif
-              </span>
-            </div>
-            <p className="text-[13px] text-[var(--text-secondary-dark)] mt-1">
-              Multi-Header Client IP Resolver &bull; Klasifikasi Threat Score (0-100) &bull; Anti-DDoS Rate Limiter &bull; Blokir 403 Instan
+          <div className="min-w-0">
+            <h2 className="font-semibold text-[15px] text-[var(--brand-900)]">
+              Pemantauan Akses &amp; Pembatasan IP
+            </h2>
+            <p className="text-[13px] text-[var(--text-secondary)] mt-0.5 leading-relaxed">
+              Mencatat alamat IP pengunjung, halaman yang dibuka, serta menandai aktivitas mencurigakan untuk tindakan blokir.
             </p>
           </div>
         </div>
-        <div className="shrink-0">
-          <div className="px-3.5 py-2 rounded-full bg-white/10 border border-white/10 text-[13px] text-[var(--text-secondary-dark)] tabular-nums">
-            Daftar IP Terblokir Aktif:{" "}
-            <strong className="text-white font-semibold">{blockedIps.length} IP</strong>
-          </div>
+        <div className="shrink-0 text-[13px] text-[var(--text-secondary)] tabular-nums border-t md:border-t-0 md:border-l border-[var(--hairline)] pt-3 md:pt-0 md:pl-5 w-full md:w-auto">
+          IP Diblokir:{" "}
+          <strong className="text-[var(--brand-900)] font-semibold">{blockedIps.length} IP</strong>
         </div>
       </div>
 
@@ -580,15 +572,15 @@ export default function VisitorsSecurityPage() {
                 </p>
               </div>
             ) : (
-              <table className="w-full text-left border-collapse text-[13px]">
+              <table className="w-full min-w-[840px] text-left border-collapse text-[13px]">
                 <thead>
                   <tr className="bg-[var(--surface-secondary)] border-b border-[var(--hairline)] text-[var(--text-secondary)] text-[12px] font-semibold">
-                    <th className="py-3.5 px-4">Alamat IP &amp; Status</th>
-                    <th className="py-3.5 px-4">Threat Score &amp; Jaringan</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">Alamat IP &amp; Status</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">Skor Risiko &amp; Jaringan</th>
                     <th className="py-3.5 px-4">Halaman yang Diakses</th>
-                    <th className="py-3.5 px-4">Perangkat &amp; Browser</th>
-                    <th className="py-3.5 px-4">Waktu</th>
-                    <th className="py-3.5 px-4 text-right">Aksi Tindakan</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">Perangkat &amp; Browser</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">Waktu</th>
+                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--hairline)]">
@@ -607,48 +599,48 @@ export default function VisitorsSecurityPage() {
                             : ""
                         }`}
                       >
-                        <td className="py-3.5 px-4 align-top">
+                        <td className="py-3.5 px-4 align-top whitespace-nowrap">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold text-[var(--brand-900)] tabular-nums">
                               {v.ip}
                             </span>
                             {isIpCurrentlyBlocked ? (
-                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
                                 Diblokir
                               </span>
                             ) : v.isSuspicious ? (
-                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
-                                Anomali
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
+                                Mencurigakan
                               </span>
                             ) : (
-                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--brand-50)] text-[var(--brand-ink)] border border-[var(--brand-600)]/20">
+                              <span className="text-[12px] text-[var(--text-secondary)]">
                                 Normal
                               </span>
                             )}
                           </div>
                           {v.suspiciousReason && (
-                            <div className="text-[12px] text-[#B45309] mt-1 flex items-center gap-1 font-medium">
+                            <div className="text-[12px] text-[#B45309] mt-1 flex items-center gap-1 font-medium whitespace-normal max-w-[260px]">
                               <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
                               <span>{v.suspiciousReason}</span>
                             </div>
                           )}
                         </td>
 
-                        <td className="py-3.5 px-4 align-top">
-                          <div className="flex flex-wrap items-center gap-2">
+                        <td className="py-3.5 px-4 align-top whitespace-nowrap">
+                          <div className="flex items-center gap-2">
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
+                              className={`text-[12px] font-semibold tabular-nums ${
                                 (v.threatScore || 0) >= 70
-                                  ? "bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]"
+                                  ? "px-2 py-0.5 rounded-md bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]"
                                   : (v.threatScore || 0) >= 30
-                                  ? "bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
-                                  : "bg-[var(--surface-secondary)] text-[var(--brand-900)] border border-[var(--hairline)]"
+                                  ? "px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
+                                  : "text-[var(--text-secondary)]"
                               }`}
                             >
-                              Skor: {v.threatScore || 0}/100
+                              {v.threatScore || 0}/100
                             </span>
                             <span className="text-[12px] text-[var(--text-secondary)]">
-                              {v.networkType || "Internet"}
+                              &bull; {v.networkType || "Internet"}
                             </span>
                           </div>
                         </td>
@@ -711,10 +703,10 @@ export default function VisitorsSecurityPage() {
                                 type="button"
                                 onClick={() => handleKickAndBlock(v.ip, v.suspiciousReason)}
                                 className="px-3 py-1 rounded-full text-[12px] font-semibold bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] transition inline-flex items-center gap-1 whitespace-nowrap shrink-0"
-                                title="Tendang & Blokir IP ini secara instan"
+                                title="Blokir alamat IP ini"
                               >
                                 <Ban className="w-3.5 h-3.5" strokeWidth={1.5} />
-                                <span>Tendang &amp; Blokir</span>
+                                <span>Blokir</span>
                               </button>
                             )}
 
@@ -751,14 +743,14 @@ export default function VisitorsSecurityPage() {
                 </p>
               </div>
             ) : (
-              <table className="w-full text-left border-collapse text-[13px]">
+              <table className="w-full min-w-[720px] text-left border-collapse text-[13px]">
                 <thead>
                   <tr className="bg-[var(--surface-secondary)] border-b border-[var(--hairline)] text-[var(--text-secondary)] text-[12px] font-semibold">
-                    <th className="py-3.5 px-4">Alamat IP Diblokir</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">Alamat IP Diblokir</th>
                     <th className="py-3.5 px-4">Alasan Pemblokiran</th>
-                    <th className="py-3.5 px-4">Diblokir Oleh</th>
-                    <th className="py-3.5 px-4">Waktu Blokir</th>
-                    <th className="py-3.5 px-4 text-right">Tindakan</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">Diblokir Oleh</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">Waktu Blokir</th>
+                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Tindakan</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--hairline)]">
@@ -803,7 +795,7 @@ export default function VisitorsSecurityPage() {
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="admin-modal-panel max-w-md w-full p-6 sm:p-7"
+              className="admin-modal-panel max-w-md w-full p-6 sm:p-7 overflow-y-auto"
             >
               <div className="flex items-center justify-between pb-3.5 border-b border-[var(--hairline)] mb-4">
                 <div className="flex items-center gap-2.5">
@@ -811,7 +803,7 @@ export default function VisitorsSecurityPage() {
                     <Ban className="w-4 h-4" strokeWidth={1.5} />
                   </div>
                   <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
-                    Tendang &amp; Blokir IP Manual
+                    Blokir Alamat IP Manual
                   </h3>
                 </div>
                 <button
@@ -859,7 +851,7 @@ export default function VisitorsSecurityPage() {
                   </button>
                   <button type="submit" className="admin-btn-danger">
                     <Ban className="w-4 h-4" strokeWidth={1.5} />
-                    <span>Eksekusi Blokir</span>
+                    <span>Simpan Blokir</span>
                   </button>
                 </div>
               </form>
@@ -876,7 +868,7 @@ export default function VisitorsSecurityPage() {
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="admin-modal-panel max-w-sm w-full p-6 sm:p-7 text-center"
+              className="admin-modal-panel max-w-sm w-full p-6 sm:p-7 text-center overflow-y-auto"
             >
               <div className="w-12 h-12 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center mx-auto mb-3.5">
                 <Trash2 className="w-5 h-5" strokeWidth={1.5} />

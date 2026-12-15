@@ -8,7 +8,6 @@ import {
   Trash2,
   ExternalLink,
   Shield,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { useCMS } from "@/lib/store";

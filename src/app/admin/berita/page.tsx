@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Plus, Trash2, Edit3, Check, X, Newspaper, Calendar, Eye } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import { PostData } from "@/lib/data-initial";
@@ -12,6 +12,7 @@ export default function AdminBeritaPage() {
   const { posts, updatePosts } = useCMS();
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
 
   const [form, setForm] = useState({
     title: "",
@@ -49,6 +50,9 @@ export default function AdminBeritaPage() {
     });
     setEditingId(post.id);
     setIsAdding(true);
+    requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const handleDeleteClick = (id: string) => {
@@ -111,7 +115,7 @@ export default function AdminBeritaPage() {
 
       {/* Form Add / Edit */}
       {isAdding && (
-        <div className="admin-card p-6 sm:p-8">
+        <div ref={formRef} className="admin-card p-6 sm:p-8 scroll-mt-24">
           <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)] mb-5">
             <h2 className="font-semibold text-[16px] text-[var(--brand-900)]">
               {editingId ? "Edit Artikel" : "Buat Publikasi Baru"}

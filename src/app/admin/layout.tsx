@@ -644,7 +644,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               if (sidebarCollapsed) {
                 const rect = e.currentTarget.getBoundingClientRect();
                 setRailTooltip({
-                  label: "Proteksi Sesi & WAF Aktif (24/7)",
+                  label: "Proteksi Keamanan Sesi Aktif",
                   top: rect.top + rect.height / 2,
                 });
               }
@@ -659,14 +659,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   sidebarCollapsed ? "opacity-100 md:opacity-0" : "opacity-100"
                 }`}
               >
-                WAF Aktif
+                Keamanan Sesi
               </span>
               <span
                 className={`ml-auto text-[10.5px] font-medium text-[var(--text-secondary)] bg-[var(--surface-secondary)] px-1.5 py-0.5 rounded-[6px] border border-[var(--hairline)] whitespace-nowrap transition-opacity duration-200 ${
                   sidebarCollapsed ? "opacity-100 md:opacity-0" : "opacity-100"
                 }`}
               >
-                24/7
+                Aktif
               </span>
             </div>
           </div>

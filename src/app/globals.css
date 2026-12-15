@@ -2776,6 +2776,7 @@ html.reveal-ready .reveal-card.reveal-settled {
   border: 1px solid var(--hairline);
   border-radius: 28px;
   box-shadow: var(--shadow-float);
+  max-height: calc(100dvh - 2rem);
 }
 }
 

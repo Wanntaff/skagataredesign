@@ -34,8 +34,8 @@ interface OrgNode {
 const LEVEL_NAMES: Record<number, { label: string; badge: string; color: string }> = {
   1: { label: "Level 1: Pucuk Pimpinan & Komite", badge: "Puncak", color: "bg-[var(--brand-50)] text-[var(--brand-700)] border-[var(--hairline)]" },
   2: { label: "Level 2: Wakil Kepala Sekolah & KTU", badge: "Manajemen", color: "bg-[var(--surface-secondary)] text-[var(--brand-900)] border-[var(--hairline)]" },
-  3: { label: "Level 3: Ketua Program Keahlian (Kaprogli)", badge: "Vokasi", color: "bg-[var(--brand-50)] text-[var(--brand-ink)] border-[var(--hairline)]" },
-  4: { label: "Level 4: Unit Pelaksana & Koordinator", badge: "Unit", color: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]" },
+  3: { label: "Level 3: Ketua Program Keahlian (Kaprogli)", badge: "Vokasi", color: "bg-[var(--surface-secondary)] text-[var(--brand-900)] border-[var(--hairline)]" },
+  4: { label: "Level 4: Unit Pelaksana & Koordinator", badge: "Unit", color: "bg-[var(--surface-secondary)] text-[var(--text-secondary)] border-[var(--hairline)]" },
 };
 
 export default function AdminOrganisasiPage() {
@@ -268,7 +268,7 @@ export default function AdminOrganisasiPage() {
         <div className="admin-card p-5">
           <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Unit Pelaksana Khusus</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[#92400E]">
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-900)]">
               {nodes.filter((n) => n.level === 4).length}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Unit</span>
@@ -441,7 +441,7 @@ export default function AdminOrganisasiPage() {
       {/* Modal Dialog Form */}
       {isModalOpen && (
         <div className="admin-modal-backdrop">
-          <div className="admin-modal-panel max-w-xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto space-y-5">
+          <div className="admin-modal-panel max-w-xl w-full p-6 sm:p-8 max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)]">
               <div>
                 <h3 className="font-semibold text-[18px] text-[var(--brand-900)]">

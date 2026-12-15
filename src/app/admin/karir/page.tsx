@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Plus,
@@ -14,7 +14,6 @@ import {
   Camera,
   Globe2,
   ExternalLink,
-  Sparkles,
 } from "lucide-react";
 import { useCMS } from "@/lib/store";
 import { JobData, CareerSettings, DEFAULT_CAREER_SETTINGS } from "@/lib/data-initial";
@@ -25,6 +24,8 @@ export default function AdminKarirPage() {
   const { jobs, updateJobs, careerSettings, updateCareerSettings } = useCMS();
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const heroFormRef = useRef<HTMLFormElement>(null);
+  const jobFormRef = useRef<HTMLDivElement>(null);
 
   // Hero Banner & Photo State
   const [isEditingHero, setIsEditingHero] = useState(false);
@@ -77,6 +78,9 @@ export default function AdminKarirPage() {
     });
     setEditingId(j.id);
     setIsAdding(true);
+    requestAnimationFrame(() => {
+      jobFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const handleDelete = (id: string) => {
@@ -169,7 +173,15 @@ export default function AdminKarirPage() {
           </div>
 
           <button
-            onClick={() => setIsEditingHero(!isEditingHero)}
+            onClick={() => {
+              const next = !isEditingHero;
+              setIsEditingHero(next);
+              if (next) {
+                requestAnimationFrame(() => {
+                  heroFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                });
+              }
+            }}
             className="admin-btn-secondary shrink-0 w-fit"
           >
             <Edit3 className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -179,23 +191,23 @@ export default function AdminKarirPage() {
 
         {/* Live Preview of BKK Hero Banner */}
         <div className="p-5 sm:p-6">
-          <div className="bg-[var(--surface-dark)] rounded-[24px] p-6 sm:p-8 text-[var(--text-dark)] border border-[var(--hairline-dark)] overflow-hidden">
+          <div className="bg-[var(--surface-secondary)] rounded-[24px] p-6 sm:p-8 text-[var(--text)] border border-[var(--hairline)] overflow-hidden">
             <div className="grid md:grid-cols-12 gap-6 items-center">
               <div className="md:col-span-8 space-y-2.5">
-                <p className="text-[13px] font-semibold text-[var(--brand-400-dark)]">
+                <p className="text-[13px] font-semibold text-[var(--brand-700)]">
                   {heroForm.badge}
                 </p>
                 <span aria-hidden="true" className="block w-6 h-[2px] rounded-full bg-[var(--gold-500)]" />
-                <h3 className="font-semibold text-[20px] sm:text-[24px] tracking-[-0.02em] leading-tight text-white pt-1">
+                <h3 className="font-semibold text-[20px] sm:text-[24px] tracking-[-0.02em] leading-tight text-[var(--brand-900)] pt-1">
                   {heroForm.title}
                 </h3>
-                <p className="text-[var(--text-2-dark)] text-[13.5px] leading-relaxed max-w-xl">
+                <p className="text-[var(--text-secondary)] text-[13.5px] leading-relaxed max-w-xl">
                   {heroForm.description}
                 </p>
               </div>
 
               <div className="md:col-span-4">
-                <div className="rounded-[18px] overflow-hidden border border-[var(--hairline-dark)] bg-[var(--elevated-dark)]">
+                <div className="rounded-[18px] overflow-hidden border border-[var(--hairline)] bg-[var(--surface)]">
                   <div className="aspect-[4/3] overflow-hidden">
                     <img
                       src={heroForm.photoUrl}
@@ -203,11 +215,11 @@ export default function AdminKarirPage() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="p-3 border-t border-[var(--hairline-dark)]">
-                    <span className="text-[11px] text-[var(--brand-400-dark)] font-semibold block">
+                  <div className="p-3 border-t border-[var(--hairline)]">
+                    <span className="text-[11px] text-[var(--brand-700)] font-semibold block">
                       {heroForm.photoBadge}
                     </span>
-                    <p className="text-[12.5px] text-white font-medium truncate mt-0.5">{heroForm.photoTitle}</p>
+                    <p className="text-[12.5px] text-[var(--brand-900)] font-medium truncate mt-0.5">{heroForm.photoTitle}</p>
                   </div>
                 </div>
               </div>
@@ -217,7 +229,7 @@ export default function AdminKarirPage() {
 
         {/* Banner Edit Form */}
         {isEditingHero && (
-          <form onSubmit={handleSaveHero} className="p-5 sm:p-6 border-t border-[var(--hairline)] bg-[var(--ivory-50)] space-y-4">
+          <form ref={heroFormRef} onSubmit={handleSaveHero} className="scroll-mt-24 p-5 sm:p-6 border-t border-[var(--hairline)] bg-[var(--ivory-50)] space-y-4">
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className="admin-label">Tagline Banner</label>
@@ -320,7 +332,7 @@ export default function AdminKarirPage() {
 
       {/* Form Add / Edit Lowongan */}
       {isAdding && (
-        <div className="admin-card p-6 sm:p-8">
+        <div ref={jobFormRef} className="admin-card p-6 sm:p-8 scroll-mt-24">
           <div className="flex items-center justify-between pb-3 border-b border-[var(--hairline)] mb-5">
             <h2 className="font-semibold text-[16px] text-[var(--brand-900)]">
               {editingId ? "Edit Lowongan" : "Tambah Lowongan BKK Baru"}

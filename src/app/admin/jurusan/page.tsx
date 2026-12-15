@@ -12,7 +12,6 @@ import {
   UserCheck,
   ShieldCheck,
   Camera,
-  Sparkles,
   Wrench,
   Plus,
   Trash2,
@@ -62,15 +61,10 @@ interface MajorFormState {
 }
 
 const BADGE_PRESETS = [
-  { label: "Merah (TKRO / Otomotif)", badge: "bg-red-700 text-white", bg: "bg-red-500/10 text-red-700 border-red-200" },
-  { label: "Cyan (TP / Pemesinan)", badge: "bg-cyan-700 text-white", bg: "bg-cyan-500/10 text-cyan-700 border-cyan-200" },
-  { label: "Kuning (TITL / Listrik)", badge: "bg-yellow-500 text-[var(--brand-900)]", bg: "bg-yellow-500/10 text-yellow-800 border-yellow-200" },
-  { label: "Indigo (TE / Elektronika)", badge: "bg-indigo-600 text-white", bg: "bg-indigo-500/10 text-indigo-700 border-indigo-200" },
-  { label: "Oranye (TKP / Konstruksi)", badge: "bg-orange-600 text-white", bg: "bg-orange-500/10 text-orange-700 border-orange-200" },
-  { label: "Teal (DPIB / Arsitektur BIM)", badge: "bg-teal-600 text-white", bg: "bg-teal-500/10 text-teal-700 border-teal-200" },
-  { label: "Biru (TJKT / Jaringan)", badge: "bg-blue-600 text-white", bg: "bg-blue-500/10 text-blue-700 border-blue-200" },
-  { label: "Amber (BP / Broadcasting)", badge: "bg-amber-600 text-white", badgeBg: "bg-amber-500/10 text-amber-700 border-amber-200" },
-  { label: "Emerald (Umum Skagata)", badge: "bg-emerald-600 text-white", bg: "bg-emerald-500/10 text-emerald-700 border-emerald-200" },
+  { label: "Emerald Utama (Standar Skagata)", badge: "bg-[var(--brand-600)] text-white", bg: "bg-[var(--brand-50)] text-[var(--brand-700)] border-[var(--hairline)]" },
+  { label: "Emerald Gelap (Tegas)", badge: "bg-[var(--brand-900)] text-white", bg: "bg-[var(--surface-secondary)] text-[var(--brand-900)] border-[var(--hairline)]" },
+  { label: "Netral Sage (Kalem)", badge: "bg-[#475A52] text-white", bg: "bg-[var(--surface-secondary)] text-[var(--text-secondary)] border-[var(--hairline)]" },
+  { label: "Amber Khusus (Penghargaan)", badge: "bg-[#B45309] text-white", bg: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]" },
 ];
 
 export default function AdminJurusanPage() {
@@ -542,7 +536,7 @@ export default function AdminJurusanPage() {
       {/* Comprehensive Edit / Create Modal */}
       {editingMajor && (
         <div className="admin-modal-backdrop p-2 sm:p-4 md:p-6">
-          <div className="admin-modal-panel max-w-4xl w-full h-[94dvh] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden">
+          <div className="admin-modal-panel max-w-4xl w-full h-[94dvh] sm:h-auto sm:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[var(--hairline)] bg-[var(--ivory-50)] flex items-center justify-between shrink-0 gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -597,7 +591,7 @@ export default function AdminJurusanPage() {
                   data-active={activeTab === "works" ? "true" : "false"}
                   className="admin-segmented-item inline-flex items-center gap-1.5 tabular-nums"
                 >
-                  <Sparkles className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <Award className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>Karya &amp; Inovasi ({form.studentWorks.length})</span>
                 </button>
 
@@ -899,7 +893,7 @@ export default function AdminJurusanPage() {
                   <div className="admin-subcard p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <h3 className="font-semibold text-[var(--brand-900)] text-[14px] flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.5} />
+                        <Award className="w-4 h-4 text-[var(--brand-600)]" strokeWidth={1.5} />
                         <span>Karya, Inovasi &amp; Prestasi Taruna</span>
                       </h3>
                       <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
@@ -918,7 +912,7 @@ export default function AdminJurusanPage() {
 
                   {form.studentWorks.length === 0 ? (
                     <div className="p-8 text-center admin-subcard border-dashed text-[var(--text-secondary)]">
-                      <Sparkles className="w-8 h-8 mx-auto text-[var(--text-secondary)]/60 mb-2" strokeWidth={1.5} />
+                      <Award className="w-8 h-8 mx-auto text-[var(--text-secondary)]/60 mb-2" strokeWidth={1.5} />
                       <p className="font-semibold text-[13.5px] text-[var(--brand-900)]">Belum ada karya inovasi taruna yang didaftarkan.</p>
                       <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
                         Klik tombol &ldquo;Tambah Karya Taruna&rdquo; untuk menambahkan produk buatan taruna.

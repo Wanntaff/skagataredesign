@@ -93,6 +93,7 @@ export default function AdminPengaturanPage() {
     color: "text-emerald-400 bg-emerald-500/20",
   });
   const [editingVideoId, setEditingVideoId] = useState<string | null>(null);
+  const videoFormRef = useRef<HTMLFormElement>(null);
 
   // Load database settings on mount
   useEffect(() => {
@@ -591,15 +592,15 @@ export default function AdminPengaturanPage() {
         {/* Right Column: AI Assistant & Cinema Controller */}
         <div className="lg:col-span-4 min-w-0 space-y-6">
           {/* AI Chatbot Card */}
-          <div className="bg-[var(--surface-dark)] text-[var(--text-dark)] p-6 rounded-[24px] border border-[var(--hairline-dark)] shadow-sm space-y-4">
-            <div className="flex items-center gap-2.5 text-[var(--brand-400)]">
+          <div className="admin-card p-6 space-y-4">
+            <div className="flex items-center gap-2.5 text-[var(--brand-700)]">
               <Bot className="w-5 h-5" strokeWidth={1.5} />
-              <h3 className="text-[16px] font-semibold text-white">
+              <h3 className="text-[16px] font-semibold text-[var(--brand-900)]">
                 AI Assistant (Skagata Bot)
               </h3>
             </div>
-            <p className="text-[13px] text-[var(--text-secondary-dark)] leading-relaxed">
-              Konfigurasi API Key Google AI Studio (Gemini), model AI, kepribadian bot, dan kuis rekomendasi jurusan.
+            <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+              Konfigurasi API Key Google AI Studio (Gemini), model AI, gaya bahasa bot, dan kuis rekomendasi jurusan.
             </p>
             <Link
               href="/admin/ai-chatbot"
@@ -657,9 +658,9 @@ export default function AdminPengaturanPage() {
                   >
                     <span className="truncate">{vid.title}</span>
                     {isActive && (
-                      <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--brand-ink)] shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-600)]" />
-                        Aktif
+                      <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--brand-ink)] shrink-0">
+                        <Check className="w-3.5 h-3.5" strokeWidth={2} />
+                        <span>Aktif</span>
                       </span>
                     )}
                   </button>
@@ -667,7 +668,7 @@ export default function AdminPengaturanPage() {
               })}
             </div>
 
-            <form onSubmit={saveVideo} className="border-t border-[var(--hairline)] pt-4 space-y-3">
+            <form ref={videoFormRef} onSubmit={saveVideo} className="scroll-mt-24 border-t border-[var(--hairline)] pt-4 space-y-3">
               <p className="font-semibold text-[14px] text-[var(--brand-900)]">
                 {editingVideoId ? "Edit video" : "Tambah video"}
               </p>
@@ -728,6 +729,9 @@ export default function AdminPengaturanPage() {
                     onClick={() => {
                       setEditingVideoId(video.id);
                       setVideoForm(video);
+                      requestAnimationFrame(() => {
+                        videoFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      });
                     }}
                     className="px-2.5 py-1 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--sage-100)] text-[var(--brand-900)] font-medium transition"
                   >

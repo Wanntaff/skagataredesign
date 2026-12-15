@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
   KeyRound,
   Check,
   Eye,
@@ -268,29 +267,29 @@ export default function AdminAiChatbotPage() {
       )}
 
       {/* Guide Banner for Active AI Provider */}
-      <div className="p-6 sm:p-7 bg-[var(--surface-dark)] text-[var(--text-dark)] rounded-[24px] border border-[var(--hairline-dark)] shadow-sm space-y-3.5">
-        <div className="flex items-center gap-2 text-[var(--brand-400)] font-semibold text-[13px]">
-          <Sparkles className="w-4 h-4" strokeWidth={1.5} />
+      <div className="admin-card p-6 sm:p-7 space-y-3.5">
+        <div className="flex items-center gap-2 text-[var(--brand-700)] font-semibold text-[13.5px]">
+          <KeyRound className="w-4 h-4 shrink-0" strokeWidth={1.6} />
           <span>
-            Panduan Mendapatkan API Key Gratis (
+            Panduan Mendapatkan API Key (
             {form.provider === "gemini"
               ? "Google AI Studio"
               : form.provider === "groq"
               ? "Groq Cloud"
               : "OpenRouter"}
-            ):
+            )
           </span>
         </div>
 
         {form.provider === "gemini" && (
-          <ol className="text-[13px] text-[var(--text-secondary-dark)] space-y-1.5 list-decimal pl-5 leading-relaxed">
+          <ol className="text-[13px] text-[var(--text-secondary)] space-y-1.5 list-decimal pl-5 leading-relaxed">
             <li>
               Kunjungi portal Google AI Studio:{" "}
               <a
                 href="https://aistudio.google.com/app/apikey"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--brand-400)] font-semibold underline hover:opacity-90 inline-flex items-center gap-1"
+                className="text-[var(--brand-700)] font-semibold underline hover:text-[var(--brand-900)] inline-flex items-center gap-1"
               >
                 <span>https://aistudio.google.com/app/apikey</span>
                 <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
@@ -298,23 +297,23 @@ export default function AdminAiChatbotPage() {
             </li>
             <li>
               Masuk dengan akun Google / Gmail Anda lalu klik{" "}
-              <strong className="text-white">&quot;Create API key&quot;</strong>.
+              <strong className="text-[var(--brand-900)]">&quot;Create API key&quot;</strong>.
             </li>
             <li>
-              Salin kode API Key yang didapat (diawali dengan <code className="text-white">AIzaSy...</code>) dan tempelkan pada kolom di bawah.
+              Salin kode API Key yang didapat (diawali dengan <code className="text-[var(--brand-900)] font-semibold">AIzaSy...</code>) dan tempelkan pada kolom di bawah.
             </li>
           </ol>
         )}
 
         {form.provider === "groq" && (
-          <ol className="text-[13px] text-[var(--text-secondary-dark)] space-y-1.5 list-decimal pl-5 leading-relaxed">
+          <ol className="text-[13px] text-[var(--text-secondary)] space-y-1.5 list-decimal pl-5 leading-relaxed">
             <li>
               Kunjungi portal resmi Groq Console:{" "}
               <a
                 href="https://console.groq.com/keys"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--brand-400)] font-semibold underline hover:opacity-90 inline-flex items-center gap-1"
+                className="text-[var(--brand-700)] font-semibold underline hover:text-[var(--brand-900)] inline-flex items-center gap-1"
               >
                 <span>https://console.groq.com/keys</span>
                 <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
@@ -322,40 +321,39 @@ export default function AdminAiChatbotPage() {
             </li>
             <li>
               Masuk dengan akun Google/GitHub Anda, lalu klik tombol{" "}
-              <strong className="text-white">&quot;Create API Key&quot;</strong>.
+              <strong className="text-[var(--brand-900)]">&quot;Create API Key&quot;</strong>.
             </li>
             <li>
-              Salin kode API Key yang didapat (diawali dengan <code className="text-white">gsk_...</code>) dan tempelkan pada kolom di bawah.
+              Salin kode API Key yang didapat (diawali dengan <code className="text-[var(--brand-900)] font-semibold">gsk_...</code>) dan tempelkan pada kolom di bawah.
             </li>
           </ol>
         )}
 
         {form.provider === "openrouter" && (
-          <ol className="text-[13px] text-[var(--text-secondary-dark)] space-y-1.5 list-decimal pl-5 leading-relaxed">
+          <ol className="text-[13px] text-[var(--text-secondary)] space-y-1.5 list-decimal pl-5 leading-relaxed">
             <li>
               Kunjungi portal OpenRouter:{" "}
               <a
                 href="https://openrouter.ai/keys"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--brand-400)] font-semibold underline hover:opacity-90 inline-flex items-center gap-1"
+                className="text-[var(--brand-700)] font-semibold underline hover:text-[var(--brand-900)] inline-flex items-center gap-1"
               >
                 <span>https://openrouter.ai/keys</span>
                 <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
               </a>
             </li>
             <li>
-              Daftar/Masuk lalu klik <strong className="text-white">&quot;Create Key&quot;</strong>.
+              Daftar/Masuk lalu klik <strong className="text-[var(--brand-900)]">&quot;Create Key&quot;</strong>.
             </li>
             <li>
-              Salin kode API Key yang didapat (diawali dengan <code className="text-white">sk-or-...</code>) dan tempelkan pada formulir di bawah. Model berakhiran <code className="text-white">:free</code> 100% gratis digunakan.
+              Salin kode API Key yang didapat (diawali dengan <code className="text-[var(--brand-900)] font-semibold">sk-or-...</code>) dan tempelkan pada formulir di bawah. Model berakhiran <code className="text-[var(--brand-900)] font-semibold">:free</code> gratis digunakan.
             </li>
           </ol>
         )}
 
-        <p className="text-[12px] text-[var(--text-secondary-dark)] bg-white/5 p-3 rounded-xl border border-white/10 leading-relaxed">
-          <strong className="text-white">Keandalan Sistem:</strong> Jika API Key belum diisi atau kuota habis, website{" "}
-          <strong className="text-white">tetap berfungsi lancar</strong> karena otomatis beralih ke Knowledge Engine internal otentik SMKN 3 Yogyakarta.
+        <p className="text-[12.5px] text-[var(--text-secondary)] bg-[var(--surface-secondary)] p-3 rounded-[12px] border border-[var(--hairline)] leading-relaxed">
+          <strong className="text-[var(--brand-900)]">Catatan Sistem:</strong> Jika API Key belum diisi atau kuota habis, chatbot tetap melayani pertanyaan dasar menggunakan basis data informasi internal SMKN 3 Yogyakarta.
         </p>
       </div>
 
@@ -365,7 +363,7 @@ export default function AdminAiChatbotPage() {
           <div className="admin-card p-6 sm:p-8 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--hairline)]">
               <h2 className="text-[17px] font-semibold text-[var(--brand-900)]">
-                Penyedia Kecerdasan Buatan (AI Engine)
+                Penyedia Layanan AI Chatbot
               </h2>
               <label className="flex items-center gap-2 cursor-pointer text-[13px] font-medium text-[var(--brand-900)]">
                 <input
@@ -381,7 +379,7 @@ export default function AdminAiChatbotPage() {
             {/* Provider Selector Tabs */}
             <div className="space-y-2">
               <label className="admin-label">
-                Pilih Engine AI yang Digunakan di Chatbot:
+                Pilih Penyedia AI Chatbot:
               </label>
               <div className="grid sm:grid-cols-3 gap-2.5">
                 {[
@@ -394,13 +392,13 @@ export default function AdminAiChatbotPage() {
                   {
                     id: "groq",
                     name: "Groq Cloud",
-                    desc: "Ultra-Fast Llama 3",
-                    badge: "Kecepatan Tinggi",
+                    desc: "Model Llama 3",
+                    badge: "Alternatif Cepat",
                   },
                   {
                     id: "openrouter",
                     name: "OpenRouter",
-                    desc: "Multi-Model Hub",
+                    desc: "Beragam Model AI",
                     badge: "Model Gratis",
                   },
                 ].map((p) => {
@@ -829,9 +827,8 @@ export default function AdminAiChatbotPage() {
                       className="w-full h-full object-contain"
                     />
                   </div>
-                  <div className="bg-[var(--surface)] p-3 rounded-2xl border border-[var(--hairline)] text-[var(--text-secondary)] text-[12px] flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-600)] animate-pulse" />
-                    <span>AI sedang berpikir...</span>
+                  <div className="bg-[var(--surface)] p-3 rounded-2xl border border-[var(--hairline)] text-[var(--text-secondary)] text-[12px]">
+                    <span>Menyiapkan jawaban...</span>
                   </div>
                 </div>
               )}
@@ -880,7 +877,7 @@ export default function AdminAiChatbotPage() {
             </div>
 
             <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
-              Kuis Smart Major Matcher membantu calon taruna baru menemukan 1 dari 8 jurusan terbaik berdasarkan minat dan kepribadiannya.
+              Kuis minat jurusan membantu calon siswa baru memilih program keahlian yang sesuai dengan minat dan kemampuannya.
             </p>
 
             <div className="space-y-2">

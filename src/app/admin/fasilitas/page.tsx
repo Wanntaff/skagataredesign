@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   Plus,
   Trash2,
@@ -17,6 +17,7 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 export default function AdminFasilitasPage() {
   const { facilities, updateFacilities } = useCMS();
   const [savedMessage, setSavedMessage] = useState("");
+  const formRef = useRef<HTMLDivElement>(null);
 
   const [editingFacility, setEditingFacility] = useState<FacilityItem | null>(null);
   const [isAdding, setIsAdding] = useState(false);
@@ -55,6 +56,9 @@ export default function AdminFasilitasPage() {
     setForm(item);
     setEquipmentInput((item.equipment || []).join(", "));
     setIsAdding(true);
+    requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -123,7 +127,7 @@ export default function AdminFasilitasPage() {
 
       {/* Form Tambah/Edit */}
       {isAdding && (
-        <div className="admin-card p-6 sm:p-8 space-y-5">
+        <div ref={formRef} className="admin-card p-6 sm:p-8 space-y-5 scroll-mt-24">
           <div className="flex justify-between items-center pb-3 border-b border-[var(--hairline)]">
             <h3 className="font-semibold text-[16px] text-[var(--brand-900)]">
               {editingFacility ? "Edit Fasilitas Bengkel/Lab" : "Tambah Sarana Prasarana Baru"}

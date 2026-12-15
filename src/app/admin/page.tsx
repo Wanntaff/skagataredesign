@@ -208,7 +208,7 @@ export default function AdminOverviewPage() {
         <div className="space-y-2 max-w-2xl min-w-0">
           <div>
             <p className="text-[13px] font-semibold text-[var(--brand-ink)]">
-              Pusat Kendali &amp; Analitik Portal Aktif
+              Ringkasan &amp; Pengelolaan Website
             </p>
             <span
               aria-hidden="true"
@@ -216,10 +216,10 @@ export default function AdminOverviewPage() {
             />
           </div>
           <h1 className="text-[24px] sm:text-[30px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--brand-900)]">
-            Pusat Kendali Portal SMKN 3 Yogyakarta
+            Dashboard Pengelola SMKN 3 Yogyakarta
           </h1>
           <p className="text-[14px] text-[var(--text-secondary)] leading-[1.5]">
-            Pantau trafik pengunjung web secara real-time, kendalikan teks pengumuman beranda, update 8 konsentrasi keahlian, direktori guru, lowongan BKK, dan status layanan kampus secara instan.
+            Pantau kunjungan website, kelola pengumuman beranda, berita sekolah, jurusan, direktori guru, lowongan kerja, dan tautan layanan campus secara terpusat.
           </p>
         </div>
 
@@ -537,7 +537,7 @@ export default function AdminOverviewPage() {
                 <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">PC / Laptop</span>
               </div>
               <div className="admin-subcard p-3">
-                <Tablet className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--gold-500)] mx-auto" strokeWidth={1.5} />
+                <Tablet className="w-4 h-4 sm:w-5 sm:h-5 text-[#6F9B87] mx-auto" strokeWidth={1.5} />
                 <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">5.4%</span>
                 <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">Tablet</span>
               </div>
@@ -546,8 +546,8 @@ export default function AdminOverviewPage() {
             {/* Segment Progress Bar */}
             <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--surface-secondary)]">
               <div style={{ width: "67.4%" }} className="bg-[var(--brand-600)] h-full" title="Mobile 67.4%" />
-              <div style={{ width: "27.2%" }} className="bg-[#6BC5A2] h-full" title="Desktop 27.2%" />
-              <div style={{ width: "5.4%" }} className="bg-[var(--gold-500)] h-full" title="Tablet 5.4%" />
+              <div style={{ width: "27.2%" }} className="bg-[#4FA381] h-full" title="Desktop 27.2%" />
+              <div style={{ width: "5.4%" }} className="bg-[#A7C7B8] h-full" title="Tablet 5.4%" />
             </div>
 
             {/* Geo Origins */}
@@ -707,18 +707,26 @@ export default function AdminOverviewPage() {
           </div>
 
           {/* Live Preview Box */}
-          <div className="p-4 bg-[var(--surface-dark)] text-[var(--text-dark)] rounded-[18px] border border-[var(--hairline-dark)] space-y-2 overflow-hidden w-full max-w-full min-w-0">
-            <span className="text-[12px] font-semibold text-[var(--brand-400-dark)] block">
-              Pratinjau Banner Live di Atas Beranda
+          <div
+            className={`p-4 rounded-[18px] border space-y-2 overflow-hidden w-full max-w-full min-w-0 ${
+              bannerForm.theme === "amber"
+                ? "bg-[#FFFBEB] text-[#78350F] border-[#FDE68A]"
+                : "bg-[var(--brand-50)] text-[var(--brand-900)] border-[var(--hairline-strong)]"
+            }`}
+          >
+            <span className="text-[12px] font-semibold text-[var(--brand-700)] block">
+              Pratinjau Banner Pengumuman
             </span>
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-[13px] w-full min-w-0">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-semibold text-[11px] shrink-0">
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--hairline)] text-[var(--brand-900)] font-semibold text-[11px] shrink-0">
                   {bannerForm.badge}
                 </span>
-                <span className="text-white/85 truncate">{bannerForm.text}</span>
+                <span className="truncate">{bannerForm.text}</span>
               </div>
-              <span className="text-white underline underline-offset-4 font-semibold sm:ml-auto shrink-0">{bannerForm.linkText} &rarr;</span>
+              <span className="text-[var(--brand-700)] underline underline-offset-4 font-semibold sm:ml-auto shrink-0">
+                {bannerForm.linkText} &rarr;
+              </span>
             </div>
           </div>
 
