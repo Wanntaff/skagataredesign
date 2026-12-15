@@ -872,7 +872,7 @@ export default function AdminAiChatbotPage() {
                 </h3>
               </div>
               <span className="text-[12px] font-medium text-[var(--brand-ink)] tabular-nums">
-                5 Pertanyaan
+                {quizQuestions?.length || 0} Pertanyaan
               </span>
             </div>
 

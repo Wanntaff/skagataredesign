@@ -8,6 +8,7 @@ function buildAnalyticsBuckets(logs: { ip: string; device: string; path: string;
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const yearStart = new Date(now.getFullYear(), 0, 1);
   const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000);
 
   const totalVisits = logs.length;
@@ -15,6 +16,7 @@ function buildAnalyticsBuckets(logs: { ip: string; device: string; path: string;
   const todayLogs = logs.filter((l) => new Date(l.createdAt).getTime() >= todayStart.getTime());
   const activeOnline = logs.filter((l) => new Date(l.createdAt).getTime() >= fiveMinutesAgo.getTime()).length;
   const logs7d = logs.filter((l) => new Date(l.createdAt).getTime() >= sevenDaysAgo.getTime());
+  const logsYear = logs.filter((l) => new Date(l.createdAt).getTime() >= yearStart.getTime());
 
   const devices = { desktop: 0, mobile: 0, tablet: 0 };
   const pathCount = new Map<string, number>();
@@ -73,7 +75,7 @@ function buildAnalyticsBuckets(logs: { ip: string; device: string; path: string;
   for (let w = 0; w < 4; w++) {
     const wStart = new Date(now.getTime() - (4 - w) * 7 * 24 * 60 * 60 * 1000);
     const wEnd = new Date(now.getTime() - (3 - w) * 7 * 24 * 60 * 60 * 1000);
-    const inWeek = logs7d.filter((l) => {
+    const inWeek = logsYear.filter((l) => {
       const time = new Date(l.createdAt).getTime();
       return time >= wStart.getTime() && time < wEnd.getTime();
     });
@@ -82,11 +84,14 @@ function buildAnalyticsBuckets(logs: { ip: string; device: string; path: string;
   }
 
   const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-  const trafficYear = months.map((label, mIdx) => ({
-    label,
-    visitors: mIdx === now.getMonth() ? uniqueVisitors : 0,
-    pageviews: mIdx === now.getMonth() ? totalVisits : 0,
-  }));
+  const trafficYear = months.map((label, mIdx) => {
+    const inMonth = logsYear.filter((l) => new Date(l.createdAt).getMonth() === mIdx);
+    return {
+      label,
+      visitors: new Set(inMonth.map((l) => l.ip)).size,
+      pageviews: inMonth.length,
+    };
+  });
 
   return {
     status: "success",
@@ -94,7 +99,7 @@ function buildAnalyticsBuckets(logs: { ip: string; device: string; path: string;
       totalVisits,
       uniqueVisitors,
       todayVisits: todayLogs.length,
-      activeOnline: Math.max(activeOnline, 1),
+      activeOnline,
     },
     devices,
     topPages,
@@ -113,6 +118,7 @@ export async function GET() {
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const yearStart = new Date(now.getFullYear(), 0, 1);
     const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000);
 
     const [
@@ -121,7 +127,7 @@ export async function GET() {
       activeOnline,
       rawDevices,
       rawTopPages,
-      allLogs7d,
+      allLogsYear,
       allLogs24h,
       distinctIpsResult,
     ] = await Promise.all([
@@ -136,10 +142,10 @@ export async function GET() {
         by: ["path"],
         _count: { id: true },
         orderBy: { _count: { id: "desc" } },
-        take: 8,
+        take: 12,
       }),
       prisma.visitorLog.findMany({
-        where: { createdAt: { gte: sevenDaysAgo } },
+        where: { createdAt: { gte: yearStart } },
         select: { createdAt: true, ip: true },
       }),
       prisma.visitorLog.findMany({
@@ -183,11 +189,12 @@ export async function GET() {
 
     const daysName = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const traffic7d: { label: string; visitors: number; pageviews: number }[] = [];
+    const logs7d = allLogsYear.filter((l) => new Date(l.createdAt).getTime() >= sevenDaysAgo.getTime());
     for (let i = 6; i >= 0; i--) {
       const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
       const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
-      const inDay = allLogs7d.filter((l) => {
+      const inDay = logs7d.filter((l) => {
         const time = new Date(l.createdAt).getTime();
         return time >= dayStart.getTime() && time < dayEnd.getTime();
       });
@@ -207,7 +214,7 @@ export async function GET() {
     for (let w = 0; w < 4; w++) {
       const wStart = new Date(now.getTime() - (4 - w) * 7 * 24 * 60 * 60 * 1000);
       const wEnd = new Date(now.getTime() - (3 - w) * 7 * 24 * 60 * 60 * 1000);
-      const inWeek = allLogs7d.filter((l) => {
+      const inWeek = allLogsYear.filter((l) => {
         const time = new Date(l.createdAt).getTime();
         return time >= wStart.getTime() && time < wEnd.getTime();
       });
@@ -216,11 +223,14 @@ export async function GET() {
     }
 
     const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-    const trafficYear = months.map((label, mIdx) => ({
-      label,
-      visitors: mIdx === now.getMonth() ? uniqueVisitors : 0,
-      pageviews: mIdx === now.getMonth() ? totalVisits : 0,
-    }));
+    const trafficYear = months.map((label, mIdx) => {
+      const inMonth = allLogsYear.filter((l) => new Date(l.createdAt).getMonth() === mIdx);
+      return {
+        label,
+        visitors: new Set(inMonth.map((l) => l.ip)).size,
+        pageviews: inMonth.length,
+      };
+    });
 
     return NextResponse.json({
       status: "success",
@@ -228,7 +238,7 @@ export async function GET() {
         totalVisits,
         uniqueVisitors,
         todayVisits,
-        activeOnline: Math.max(activeOnline, 1),
+        activeOnline,
       },
       devices,
       topPages,

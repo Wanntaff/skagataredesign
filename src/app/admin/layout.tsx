@@ -246,7 +246,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       items: [
         { label: "AI Bot & Kuis Jurusan", href: "/admin/ai-chatbot", icon: Bot },
         { label: "Log Audit Sistem", href: "/admin/audit-log", icon: FileText },
-        { label: "Pengaturan & 5 Medsos", href: "/admin/pengaturan", icon: Settings },
+        { label: "Pengaturan Situs & Medsos", href: "/admin/pengaturan", icon: Settings },
       ],
     },
   ];

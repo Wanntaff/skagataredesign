@@ -31,7 +31,6 @@ import {
   Play,
 } from "lucide-react";
 import { useCMS } from "@/lib/store";
-import { VIDEOS_DATA } from "@/lib/data-initial";
 
 type Timeframe = "24h" | "7d" | "30d" | "year";
 
@@ -41,55 +40,33 @@ interface TrafficPoint {
   pageviews: number;
 }
 
-const TRAFFIC_DATA: Record<Timeframe, TrafficPoint[]> = {
-  "24h": [
-    { label: "00:00", visitors: 120, pageviews: 280 },
-    { label: "03:00", visitors: 45, pageviews: 95 },
-    { label: "06:00", visitors: 280, pageviews: 640 },
-    { label: "09:00", visitors: 1420, pageviews: 3890 },
-    { label: "12:00", visitors: 1890, pageviews: 4720 },
-    { label: "15:00", visitors: 1650, pageviews: 4120 },
-    { label: "18:00", visitors: 1340, pageviews: 3200 },
-    { label: "21:00", visitors: 890, pageviews: 2100 },
-  ],
-  "7d": [
-    { label: "Senin", visitors: 4200, pageviews: 11400 },
-    { label: "Selasa", visitors: 5100, pageviews: 13900 },
-    { label: "Rabu", visitors: 6800, pageviews: 18200 },
-    { label: "Kamis", visitors: 6100, pageviews: 16500 },
-    { label: "Jumat", visitors: 7400, pageviews: 19800 },
-    { label: "Sabtu", visitors: 4900, pageviews: 12800 },
-    { label: "Minggu", visitors: 3900, pageviews: 9900 },
-  ],
-  "30d": [
-    { label: "Minggu 1", visitors: 24500, pageviews: 68000 },
-    { label: "Minggu 2", visitors: 28900, pageviews: 79200 },
-    { label: "Minggu 3", visitors: 33400, pageviews: 91500 },
-    { label: "Minggu 4", visitors: 31200, pageviews: 84600 },
-  ],
-  year: [
-    { label: "Jan", visitors: 32000, pageviews: 89000 },
-    { label: "Feb", visitors: 41000, pageviews: 112000 },
-    { label: "Mar", visitors: 49000, pageviews: 135000 },
-    { label: "Apr", visitors: 54000, pageviews: 149000 },
-    { label: "Mei", visitors: 68000, pageviews: 192000 },
-    { label: "Jun", visitors: 82000, pageviews: 234000 },
-    { label: "Jul", visitors: 95000, pageviews: 278000 },
-    { label: "Agu", visitors: 58000, pageviews: 162000 },
-    { label: "Sep", visitors: 64000, pageviews: 178000 },
-  ],
+interface ServiceHealthEntry {
+  ok: boolean;
+  label: string;
+}
+
+const ZERO_TRAFFIC_LABELS: Record<Timeframe, string[]> = {
+  "24h": ["00:00", "03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00"],
+  "7d": ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
+  "30d": ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"],
+  year: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
 };
 
-const JURUSAN_POPULARITY = [
-  { code: "TKJ", name: "Teknik Jaringan Komputer & Telekomunikasi", percent: 28.5, applicants: 428, quota: 72, growth: "+14%" },
-  { code: "TKR", name: "Teknik Otomotif / Kendaraan Ringan", percent: 19.2, applicants: 288, quota: 72, growth: "+8%" },
-  { code: "TPM", name: "Teknik Mesin / Pemesinan Presisi", percent: 15.4, applicants: 231, quota: 72, growth: "+11%" },
-  { code: "DPIB", name: "Desain Pemodelan & Informasi Bangunan", percent: 12.1, applicants: 182, quota: 72, growth: "+6%" },
-  { code: "TITL", name: "Teknik Ketenagalistrikan (Instalasi)", percent: 9.8, applicants: 147, quota: 72, growth: "+5%" },
-  { code: "TAV", name: "Teknik Elektronika (Audio Video)", percent: 6.7, applicants: 101, quota: 72, growth: "+4%" },
-  { code: "KGSP", name: "Konstruksi & Perawatan Gedung Sanitasi", percent: 5.1, applicants: 77, quota: 72, growth: "+7%" },
-  { code: "TL", name: "Teknik Pengelasan & Fabrikasi Logam", percent: 3.2, applicants: 48, quota: 36, growth: "+9%" },
-];
+function buildZeroTraffic(tf: Timeframe): TrafficPoint[] {
+  return ZERO_TRAFFIC_LABELS[tf].map((label) => ({
+    label,
+    visitors: 0,
+    pageviews: 0,
+  }));
+}
+
+function getHostnameLabel(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).hostname;
+  } catch {
+    return rawUrl;
+  }
+}
 
 export default function AdminOverviewPage() {
   const {
@@ -98,6 +75,7 @@ export default function AdminOverviewPage() {
     teachers,
     jobs,
     services,
+    videos,
     announcement,
     activeVideoId,
     updatedAt: cmsUpdatedAt,
@@ -145,10 +123,22 @@ export default function AdminOverviewPage() {
 
   // Service testing status
   const [isTestingServices, setIsTestingServices] = useState(false);
-  const [serviceStatus, setServiceStatus] = useState<Record<string, string>>({});
+  const [serviceStatus, setServiceStatus] = useState<Record<string, ServiceHealthEntry>>({});
 
-  const trafficPoints: TrafficPoint[] = (realAnalytics?.traffic && realAnalytics.traffic[timeframe]) || TRAFFIC_DATA[timeframe];
-  const maxVisitors = Math.max(...trafficPoints.map((p) => p.visitors), 1);
+  const trafficPoints: TrafficPoint[] = realAnalytics?.traffic?.[timeframe] || buildZeroTraffic(timeframe);
+  const hasTrafficActivity = trafficPoints.some((p) => p.visitors > 0 || p.pageviews > 0);
+  const devMobile = realAnalytics?.devices?.mobile ?? 0;
+  const devDesktop = realAnalytics?.devices?.desktop ?? 0;
+  const devTablet = realAnalytics?.devices?.tablet ?? 0;
+  const devTotal = devMobile + devDesktop + devTablet;
+  const pctMobile = devTotal > 0 ? Number(((devMobile / devTotal) * 100).toFixed(1)) : 0;
+  const pctDesktop = devTotal > 0 ? Number(((devDesktop / devTotal) * 100).toFixed(1)) : 0;
+  const pctTablet = devTotal > 0 ? Number(((devTablet / devTotal) * 100).toFixed(1)) : 0;
+  const topPages: { path: string; views: number }[] = Array.isArray(realAnalytics?.topPages)
+    ? realAnalytics.topPages
+    : [];
+  const totalMajorStudents = majors.reduce((acc, m) => acc + (Number(m.totalStudents) || 0), 0);
+  const maxMajorStudents = Math.max(...majors.map((m) => Number(m.totalStudents) || 0), 1);
 
   const handleSaveBanner = (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,16 +153,34 @@ export default function AdminOverviewPage() {
     setTimeout(() => setVideoToast(false), 3000);
   };
 
-  const handleTestAllServices = () => {
+  const handleTestAllServices = async () => {
+    if (isTestingServices || services.length === 0) return;
     setIsTestingServices(true);
-    setTimeout(() => {
-      const results: Record<string, string> = {};
-      services.forEach((s) => {
-        results[s.id] = "200 OK • 32ms";
+    try {
+      const res = await fetch("/api/admin/services-health", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: services.map((s) => ({ id: s.id, url: s.url })),
+        }),
       });
-      setServiceStatus(results);
+      const json = await res.json();
+      if (json.status === "success" && Array.isArray(json.results)) {
+        const mapped: Record<string, ServiceHealthEntry> = {};
+        for (const r of json.results) {
+          mapped[r.id] = { ok: Boolean(r.ok), label: r.label || "Diperiksa" };
+        }
+        setServiceStatus(mapped);
+      }
+    } catch {
+      const fallbackErr: Record<string, ServiceHealthEntry> = {};
+      services.forEach((s) => {
+        fallbackErr[s.id] = { ok: false, label: "Gagal terhubung ke server uji" };
+      });
+      setServiceStatus(fallbackErr);
+    } finally {
       setIsTestingServices(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -269,7 +277,7 @@ export default function AdminOverviewPage() {
             <span className="text-[12px] text-[var(--text-secondary)]">Hits</span>
           </div>
           <span className="text-[12px] text-[var(--brand-ink)] tabular-nums mt-2 block font-medium truncate">
-            {realAnalytics ? realAnalytics.summary.activeOnline : 1} Aktif Sekarang
+            {realAnalytics ? realAnalytics.summary.activeOnline : 0} Aktif Sekarang
           </span>
         </div>
 
@@ -282,12 +290,12 @@ export default function AdminOverviewPage() {
           </div>
           <div className="mt-2.5 flex items-baseline gap-1.5">
             <span className="font-semibold text-[26px] sm:text-[32px] tracking-[-0.025em] tabular-nums leading-none text-[var(--brand-900)]">
-              {realAnalytics ? realAnalytics.devices.desktop + realAnalytics.devices.mobile : "0"}
+              {realAnalytics ? devTotal.toLocaleString() : "0"}
             </span>
             <span className="text-[12px] text-[var(--text-secondary)]">Klien</span>
           </div>
           <span className="text-[12px] text-[var(--text-secondary)] tabular-nums mt-2 block truncate">
-            Desktop {realAnalytics?.devices?.desktop ?? 0} &bull; HP {realAnalytics?.devices?.mobile ?? 0}
+            Desktop {devDesktop} &bull; HP {devMobile} &bull; Tablet {devTablet}
           </span>
         </div>
 
@@ -371,6 +379,10 @@ export default function AdminOverviewPage() {
               <span className="text-[var(--brand-700)] font-semibold">
                 {hoveredPoint.label}: {hoveredPoint.visitors.toLocaleString()} Pengunjung &bull; {hoveredPoint.pageviews.toLocaleString()} Impresi
               </span>
+            ) : !realAnalytics ? (
+              <span>Memuat data kunjungan...</span>
+            ) : !hasTrafficActivity ? (
+              <span>Belum ada log kunjungan pada periode ini</span>
             ) : (
               <span>Sentuh batang untuk info detail</span>
             )}
@@ -401,8 +413,8 @@ export default function AdminOverviewPage() {
               {/* Bars Columns Container */}
               <div className="relative pl-14 h-64 sm:h-72 flex items-end justify-between gap-2 sm:gap-4 pb-8">
                 {trafficPoints.map((point, idx) => {
-                  const visitorHeight = Math.max((point.visitors / maxVal) * 100, 4);
-                  const pageviewHeight = Math.max((point.pageviews / maxVal) * 100, 4);
+                  const visitorHeight = point.visitors > 0 ? Math.max((point.visitors / maxVal) * 100, 4) : 0;
+                  const pageviewHeight = point.pageviews > 0 ? Math.max((point.pageviews / maxVal) * 100, 4) : 0;
                   const isHovered = hoveredPoint?.label === point.label;
 
                   return (
@@ -459,19 +471,19 @@ export default function AdminOverviewPage() {
         })()}
       </div>
 
-      {/* SECTION 2: DUAL CARDS - POPULARITY 8 JURUSAN & DEVICE DEMOGRAPHICS */}
+      {/* SECTION 2: DUAL CARDS - LIVE MAJORS DISTRIBUTION & DEVICE + TOP PAGES */}
       <div className="grid lg:grid-cols-12 gap-6 w-full max-w-full min-w-0">
-        {/* Popularity Bar Chart: 8 Jurusan */}
+        {/* Live 8 Majors Breakdown from CMS & Pageviews */}
         <div className="lg:col-span-7 admin-card p-5 sm:p-7 space-y-5 w-full max-w-full min-w-0 overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--hairline)]">
             <div className="flex items-center gap-2.5">
               <Layers className="w-5 h-5 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
               <div>
                 <h3 className="font-semibold text-[16px] sm:text-[17px] text-[var(--brand-900)] tracking-[-0.015em]">
-                  Tingkat Minat 8 Konsentrasi Keahlian
+                  Data {majors.length} Program Keahlian Aktif
                 </h3>
                 <p className="text-[12.5px] text-[var(--text-secondary)]">
-                  Distribusi peminat pendaftaran dan kunjungan laman jurusan
+                  Jumlah taruna terdaftar di CMS dan total kunjungan laman jurusan
                 </p>
               </div>
             </div>
@@ -485,38 +497,47 @@ export default function AdminOverviewPage() {
           </div>
 
           <div className="space-y-3.5">
-            {JURUSAN_POPULARITY.map((j) => (
-              <div key={j.code} className="space-y-1.5 text-[13px]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span className="w-12 shrink-0 px-1.5 py-0.5 rounded-[8px] bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--hairline)] text-[11px] text-center font-semibold">
-                      {j.code}
-                    </span>
-                    <span className="text-[var(--text)] font-medium truncate" title={j.name}>
-                      {j.name}
-                    </span>
+            {majors.map((m) => {
+              const count = Number(m.totalStudents) || 0;
+              const sharePct = totalMajorStudents > 0 ? ((count / totalMajorStudents) * 100).toFixed(1) : "0.0";
+              const barPct = maxMajorStudents > 0 ? Math.max((count / maxMajorStudents) * 100, count > 0 ? 4 : 0) : 0;
+              const pageViews = topPages.find((p) => p.path === `/jurusan/${m.slug}`)?.views || 0;
+
+              return (
+                <div key={m.id} className="space-y-1.5 text-[13px]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <span className="w-12 shrink-0 px-1.5 py-0.5 rounded-[8px] bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--hairline)] text-[11px] text-center font-semibold">
+                        {m.code}
+                      </span>
+                      <span className="text-[var(--text)] font-medium truncate" title={m.name}>
+                        {m.name}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between sm:justify-end gap-2.5 text-[12px] shrink-0 tabular-nums">
+                      <span className="text-[var(--text-secondary)]">
+                        {count.toLocaleString()} taruna{pageViews > 0 ? ` • ${pageViews} hits` : ""}
+                      </span>
+                      <span className="font-semibold text-[var(--brand-700)] w-11 text-right">
+                        {sharePct}%
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between sm:justify-end gap-2 text-[12px] shrink-0 tabular-nums">
-                    <span className="text-[var(--text-secondary)]">{j.applicants} pendaftar</span>
-                    <span className="font-semibold text-[var(--brand-700)]">
-                      {j.percent}%
-                    </span>
+                  <div className="w-full h-2 bg-[var(--surface-secondary)] rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${barPct}%` }}
+                      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full bg-[var(--brand-600)] rounded-full"
+                    />
                   </div>
                 </div>
-                <div className="w-full h-2 bg-[var(--surface-secondary)] rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${j.percent * 3}%` }}
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                    className="h-full bg-[var(--brand-600)] rounded-full"
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {/* Device Breakdown & Geo Origins */}
+        {/* Device Breakdown & Live Top Pages */}
         <div className="lg:col-span-5 space-y-6 w-full max-w-full min-w-0">
           {/* Device Demographics */}
           <div className="admin-card p-5 sm:p-6 space-y-4 w-full max-w-full min-w-0 overflow-hidden">
@@ -528,45 +549,70 @@ export default function AdminOverviewPage() {
             <div className="grid grid-cols-3 gap-2.5 text-center pt-1">
               <div className="admin-subcard p-3">
                 <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--brand-600)] mx-auto" strokeWidth={1.5} />
-                <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">67.4%</span>
-                <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">Smartphone</span>
+                <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">
+                  {pctMobile}%
+                </span>
+                <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">
+                  Smartphone ({devMobile})
+                </span>
               </div>
               <div className="admin-subcard p-3">
                 <Monitor className="w-4 h-4 sm:w-5 sm:h-5 text-[#2E8F6B] mx-auto" strokeWidth={1.5} />
-                <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">27.2%</span>
-                <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">PC / Laptop</span>
+                <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">
+                  {pctDesktop}%
+                </span>
+                <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">
+                  PC / Laptop ({devDesktop})
+                </span>
               </div>
               <div className="admin-subcard p-3">
                 <Tablet className="w-4 h-4 sm:w-5 sm:h-5 text-[#6F9B87] mx-auto" strokeWidth={1.5} />
-                <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">5.4%</span>
-                <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">Tablet</span>
+                <span className="font-semibold text-[18px] sm:text-[20px] tabular-nums text-[var(--brand-900)] mt-1.5 block">
+                  {pctTablet}%
+                </span>
+                <span className="text-[11.5px] text-[var(--text-secondary)] truncate block">
+                  Tablet ({devTablet})
+                </span>
               </div>
             </div>
 
             {/* Segment Progress Bar */}
             <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--surface-secondary)]">
-              <div style={{ width: "67.4%" }} className="bg-[var(--brand-600)] h-full" title="Mobile 67.4%" />
-              <div style={{ width: "27.2%" }} className="bg-[#4FA381] h-full" title="Desktop 27.2%" />
-              <div style={{ width: "5.4%" }} className="bg-[#A7C7B8] h-full" title="Tablet 5.4%" />
+              {devTotal > 0 && (
+                <>
+                  <div style={{ width: `${pctMobile}%` }} className="bg-[var(--brand-600)] h-full" title={`Mobile ${pctMobile}%`} />
+                  <div style={{ width: `${pctDesktop}%` }} className="bg-[#4FA381] h-full" title={`Desktop ${pctDesktop}%`} />
+                  <div style={{ width: `${pctTablet}%` }} className="bg-[#A7C7B8] h-full" title={`Tablet ${pctTablet}%`} />
+                </>
+              )}
             </div>
 
-            {/* Geo Origins */}
+            {/* Real Top Pages from Analytics */}
             <div className="pt-3 border-t border-[var(--hairline)] space-y-2 text-[13px]">
               <span className="text-[12px] font-semibold text-[var(--brand-ink)] block">
-                Wilayah Asal Trafik Terbanyak
+                Halaman Terbanyak Dikunjungi
               </span>
-              <div className="flex justify-between items-center py-1.5 border-b border-[var(--hairline)] gap-2">
-                <span className="text-[var(--text-secondary)] min-w-0 truncate">DI Yogyakarta (Sleman, Kota, Bantul)</span>
-                <span className="font-semibold tabular-nums text-[var(--brand-900)] shrink-0">62.4%</span>
-              </div>
-              <div className="flex justify-between items-center py-1.5 border-b border-[var(--hairline)] gap-2">
-                <span className="text-[var(--text-secondary)] min-w-0 truncate">Jawa Tengah (Klaten, Magelang, Solo)</span>
-                <span className="font-semibold tabular-nums text-[var(--brand-900)] shrink-0">23.1%</span>
-              </div>
-              <div className="flex justify-between items-center py-1.5 gap-2">
-                <span className="text-[var(--text-secondary)] min-w-0 truncate">Jawa Timur, Jawa Barat &amp; Kemitraan</span>
-                <span className="font-semibold tabular-nums text-[var(--brand-900)] shrink-0">14.5%</span>
-              </div>
+              {topPages.length === 0 ? (
+                <p className="text-[12.5px] text-[var(--text-secondary)] py-1.5">
+                  Belum ada data kunjungan halaman yang tercatat.
+                </p>
+              ) : (
+                topPages.slice(0, 4).map((page, idx) => (
+                  <div
+                    key={page.path}
+                    className={`flex justify-between items-center py-1.5 gap-2 ${
+                      idx < Math.min(topPages.length, 4) - 1 ? "border-b border-[var(--hairline)]" : ""
+                    }`}
+                  >
+                    <span className="text-[var(--text-secondary)] min-w-0 truncate">
+                      {page.path === "/" ? "/ (Beranda)" : page.path}
+                    </span>
+                    <span className="font-semibold tabular-nums text-[var(--brand-900)] shrink-0">
+                      {page.views.toLocaleString()} hits
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
@@ -589,7 +635,7 @@ export default function AdminOverviewPage() {
               onChange={(e) => handleSelectVideo(e.target.value)}
               className="admin-input font-medium truncate"
             >
-              {VIDEOS_DATA.map((v) => (
+              {videos.map((v) => (
                 <option key={v.id} value={v.id} className="truncate">
                   {v.title}
                 </option>
@@ -741,17 +787,17 @@ export default function AdminOverviewPage() {
 
       {/* SECTION 4: SERVER HEALTH INTEGRATION & AUDIT LOG */}
       <div className="grid lg:grid-cols-12 gap-6 w-full max-w-full min-w-0">
-        {/* Status 8 Layanan Digital Kampus */}
+        {/* Status Portal Layanan Digital Kampus */}
         <div className="lg:col-span-7 admin-card p-5 sm:p-7 space-y-4 w-full max-w-full min-w-0 overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--hairline)]">
             <div className="flex items-center gap-2.5 min-w-0">
               <ShieldCheck className="w-5 h-5 text-[var(--brand-600)] shrink-0" strokeWidth={1.5} />
               <div className="min-w-0">
                 <h3 className="font-semibold text-[16px] text-[var(--brand-900)] leading-snug">
-                  Konektivitas 8 Portal Layanan Digital Kampus
+                  Konektivitas {services.length} Portal Layanan Digital Kampus
                 </h3>
                 <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
-                  Memantau ketersediaan sistem Moodle, perpustakaan Widura, dan cloud
+                  Periksa keterjangkauan HTTP langsung ke domain layanan terdaftar di CMS
                 </p>
               </div>
             </div>
@@ -762,37 +808,49 @@ export default function AdminOverviewPage() {
               className="admin-btn-secondary shrink-0 self-start sm:self-auto"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isTestingServices ? "animate-spin text-[var(--brand-600)]" : ""}`} strokeWidth={1.5} />
-              <span>{isTestingServices ? "Menguji..." : "Uji Latensi"}</span>
+              <span>{isTestingServices ? "Menguji..." : "Uji Koneksi"}</span>
             </button>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-3 w-full min-w-0">
-            {services.map((srv) => (
-              <div
-                key={srv.id}
-                className="p-3.5 rounded-[16px] bg-[var(--surface-secondary)] border border-[var(--hairline)] flex items-center justify-between text-[13px] hover:border-[var(--brand-600)]/40 transition-colors gap-2 w-full min-w-0"
-              >
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span className="w-2 h-2 rounded-full bg-[var(--brand-600)] flex-shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="font-semibold text-[var(--brand-900)] block truncate">{srv.name}</span>
-                    <span className="text-[11.5px] text-[var(--text-secondary)] tabular-nums block">
-                      {serviceStatus[srv.id] || "200 OK • 28ms"}
-                    </span>
-                  </div>
-                </div>
-
-                <a
-                  href={srv.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--text-secondary)] hover:text-[var(--brand-700)] p-2 rounded-full hover:bg-white transition-colors shrink-0"
-                  title="Buka link"
+            {services.map((srv) => {
+              const status = serviceStatus[srv.id];
+              const dotClass = !status
+                ? "bg-[var(--sage-300)]"
+                : status.ok
+                ? "bg-[var(--brand-600)]"
+                : "bg-[#B91C1C]";
+              return (
+                <div
+                  key={srv.id}
+                  className="p-3.5 rounded-[16px] bg-[var(--surface-secondary)] border border-[var(--hairline)] flex items-center justify-between text-[13px] hover:border-[var(--brand-600)]/40 transition-colors gap-2 w-full min-w-0"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
-                </a>
-              </div>
-            ))}
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotClass}`} />
+                    <div className="min-w-0 flex-1">
+                      <span className="font-semibold text-[var(--brand-900)] block truncate">{srv.name}</span>
+                      <span
+                        className={`text-[11.5px] tabular-nums block truncate ${
+                          status && !status.ok ? "text-[#B91C1C]" : "text-[var(--text-secondary)]"
+                        }`}
+                      >
+                        {status ? status.label : getHostnameLabel(srv.url)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <a
+                    href={srv.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--text-secondary)] hover:text-[var(--brand-700)] p-2 rounded-full hover:bg-white transition-colors shrink-0"
+                    title="Buka link"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </a>
+                </div>
+              );
+            })}
           </div>
 
           <div className="pt-2">

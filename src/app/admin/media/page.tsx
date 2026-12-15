@@ -187,10 +187,23 @@ export default function AdminMediaPage() {
     }
   };
 
-  // Calculations
+  // Calculations derived purely from loaded media records
   const totalBytes = mediaList.reduce((acc, item) => acc + (item.size || 0), 0);
   const totalKB = Math.round(totalBytes / 1024);
   const totalMB = (totalKB / 1024).toFixed(1);
+  const activeCategoryCount = new Set(mediaList.map((item) => item.category).filter(Boolean)).size;
+  const altFilledCount = mediaList.filter((item) => Boolean(item.alt && item.alt.trim())).length;
+  const formatSummary =
+    Array.from(
+      new Set(
+        mediaList
+          .map((item) => {
+            const parts = (item.mimeType || "").split("/");
+            return (parts[1] || "").replace("+xml", "").toUpperCase();
+          })
+          .filter(Boolean)
+      )
+    ).join(" / ") || "-";
 
   const filteredMedia = mediaList.filter((item) => {
     if (!searchQuery) return true;
@@ -252,19 +265,25 @@ export default function AdminMediaPage() {
         </div>
 
         <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Format Gambar</span>
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Format Terdaftar</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[24px] tracking-[-0.02em] text-[var(--brand-900)]">WebP / JPG</span>
+            <span className="font-semibold text-[22px] sm:text-[24px] tracking-[-0.02em] text-[var(--brand-900)] truncate">
+              {formatSummary}
+            </span>
           </div>
-          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Dukungan Responsif Modern</span>
+          <span className="text-[12px] text-[var(--text-secondary)] mt-1.5 block">Dari {mediaList.length} file terindeks</span>
         </div>
 
         <div className="admin-card p-5">
-          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Status Penyimpanan</span>
+          <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">Kelengkapan Alt &amp; Kategori</span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-semibold text-[24px] tracking-[-0.02em] text-[var(--brand-700)]">Optimal</span>
+            <span className="font-semibold text-[26px] tracking-[-0.02em] tabular-nums text-[var(--brand-700)]">
+              {altFilledCount}/{mediaList.length}
+            </span>
           </div>
-          <span className="text-[12px] text-[var(--brand-ink)] mt-1.5 block">Siap Produksi CDN</span>
+          <span className="text-[12px] text-[var(--brand-ink)] mt-1.5 block tabular-nums">
+            {activeCategoryCount} Kategori terpakai
+          </span>
         </div>
       </div>
 

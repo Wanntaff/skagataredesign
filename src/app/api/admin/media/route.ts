@@ -26,13 +26,23 @@ interface MediaRecord {
   createdAt: string;
 }
 
+function getPublicFileSize(publicUrl: string): number {
+  try {
+    const cleanRel = publicUrl.replace(/^\/+/, "");
+    const absPath = path.join(process.cwd(), "public", cleanRel);
+    return fs.statSync(absPath).size;
+  } catch {
+    return 0;
+  }
+}
+
 const INITIAL_ASSETS: Omit<MediaRecord, "id" | "createdAt">[] = [
   {
     filename: "logo.webp",
     originalName: "Logo SMK Negeri 3 Yogyakarta.webp",
     url: "/media/school/logo.webp",
     mimeType: "image/webp",
-    size: 24500,
+    size: getPublicFileSize("/media/school/logo.webp"),
     category: "general",
     alt: "Logo Resmi SMK Negeri 3 Yogyakarta",
     usageContext: "Header, Footer, Dokumen Resmi",
@@ -42,7 +52,7 @@ const INITIAL_ASSETS: Omit<MediaRecord, "id" | "createdAt">[] = [
     originalName: "Kepala Sekolah Widada.webp",
     url: "/media/school/staff-331f777f37.webp",
     mimeType: "image/webp",
-    size: 65400,
+    size: getPublicFileSize("/media/school/staff-331f777f37.webp"),
     category: "teacher",
     alt: "Kepala Sekolah Widada, S.Pd., M.Pd.",
     usageContext: "Sambutan Kepala Sekolah & Profil",
@@ -52,7 +62,7 @@ const INITIAL_ASSETS: Omit<MediaRecord, "id" | "createdAt">[] = [
     originalName: "Gerbang Kampus STM 2 Jetis.webp",
     url: "/media/school/gerbang.webp",
     mimeType: "image/webp",
-    size: 112000,
+    size: getPublicFileSize("/media/school/gerbang.webp"),
     category: "facility",
     alt: "Gerbang Utama Kampus SMK Negeri 3 Yogyakarta",
     usageContext: "Profil Sejarah & Fasilitas",
@@ -62,7 +72,7 @@ const INITIAL_ASSETS: Omit<MediaRecord, "id" | "createdAt">[] = [
     originalName: "Video Profil Sekolah Thumbnail.webp",
     url: "/media/school/video-profil.webp",
     mimeType: "image/webp",
-    size: 89000,
+    size: getPublicFileSize("/media/school/video-profil.webp"),
     category: "general",
     alt: "Thumbnail Video Profil Kampus SKAGATA",
     usageContext: "Beranda Utama & Video Profil",
@@ -72,7 +82,7 @@ const INITIAL_ASSETS: Omit<MediaRecord, "id" | "createdAt">[] = [
     originalName: "Studio Broadcasting Skagata TV.webp",
     url: "/media/school/bp-cover.webp",
     mimeType: "image/webp",
-    size: 94000,
+    size: getPublicFileSize("/media/school/bp-cover.webp"),
     category: "major",
     alt: "Studio Broadcasting & Perfilman",
     usageContext: "Program Keahlian BP",
@@ -82,7 +92,7 @@ const INITIAL_ASSETS: Omit<MediaRecord, "id" | "createdAt">[] = [
     originalName: "Lab Jaringan TKJT.webp",
     url: "/media/school/tjkt-cover.webp",
     mimeType: "image/webp",
-    size: 98000,
+    size: getPublicFileSize("/media/school/tjkt-cover.webp"),
     category: "major",
     alt: "Lab Jaringan Komputer & Telekomunikasi",
     usageContext: "Program Keahlian TJKT",

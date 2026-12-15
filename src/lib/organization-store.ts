@@ -80,7 +80,7 @@ export const DEFAULT_ORG_NODES: Omit<OrgNodeRecord, "id">[] = [
     level: 2,
     order: 3,
     photo: null,
-    task: "Kerja sama 120+ DUDIKA nasional/internasional, Prakerin, Penyaluran Kerja Jepang, dan Skagata TV.",
+    task: "Kerja sama mitra DUDIKA nasional/internasional, Prakerin, Penyaluran Kerja Jepang, dan Skagata TV.",
     parentId: null,
     isActive: true,
     period: "2025/2026",
